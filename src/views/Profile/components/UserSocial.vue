@@ -25,6 +25,7 @@
 import { SystemUserSocialTypeEnum } from '@/utils/constants'
 import { getBindSocialUserList } from '@/api/system/social/user'
 import { socialAuthRedirect, socialBind, socialUnbind } from '@/api/system/user/socialUser'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'UserSocial' })
 defineProps<{
@@ -77,7 +78,7 @@ function getUrlValue(key: string): string {
 
 const bind = (row) => {
   // 双层 encode 解决钉钉回调 type 参数丢失的问题
-  const redirectUri = location.origin + '/user/profile?' + encodeURIComponent(`type=${row.type}`)
+  const redirectUri = location.origin + `${ROUTE_PATH.USER_PROFILE}?` + encodeURIComponent(`type=${row.type}`)
   // 进行跳转
   socialAuthRedirect(row.type, encodeURIComponent(redirectUri)).then((res) => {
     window.location.href = res

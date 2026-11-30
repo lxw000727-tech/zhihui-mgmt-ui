@@ -1,4 +1,5 @@
 import { Layout } from '@/utils/routerHelper'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 const { t } = useI18n()
 /**
@@ -53,7 +54,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/index',
+    redirect: ROUTE_PATH.HOME,
     name: 'Home',
     meta: {},
     children: [

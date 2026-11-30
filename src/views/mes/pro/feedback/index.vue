@@ -222,6 +222,7 @@ import UserSelectV2 from '@/views/system/user/components/UserSelectV2.vue'
 import FeedbackForm from './FeedbackForm.vue'
 import { MesProFeedbackStatusEnum } from '@/views/mes/utils/constants'
 import { getCurrentUserId } from '@/utils/auth'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'MesProFeedback' })
 
@@ -291,7 +292,7 @@ const handleDelete = async (id: number) => {
 const router = useRouter()
 const handleToInspect = (row: ProFeedbackVO) => {
   router.push({
-    path: '/mes/qc/ipqc',
+    path: ROUTE_PATH.MES_QC_IPQC,
     query: { code: 'IPQC' + row.id }
   })
 }

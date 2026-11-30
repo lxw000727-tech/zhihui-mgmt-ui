@@ -70,6 +70,7 @@ import * as authUtil from '@/utils/auth'
 import { usePermissionStore } from '@/store/modules/permission'
 import * as LoginApi from '@/api/login'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'LoginForm' })
 
@@ -182,11 +183,11 @@ const handleLogin = async (params: any) => {
     }
     authUtil.setToken(res)
     if (!redirect.value) {
-      redirect.value = '/'
+      redirect.value = ROUTE_PATH.ROOT
     }
     // 判断是否为SSO登录
     if (redirect.value.indexOf('sso') !== -1) {
-      window.location.href = window.location.href.replace('/login?redirect=', '')
+      window.location.href = window.location.href.replace(`${ROUTE_PATH.LOGIN}?redirect=`, '')
     } else {
       await push({ path: redirect.value || permissionStore.addRouters[0].path })
     }

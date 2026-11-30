@@ -6,6 +6,7 @@ import { useDesign } from '@/hooks/web/useDesign'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useUserStore } from '@/store/modules/user'
 import avatarImg from '@/assets/imgs/avatar.gif'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 const tagsViewStore = useTagsViewStore()
 
@@ -53,7 +54,7 @@ async function goLogin() {
   tagsViewStore.delAllViews()
   // resetRouter() // 重置静态路由表
   lockStore.resetLockInfo()
-  replace('/login')
+  replace(ROUTE_PATH.LOGIN)
 }
 
 function handleShowForm(show = false) {

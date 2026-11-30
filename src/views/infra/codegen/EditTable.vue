@@ -27,6 +27,7 @@
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { BasicInfoForm, ColumInfoForm, GenerateInfoForm } from './components'
 import * as CodegenApi from '@/api/infra/codegen'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'InfraCodegenEditTable' })
 
@@ -76,7 +77,7 @@ const submitForm = async () => {
 /** 关闭按钮 */
 const close = () => {
   delView(unref(currentRoute))
-  push('/infra/codegen')
+  push(ROUTE_PATH.INFRA_CODEGEN)
 }
 
 /** 初始化 */

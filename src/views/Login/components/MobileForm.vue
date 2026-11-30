@@ -96,6 +96,7 @@ import { getTenantIdByName, sendSmsCode, smsLogin } from '@/api/login'
 import LoginFormTitle from './LoginFormTitle.vue'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ElLoading } from 'element-plus'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'MobileForm' })
 
@@ -191,7 +192,7 @@ const signIn = async () => {
     .then(async (res) => {
       setToken(res)
       if (!redirect.value) {
-        redirect.value = '/'
+        redirect.value = ROUTE_PATH.ROOT
       }
       push({ path: redirect.value || permissionStore.addRouters[0].path })
     })

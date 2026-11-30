@@ -3,6 +3,7 @@ import { computed, onMounted, ref, unref, watch } from 'vue'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { getLayoutRenderMode, isHeaderNavLayout } from '@/utils/layout'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'Logo' })
 
@@ -69,7 +70,7 @@ watch(
         getLayoutRenderMode(layout) !== 'classic' ? `${prefixCls}__Top` : '',
         'flex !h-[var(--logo-height)] items-center cursor-pointer pl-8px relative decoration-none overflow-hidden'
       ]"
-      to="/"
+      :to="ROUTE_PATH.ROOT"
     >
       <img
         class="h-[calc(var(--logo-height)-10px)] w-[calc(var(--logo-height)-10px)]"

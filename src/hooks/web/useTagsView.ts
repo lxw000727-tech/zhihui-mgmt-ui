@@ -1,6 +1,7 @@
 import { useTagsViewStoreWithOut } from '@/store/modules/tagsView'
 import { RouteLocationNormalizedLoaded, useRouter } from 'vue-router'
 import { computed, nextTick, unref } from 'vue'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 export const useTagsView = () => {
   const tagsViewStore = useTagsViewStoreWithOut()
@@ -41,7 +42,7 @@ export const useTagsView = () => {
     const { path, query } = view || unref(currentRoute)
     await nextTick()
     replace({
-      path: '/redirect' + path,
+      path: ROUTE_PATH.REDIRECT + path,
       query: query
     })
     callback?.()

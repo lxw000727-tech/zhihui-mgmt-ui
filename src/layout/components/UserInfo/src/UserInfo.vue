@@ -8,6 +8,7 @@ import { useUserStore } from '@/store/modules/user'
 import LockDialog from './components/LockDialog.vue'
 import LockPage from './components/LockPage.vue'
 import { useLockStore } from '@/store/modules/lock'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'UserInfo' })
 
@@ -44,11 +45,11 @@ const loginOut = async () => {
     })
     await userStore.loginOut()
     tagsViewStore.delAllViews()
-    replace('/login?redirect=/index')
+    replace(`${ROUTE_PATH.LOGIN}?redirect=${ROUTE_PATH.HOME}`)
   } catch {}
 }
 const toProfile = async () => {
-  push('/user/profile')
+  push(ROUTE_PATH.USER_PROFILE)
 }
 </script>
 

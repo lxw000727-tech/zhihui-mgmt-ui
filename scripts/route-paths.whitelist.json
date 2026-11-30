@@ -1,0 +1,30 @@
+{
+  "description": "B3 路径常量静态校验豁免清单。每条必须写明理由；新增豁免需在回报中列明。",
+  "exempt": [
+    {
+      "type": "dir",
+      "path": "router/modules/",
+      "reason": "路由表定义本身（path / redirect 是路由来源，不是跳转调用点）；根 redirect 已改引用 ROUTE_PATH.HOME"
+    },
+    {
+      "type": "dir",
+      "path": "api/",
+      "reason": "后端接口 URL 字符串（如 '/erp/sale-order/page'、'/system/auth/login'），非前端路由"
+    },
+    {
+      "type": "path",
+      "path": "config/axios/service.ts",
+      "reason": "axios 请求拦截白名单：'/login'、'/refresh-token' 为接口地址片段，非前端路由"
+    },
+    {
+      "type": "dir",
+      "path": "components/AppLinkInput/",
+      "reason": "微信小程序页面路径数据（'/pages/…'，data.ts 共 36 条），属于外部小程序路由，非本站路由"
+    },
+    {
+      "type": "path",
+      "path": "views/Redirect/Redirect.vue",
+      "reason": "重定向中转视图本身：跳转目标来自路由参数（_path），'/' 仅用于绝对路径补全（拼接），非字面量跳转目标"
+    }
+  ]
+}

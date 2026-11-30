@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { MailApi } from '@/api/system/mail'
 import { formatDate } from '@/utils/formatTime'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'MailNotify' })
 
@@ -90,12 +91,12 @@ const onDropdown = (visible: boolean) => {
 
 const openMail = async (id: number) => {
   await MailApi.markRead(id)
-  await router.push('/mail-center')
+  await router.push(ROUTE_PATH.MAIL_CENTER)
   refresh(true)
 }
 
 const goMailCenter = () => {
-  router.push('/mail-center')
+  router.push(ROUTE_PATH.MAIL_CENTER)
 }
 
 let timer: any = null

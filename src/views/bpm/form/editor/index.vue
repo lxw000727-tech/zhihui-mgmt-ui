@@ -51,6 +51,7 @@ import { encodeConf, encodeFields, setConfAndFields } from '@/utils/formCreate'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { useFormCreateDesigner } from '@/components/FormCreate'
 import { useRoute } from 'vue-router'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'BpmFormEditor' })
 
@@ -138,7 +139,7 @@ const submitForm = async () => {
 /** 关闭按钮 */
 const close = () => {
   delView(unref(currentRoute))
-  push('/bpm/manager/form')
+  push(ROUTE_PATH.BPM_MANAGER_FORM)
 }
 
 /** 初始化 **/

@@ -10,6 +10,7 @@ import type { RouteLocationNormalizedLoaded, RouteMeta } from 'vue-router'
 import { Icon } from '@/components/Icon'
 import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 const { getPrefixCls } = useDesign()
 
@@ -67,7 +68,7 @@ export default defineComponent({
     watch(
       () => currentRoute.value,
       (route: RouteLocationNormalizedLoaded) => {
-        if (route.path.startsWith('/redirect/')) {
+        if (route.path.startsWith(`${ROUTE_PATH.REDIRECT}/`)) {
           return
         }
         getBreadcrumb()

@@ -165,6 +165,7 @@ import { LocaleDropdown } from '@/layout/components/LocaleDropdown'
 import { LoginStateEnum, useFormValid, useLoginState } from './components/useLogin'
 import LoginFormTitle from './components/LoginFormTitle.vue'
 import router from '@/router'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 defineOptions({ name: 'SocialLogin' })
 
@@ -256,7 +257,7 @@ const tryLogin = async () => {
     const res = await LoginApi.socialLogin(type, code, state)
     authUtil.setToken(res)
 
-    router.push({ path: redirect || '/' })
+    router.push({ path: redirect || ROUTE_PATH.ROOT })
   } catch (err) {}
 }
 
@@ -302,11 +303,11 @@ const handleLogin = async (params) => {
     }
     authUtil.setToken(res)
     if (!redirect) {
-      redirect = '/'
+      redirect = ROUTE_PATH.ROOT
     }
     // 判断是否为SSO登录
     if (redirect.indexOf('sso') !== -1) {
-      window.location.href = window.location.href.replace('/login?redirect=', '')
+      window.location.href = window.location.href.replace(`${ROUTE_PATH.LOGIN}?redirect=`, '')
     } else {
       push({ path: redirect || permissionStore.addRouters[0].path })
     }

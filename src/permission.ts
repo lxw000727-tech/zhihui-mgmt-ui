@@ -10,6 +10,7 @@ import { useDictStoreWithOut } from '@/store/modules/dict'
 import { useUserStoreWithOut } from '@/store/modules/user'
 import { usePermissionStoreWithOut } from '@/store/modules/permission'
 import { parseRouteLocation } from '@/utils/routeParams'
+import { ROUTE_PATH } from '@/router/pathConstants'
 
 const { start, done } = useNProgress()
 
@@ -17,15 +18,15 @@ const { loadStart, loadDone } = usePageLoading()
 
 // 路由不重定向白名单
 const whiteList = [
-  '/login',
-  '/social-login',
-  '/auth-redirect',
-  '/bind',
-  '/register',
-  '/oauthLogin/gitee',
-  '/pms/kb/document/share',
+  ROUTE_PATH.LOGIN,
+  ROUTE_PATH.SOCIAL_LOGIN,
+  ROUTE_PATH.AUTH_REDIRECT,
+  ROUTE_PATH.BIND,
+  ROUTE_PATH.REGISTER,
+  ROUTE_PATH.OAUTH_LOGIN_GITEE,
+  ROUTE_PATH.PMS_KB_DOCUMENT_SHARE,
   // B2 组件演示页：仅 DEV 加入白名单（无需登录即可独立渲染验收）
-  ...(import.meta.env.DEV ? ['/__demo/components'] : [])
+  ...(import.meta.env.DEV ? [ROUTE_PATH.DEMO_COMPONENTS] : [])
 ]
 
 // 路由加载前
@@ -34,8 +35,8 @@ router.beforeEach(async (to, from, next) => {
   loadStart()
   try {
     if (getAccessToken()) {
-      if (to.path === '/login') {
-        next({ path: '/' })
+      if (to.path === ROUTE_PATH.LOGIN) {
+        next({ path: ROUTE_PATH.ROOT })
       } else {
         const dictStore = useDictStoreWithOut()
         const userStore = useUserStoreWithOut()
@@ -76,7 +77,7 @@ router.beforeEach(async (to, from, next) => {
       if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {
         next()
       } else {
-        next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
+        next(`${ROUTE_PATH.LOGIN}?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
       }
     }
   } catch (error) {
@@ -95,7 +96,7 @@ router.beforeEach(async (to, from, next) => {
     if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {
       next()
     } else {
-      next(`/login?redirect=${encodeURIComponent(to.fullPath)}`)
+      next(`${ROUTE_PATH.LOGIN}?redirect=${encodeURIComponent(to.fullPath)}`)
     }
   }
 })
