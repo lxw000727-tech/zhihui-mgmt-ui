@@ -351,6 +351,7 @@ export enum DICT_TYPE {
   // ========== ERP - 企业资源计划模块  ==========
   ERP_AUDIT_STATUS = 'erp_audit_status', // ERP 审批状态
   ERP_SALE_DELIVERY_STATUS = 'erp_sale_delivery_status', // ERP 销售订单发货状态
+  ERP_SALE_REFUND_STATUS = 'erp_sale_refund_status', // ERP 销售退款状态（B4：0待退款、1成功、2失败可重试、3取消）
   ERP_STOCK_RECORD_BIZ_TYPE = 'erp_stock_record_biz_type', // 库存明细的业务类型
 
   // ========== WMS - 仓库管理模块 ==========

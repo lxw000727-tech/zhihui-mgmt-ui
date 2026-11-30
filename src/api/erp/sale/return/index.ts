@@ -1,4 +1,5 @@
 import request from '@/config/axios'
+import type { SaleReturnRefundFinishPreviewVO } from '@/api/erp/sale/refund'
 
 // ERP 销售退货 VO
 export interface SaleReturnVO {
@@ -14,6 +15,15 @@ export interface SaleReturnVO {
   goodsFinished: boolean // 货物环节完成标记（服务层回写）
   refundFinished: boolean // 退款环节完成标记（服务层回写）
   closed: boolean // 售后是否关闭
+  // ---- 以下为分页/详情接口实际返回、原声明遗漏的只读字段（B4 补齐，均为可选）----
+  orderId?: number // 销售订单编号
+  orderNo?: string // 销售订单号
+  customerName?: string // 客户名称（回显）
+  accountId?: number // 结算账户编号
+  refundPrice?: number // 已退金额，单位：元
+  refundStatus?: number // 退款状态：0未退款、1部分退款、2全部退款
+  productNames?: string // 产品信息（回显）
+  creatorName?: string // 创建人名称（回显）
 }
 
 // ERP 销售退货 API
@@ -57,6 +67,16 @@ export const SaleReturnApi = {
   // 拓普定制：开启售后
   openSaleReturn: async (id: number) => {
     return await request.put({ url: `/erp/sale-return/open?id=` + id })
+  },
+
+  // 拓普定制（B4 收口）：「确认退款完成」预览（累计已退 / 应退上限 / 差额 / 可否确认）
+  getRefundFinishPreview: async (id: number): Promise<SaleReturnRefundFinishPreviewVO> => {
+    return await request.get({ url: `/erp/sale-return/refund-finish-preview`, params: { id } })
+  },
+
+  // 拓普定制（B4 收口）：确认退款完成（剩余金额视为不再退付）
+  confirmRefundFinished: async (data: { id: number; remark?: string }) => {
+    return await request.put({ url: `/erp/sale-return/confirm-refund-finished`, data })
   },
 
   // 删除销售退货

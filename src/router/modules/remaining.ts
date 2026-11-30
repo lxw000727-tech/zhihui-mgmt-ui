@@ -230,6 +230,18 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       ]
     : []),
+  // ⚠ B4 临时静态路由：退款单页开发期自验用，仅 DEV 注册（生产构建不包含此路由）
+  //    C 期由菜单脚本注册 erp/sale/refund/index 后，本段与 ROUTE_PATH.DEV_SALE_REFUND 一并移除
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/__dev/sale-refund',
+          component: () => import('@/views/erp/sale/refund/index.vue'),
+          name: 'DevSaleRefund',
+          meta: { hidden: true, title: '退款单（DEV 临时路由 · C 期移除）', noTagsView: true }
+        }
+      ]
+    : []),
   {
     path: '/login',
     component: () => import('@/views/Login/Login.vue'),

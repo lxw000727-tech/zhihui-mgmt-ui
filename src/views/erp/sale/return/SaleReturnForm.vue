@@ -165,6 +165,40 @@
         </el-col>
       </el-row>
     </el-form>
+
+    <!-- 拓普定制 · B4 收口：退款进度区（详情模式显示；原详情无该区，此处为最小实现） -->
+    <ContentWrap v-if="formType === 'detail' && formData.id" class="mt-16px">
+      <div class="flex items-center justify-between mb-10px">
+        <span class="text-16px font-600">退款进度</span>
+        <el-button
+          type="primary"
+          size="small"
+          :disabled="formData.refundFinished"
+          @click="openRefundFinishConfirm"
+          v-hasPermi="['erp:sale-return:confirm-refund']"
+        >
+          {{ formData.refundFinished ? '退款已完成' : '确认退款完成' }}
+        </el-button>
+      </div>
+      <el-descriptions :column="4" border size="small">
+        <el-descriptions-item label="应退金额">
+          {{ erpPriceInputFormatter(formData.totalPrice) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="已退金额">
+          {{ erpPriceInputFormatter(formData.refundPrice ?? 0) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="未退金额">
+          <el-tag :type="remainingRefund > 0 ? 'danger' : 'success'">
+            {{ erpPriceInputFormatter(remainingRefund) }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="退款环节">
+          <el-tag :type="formData.refundFinished ? 'success' : 'warning'">
+            {{ formData.refundFinished ? '已完成' : '进行中' }}
+          </el-tag>
+        </el-descriptions-item>
+      </el-descriptions>
+    </ContentWrap>
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
@@ -175,6 +209,9 @@
 
   <!-- 可退货的订单列表 -->
   <SaleOrderReturnEnableList ref="saleOrderReturnEnableListRef" @success="handleSaleOrderChange" />
+
+  <!-- 拓普定制 · B4 收口：确认退款完成（preview → confirm） -->
+  <RefundFinishConfirmDialog ref="refundFinishConfirmRef" @success="handleRefundFinishSuccess" />
 </template>
 <script setup lang="ts">
 import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
@@ -185,6 +222,7 @@ import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 import SaleOrderReturnEnableList from '@/views/erp/sale/order/components/SaleOrderReturnEnableList.vue'
 import { SaleOrderItemVO, SaleOrderVO } from '@/api/erp/sale/order'
 import * as UserApi from '@/api/system/user'
+import RefundFinishConfirmDialog from '@/views/erp/sale/refund/components/RefundFinishConfirmDialog.vue'
 
 /** ERP 销售退货表单 */
 defineOptions({ name: 'SaleReturnForm' })
@@ -211,7 +249,11 @@ const formData = ref({
   otherPrice: 0,
   orderNo: undefined as string | undefined,
   items: [] as SaleOrderItemVO[],
-  no: undefined as string | undefined // 退货单号，后端返回
+  no: undefined as string | undefined, // 退货单号，后端返回
+  // ---- 以下为详情接口回写的只读字段（B4 退款进度区使用）----
+  refundPrice: undefined as number | undefined, // 已退金额
+  refundFinished: undefined as boolean | undefined, // 退款环节完成标记
+  afterSaleType: undefined as number | undefined // 售后类型
 })
 const formRules = reactive({
   customerId: [{ required: true, message: '客户不能为空', trigger: 'blur' }],
@@ -226,6 +268,20 @@ const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 /** 子表的表单 */
 const subTabsName = ref('item')
 const itemFormRef = ref()
+
+/** 拓普定制 · B4 收口：退款进度 */
+const remainingRefund = computed(() =>
+  Math.max(0, Math.round(((formData.value.totalPrice ?? 0) - (formData.value.refundPrice ?? 0)) * 100) / 100)
+)
+const refundFinishConfirmRef = ref() // 确认退款完成弹窗 Ref
+const openRefundFinishConfirm = () => refundFinishConfirmRef.value.open(formData.value.id)
+const handleRefundFinishSuccess = async () => {
+  // 确认后重新拉取详情，刷新退款进度区；并通知列表刷新
+  if (formData.value.id) {
+    formData.value = await SaleReturnApi.getSaleReturn(formData.value.id)
+  }
+  emit('success')
+}
 
 /** 计算 discountPrice、totalPrice 价格 */
 watch(
@@ -340,7 +396,10 @@ const resetForm = () => {
     otherPrice: 0,
     orderNo: undefined,
     items: [] as SaleOrderItemVO[],
-    no: undefined
+    no: undefined,
+    refundPrice: undefined,
+    refundFinished: undefined,
+    afterSaleType: undefined
   }
   formRef.value?.resetFields()
 }
