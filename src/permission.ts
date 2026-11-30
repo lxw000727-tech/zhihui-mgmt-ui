@@ -23,7 +23,9 @@ const whiteList = [
   '/bind',
   '/register',
   '/oauthLogin/gitee',
-  '/pms/kb/document/share'
+  '/pms/kb/document/share',
+  // B2 组件演示页：仅 DEV 加入白名单（无需登录即可独立渲染验收）
+  ...(import.meta.env.DEV ? ['/__demo/components'] : [])
 ]
 
 // 路由加载前

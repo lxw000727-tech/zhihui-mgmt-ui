@@ -218,6 +218,17 @@ const remainingRouter: AppRouteRecordRaw[] = [
       }
     ]
   },
+  // B2 共用组件演示页：仅 DEV 注册（生产构建不包含此路由）
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/__demo/components',
+          component: () => import('@/views/demo/ComponentsDemo.vue'),
+          name: 'DemoComponents',
+          meta: { hidden: true, title: '组件演示（DEV）', noTagsView: true }
+        }
+      ]
+    : []),
   {
     path: '/login',
     component: () => import('@/views/Login/Login.vue'),

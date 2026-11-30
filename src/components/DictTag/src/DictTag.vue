@@ -4,6 +4,7 @@ import { isHexColor } from '@/utils/color'
 import { ElTag } from 'element-plus'
 import { DictDataType, getDictOptions } from '@/utils/dict'
 import { isArray, isBoolean, isNumber, isString } from '@/utils/is'
+import { SEMANTIC_CLASS, resolveSemantic } from './semantic'
 
 export default defineComponent({
   name: 'DictTag',
@@ -25,6 +26,12 @@ export default defineComponent({
     gutter: {
       type: String as PropType<string>,
       default: '5px'
+    },
+    // 03 §3 语义映射层开关：开启后按「草稿灰/进行中蓝/完成绿/异常红」统一色义（不改字典数据）
+    // 默认关闭，保证现有页面零变化；D 期页面接入时显式打开
+    semantic: {
+      type: Boolean as PropType<boolean>,
+      default: false
     }
   },
   setup(props) {
@@ -67,6 +74,18 @@ export default defineComponent({
             if (valueArr.value.includes(dict.value)) {
               if (dict.colorType + '' === 'primary' || dict.colorType + '' === 'default') {
                 dict.colorType = ''
+              }
+              if (props.semantic) {
+                // 语义模式：忽略字典 colorType/cssClass，统一走 §3 色义；未命中沿用字典原色
+                const semantic = resolveSemantic(props.type, dict.value, dict?.label)
+                return (
+                  <ElTag
+                    class={semantic ? `ap-status ${SEMANTIC_CLASS[semantic]}` : ''}
+                    disableTransitions={true}
+                  >
+                    {dict?.label}
+                  </ElTag>
+                )
               }
               return (
                 // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
