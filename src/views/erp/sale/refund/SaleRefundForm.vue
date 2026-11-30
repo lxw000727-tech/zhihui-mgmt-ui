@@ -41,7 +41,7 @@
         </el-col>
         <el-col :span="8">
           <el-form-item label="应退金额">
-            <el-input :model-value="erpPriceInputFormatter(capAmount)" disabled />
+            <el-input :model-value="erpPriceInputFormatter(formData.totalPrice)" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="8">
