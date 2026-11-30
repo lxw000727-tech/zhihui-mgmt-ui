@@ -5,23 +5,24 @@
 
   --left-menu-min-width: 64px;
 
-  --left-menu-bg-color: #001529;
+  /* 03 §C1 侧栏毛玻璃：半透明浅色底，容器挂 backdrop-filter（.ap-sidebar） */
+  --left-menu-bg-color: rgba(245, 245, 247, 0.8);
 
-  --left-menu-bg-light-color: #0f2438;
+  --left-menu-bg-light-color: rgba(245, 245, 247, 0.8);
 
-  --left-menu-bg-active-color: var(--el-color-primary);
+  --left-menu-bg-active-color: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
 
-  --left-menu-text-color: #bfcbd9;
+  --left-menu-text-color: #424245;
 
-  --left-menu-text-active-color: #fff;
+  --left-menu-text-active-color: var(--el-color-primary);
 
-  --left-menu-collapse-bg-active-color: var(--el-color-primary);
+  --left-menu-collapse-bg-active-color: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
   /* left menu end */
 
   /* logo start */
   --logo-height: 50px;
 
-  --logo-title-text-color: #fff;
+  --logo-title-text-color: #1d1d1f;
   /* logo end */
 
   /* header start */
@@ -46,13 +47,21 @@
   --tab-menu-collapse-height: 36px;
   /* tab menu end */
 
-  --app-content-padding: 20px;
+  --app-content-padding: 24px; /* 03 §C3 */
 
   --app-content-bg-color: #f5f7f9;
 
   --app-footer-height: 50px;
 
   --transition-time-02: 0.2s;
+
+  /* 03 §C3 间距刻度：4 / 8 / 12 / 16 / 24 / 32 */
+  --ap-space-1: 4px;
+  --ap-space-2: 8px;
+  --ap-space-3: 12px;
+  --ap-space-4: 16px;
+  --ap-space-5: 24px;
+  --ap-space-6: 32px;
 }
 
 .dark {

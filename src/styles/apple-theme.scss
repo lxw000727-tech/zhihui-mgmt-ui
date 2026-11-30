@@ -287,3 +287,35 @@
 section[class*='app-content-padding'] > *:first-child {
   animation: ap-fade-up 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
+
+/* ================= C1 侧栏毛玻璃（03 §C1，只补缺口） ================= */
+/* 容器承担磨砂：半透明浅色底 + 与顶栏同参数的 backdrop-filter；子元素（Logo/Menu）底色透明，避免叠色 */
+.ap-sidebar {
+  background-color: var(--left-menu-bg-color);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+
+  [class*='left-menu-bg-color'] {
+    background-color: transparent;
+  }
+}
+
+/* 折叠态选中：左侧 3px 主色短线（克制单色，不用整块色底） */
+.ap-sidebar .el-menu--collapse > .el-menu-item.is-active::before,
+.ap-sidebar .el-menu--collapse > .el-sub-menu.is-active > .el-sub-menu__title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--el-color-primary);
+}
+
+/* ================= C3 间距体系（03 §C3） ================= */
+/* 刻度变量 --ap-space-1..6 定义在 var.css；此处只收口页面容器的间距 */
+.ap-content-wrap {
+  margin-bottom: var(--ap-space-4); /* 15px 补丁 → 刻度 16px */
+}

@@ -47,7 +47,7 @@ export const useRenderLayout = () => {
       <>
         <div
           class={[
-            'absolute top-0 left-0 h-full layout-border__right',
+            'absolute top-0 left-0 h-full layout-border__right ap-sidebar',
             { '!fixed z-3000': mobile.value }
           ]}
         >
@@ -146,7 +146,7 @@ export const useRenderLayout = () => {
           <Menu
             split={showHeaderMenu}
             mode="vertical"
-            class="relative layout-border__right !h-full"
+            class="relative layout-border__right !h-full ap-sidebar"
           ></Menu>
           <div
             class={[

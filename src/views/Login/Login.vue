@@ -2,10 +2,6 @@
   <div :class="prefixCls" class="login-shell">
     <div class="login-shell__mask"></div>
 
-    <div class="login-shell__tools">
-      <ThemeSwitch />
-    </div>
-
     <div class="login-shell__content">
       <div class="login-card">
         <div class="login-card__brand">
@@ -30,7 +26,6 @@
 
 <script lang="ts" setup>
 import { useDesign } from '@/hooks/web/useDesign'
-import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 
 import { LoginForm } from './components'
 
@@ -68,20 +63,6 @@ $prefix-cls: #{$namespace}-login;
       rgba(9, 24, 43, 0.42) 100%
     ),
     radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 62%);
-}
-
-.login-shell__tools {
-  position: absolute;
-  top: 22px;
-  right: 26px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(4px);
 }
 
 .login-shell__content {

@@ -7,7 +7,6 @@ import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
 import { setCssVar, trim } from '@/utils'
 import { colorIsDark, hexToRGB, lighten } from '@/utils/color'
 import { useAppStore } from '@/store/modules/app'
-import { ThemeSwitch } from '@/layout/components/ThemeSwitch'
 import ColorRadioPicker from './components/ColorRadioPicker.vue'
 import InterfaceDisplay from './components/InterfaceDisplay.vue'
 import LayoutRadioPicker from './components/LayoutRadioPicker.vue'
@@ -143,8 +142,8 @@ const copyConfig = async () => {
       greyMode: ${appStore.getGreyMode},
       // layout布局
       layout: '${appStore.getLayout}',
-      // 暗黑模式
-      isDark: ${appStore.getIsDark},
+      // 暗黑模式（03 §C7 全站锁浅色，固定 false）
+      isDark: false,
       // 组件尺寸
       currentSize: '${appStore.getCurrentSize}',
       // 主题相关
@@ -207,9 +206,7 @@ const clear = () => {
     </template>
 
     <div class="text-center">
-      <!-- 主题 -->
-      <ElDivider>{{ t('setting.theme') }}</ElDivider>
-      <ThemeSwitch />
+      <!-- 03 §C7 全站锁浅色：主题（暗色）切换入口已移除 -->
 
       <!-- 布局 -->
       <ElDivider>{{ t('setting.layout') }}</ElDivider>

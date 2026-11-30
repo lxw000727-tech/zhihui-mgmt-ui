@@ -11,12 +11,13 @@ const prefixCls = getPrefixCls('content-wrap')
 defineProps({
   title: propTypes.string.def(''),
   message: propTypes.string.def(''),
-  bodyStyle: propTypes.object.def({ padding: '10px', overflow: 'hidden' })
+  // 03 §C3：卡片内边距走间距刻度 16px
+  bodyStyle: propTypes.object.def({ padding: 'var(--ap-space-4)', overflow: 'hidden' })
 })
 </script>
 
 <template>
-  <ElCard :body-style="bodyStyle" :class="[prefixCls, 'mb-15px']" shadow="never">
+  <ElCard :body-style="bodyStyle" :class="[prefixCls, 'ap-content-wrap']" shadow="never">
     <template v-if="title" #header>
       <div class="flex items-center">
         <span class="text-16px font-700">{{ title }}</span>

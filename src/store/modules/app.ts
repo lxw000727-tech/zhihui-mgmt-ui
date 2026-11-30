@@ -11,6 +11,62 @@ import { store } from '../index'
 
 const { wsCache } = useCache()
 
+/**
+ * 03 §C1 侧栏毛玻璃：浅色玻璃侧栏的默认主题（单一来源，启动时经 setCssVarTheme 写入 CSS 变量）
+ * 选中态用主色 10% 混色（跟随 --el-color-primary），文字用 Apple 灰阶。
+ */
+const DEFAULT_THEME: ThemeTypes = {
+  // 主题色
+  elColorPrimary: '#409eff',
+  // 左侧菜单边框颜色
+  leftMenuBorderColor: 'inherit',
+  // 左侧菜单背景颜色（半透明浅色 + 容器 backdrop-filter = 毛玻璃）
+  leftMenuBgColor: 'rgba(245, 245, 247, 0.8)',
+  // 左侧菜单浅色背景颜色
+  leftMenuBgLightColor: 'rgba(245, 245, 247, 0.8)',
+  // 左侧菜单选中背景颜色
+  leftMenuBgActiveColor: 'color-mix(in srgb, var(--el-color-primary) 10%, transparent)',
+  // 左侧菜单收起选中背景颜色
+  leftMenuCollapseBgActiveColor: 'color-mix(in srgb, var(--el-color-primary) 10%, transparent)',
+  // 左侧菜单字体颜色
+  leftMenuTextColor: '#424245',
+  // 左侧菜单选中字体颜色
+  leftMenuTextActiveColor: 'var(--el-color-primary)',
+  // logo字体颜色
+  logoTitleTextColor: '#1d1d1f',
+  // logo边框颜色
+  logoBorderColor: 'inherit',
+  // 头部背景颜色
+  topHeaderBgColor: 'rgba(255, 255, 255, 0.78)',
+  // 头部字体颜色
+  topHeaderTextColor: 'inherit',
+  // 头部悬停颜色
+  topHeaderHoverColor: '#f6f6f6',
+  // 头部边框颜色
+  topToolBorderColor: '#eee'
+}
+
+/** 旧版深色侧栏默认背景值：命中即视为「从未自定义」，迁移到浅色玻璃默认值 */
+const LEGACY_DARK_MENU_BG = '#001529'
+
+const resolveInitialTheme = (): ThemeTypes => {
+  const cached = wsCache.get(CACHE_KEY.THEME) as ThemeTypes | null
+  if (!cached) return { ...DEFAULT_THEME }
+  if (cached.leftMenuBgColor === LEGACY_DARK_MENU_BG) {
+    // 只迁移侧栏/Logo 相关键（leftMenu*/logo*），用户自定义过的主题色、顶栏色原样保留
+    const menuKeys = Object.keys(DEFAULT_THEME).filter(
+      (k) => k.startsWith('leftMenu') || k.startsWith('logo')
+    ) as (keyof ThemeTypes)[]
+    const migrated = { ...cached }
+    menuKeys.forEach((k) => {
+      migrated[k] = DEFAULT_THEME[k]
+    })
+    wsCache.set(CACHE_KEY.THEME, migrated)
+    return migrated
+  }
+  return cached
+}
+
 interface AppState {
   breadcrumb: boolean
   breadcrumbIcon: boolean
@@ -72,38 +128,9 @@ export const useAppStore = defineStore('app', {
       fixedMenu: wsCache.get('fixedMenu') || false, // 是否固定菜单
 
       layout: normalizeLayout(wsCache.get(CACHE_KEY.LAYOUT)), // layout布局
-      isDark: wsCache.get(CACHE_KEY.IS_DARK) || false, // 是否是暗黑模式
+      isDark: false, // 03 §C7 全站锁浅色：忽略历史缓存，永不激活暗色
       currentSize: wsCache.get('default') || 'default', // 组件尺寸
-      theme: wsCache.get(CACHE_KEY.THEME) || {
-        // 主题色
-        elColorPrimary: '#409eff',
-        // 左侧菜单边框颜色
-        leftMenuBorderColor: 'inherit',
-        // 左侧菜单背景颜色
-        leftMenuBgColor: '#001529',
-        // 左侧菜单浅色背景颜色
-        leftMenuBgLightColor: '#0f2438',
-        // 左侧菜单选中背景颜色
-        leftMenuBgActiveColor: 'var(--el-color-primary)',
-        // 左侧菜单收起选中背景颜色
-        leftMenuCollapseBgActiveColor: 'var(--el-color-primary)',
-        // 左侧菜单字体颜色
-        leftMenuTextColor: '#bfcbd9',
-        // 左侧菜单选中字体颜色
-        leftMenuTextActiveColor: '#fff',
-        // logo字体颜色
-        logoTitleTextColor: '#fff',
-        // logo边框颜色
-        logoBorderColor: 'inherit',
-        // 头部背景颜色
-        topHeaderBgColor: '#fff',
-        // 头部字体颜色
-        topHeaderTextColor: 'inherit',
-        // 头部悬停颜色
-        topHeaderHoverColor: '#f6f6f6',
-        // 头部边框颜色
-        topToolBorderColor: '#eee'
-      }
+      theme: resolveInitialTheme(),
     }
   },
   getters: {
@@ -292,6 +319,8 @@ export const useAppStore = defineStore('app', {
       this.title = title
     },
     setIsDark(isDark: boolean) {
+      // 03 §C7 全站锁浅色：无论调用方传什么，html.dark 永不被激活（暗色另立项）
+      isDark = false
       this.isDark = isDark
       if (this.isDark) {
         document.documentElement.classList.add('dark')
