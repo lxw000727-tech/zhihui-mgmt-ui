@@ -9,7 +9,7 @@
 
 ## 🐶 新手必读
 
-* nodejs > 16.18.0 && pnpm > 8.6.0 (强制使用pnpm)
+* nodejs >= 20.19.0 && pnpm >= 8.6.0 (强制使用pnpm)
 * 演示地址【Vue3 + element-plus】：<http://dashboard-vue3.yudao.iocoder.cn>
 * 演示地址【Vue3 + vben5.0(ant-design-vue)】：<http://dashboard-vben.yudao.iocoder.cn>
 * 演示地址【Vue2 + element-ui】：<http://dashboard.yudao.iocoder.cn>
@@ -26,7 +26,7 @@
 
 ![首页](.image/demo/vue3-ep.png)
 
-* **最新技术栈**：使用 Vue3、Vite4 等前端前沿技术开发
+* **最新技术栈**：使用 Vue3、Vite 等前端前沿技术开发
 * **TypeScript**: 应用程序级 JavaScript 的语言
 * **主题**: 可配置的主题
 * **国际化**：内置完善的国际化方案
@@ -38,17 +38,17 @@
 
 | 框架                                                                   | 说明               | 版本     |
 |----------------------------------------------------------------------|------------------|--------|
-| [Vue](https://staging-cn.vuejs.org/)                                 | Vue 框架           | 3.3.8  |
-| [Vite](https://cn.vitejs.dev//)                                      | 开发与构建工具          | 4.5.0  |
-| [Element Plus](https://element-plus.org/zh-CN/)                      | Element Plus     | 2.4.2  |
-| [TypeScript](https://www.typescriptlang.org/docs/)                   | JavaScript 的超集   | 5.2.2  |
-| [pinia](https://pinia.vuejs.org/)                                    | Vue 存储库 替代 vuex5 | 2.1.7  |
-| [vueuse](https://vueuse.org/)                                        | 常用工具集            | 10.6.1 |
-| [vue-i18n](https://kazupon.github.io/vue-i18n/zh/introduction.html/) | 国际化              | 9.6.5  |
-| [vue-router](https://router.vuejs.org/)                              | Vue 路由           | 4.2.5  |
-| [unocss](https://uno.antfu.me/)                                      | 原子 css           | 0.57.4 |
-| [iconify](https://icon-sets.iconify.design/)                         | 在线图标库            | 3.1.1  |
-| [wangeditor](https://www.wangeditor.com/)                            | 富文本编辑器           | 5.1.23 |
+| [Vue](https://staging-cn.vuejs.org/)                                 | Vue 框架           | 3.5.34  |
+| [Vite](https://cn.vitejs.dev//)                                      | 开发与构建工具          | 8.1.4  |
+| [Element Plus](https://element-plus.org/zh-CN/)                      | Element Plus     | 2.13.7  |
+| [TypeScript](https://www.typescriptlang.org/docs/)                   | JavaScript 的超集   | 6.0.3  |
+| [pinia](https://pinia.vuejs.org/)                                    | Vue 存储库 替代 vuex5 | 3.0.4  |
+| [vueuse](https://vueuse.org/)                                        | 常用工具集            | 14.3.0 |
+| [vue-i18n](https://kazupon.github.io/vue-i18n/zh/introduction.html/) | 国际化              | 11.4.0  |
+| [vue-router](https://router.vuejs.org/)                              | Vue 路由           | 5.0.6  |
+| [unocss](https://uno.antfu.me/)                                      | 原子 css           | 66.6.8 |
+| [iconify](https://icon-sets.iconify.design/)                         | 在线图标库            | 5.0.1 |
+| [wangeditor](https://www.wangeditor.com/)                            | 富文本编辑器           | 5.7.0 |
 
 ## 开发工具
 
