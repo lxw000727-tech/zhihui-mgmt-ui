@@ -1,0 +1,289 @@
+/**
+ * Apple 风格视觉主题
+ *
+ * 设计原则（只调观感，不改布局结构）：
+ * 1. 用「发丝线」代替硬边线：所有分隔线改为 rgba(0,0,0,.06) 级别的极细线
+ * 2. 用「留白 + 层次」代替「边框 + 分割」：靠背景色差和柔和阴影表达层级
+ * 3. 圆角、渐变、微交互：hover 有轻微位移与颜色过渡，不做突兀变化
+ * 4. 字重与灰阶对比：标题深、说明浅，数字用等宽字形
+ */
+
+:root {
+  /* ===== 主色：Apple 蓝 ===== */
+  --el-color-primary: #0071e3;
+  --el-color-primary-light-3: #3d92ea;
+  --el-color-primary-light-5: #66aaef;
+  --el-color-primary-light-7: #9cc7f4;
+  --el-color-primary-light-8: #bfdaf8;
+  --el-color-primary-light-9: #e8f2fd;
+  --el-color-primary-dark-2: #005bb5;
+
+  /* ===== 文本灰阶 ===== */
+  --el-text-color-primary: #1d1d1f;
+  --el-text-color-regular: #424245;
+  --el-text-color-secondary: #6e6e73;
+  --el-text-color-placeholder: #a1a1a6;
+  --el-text-color-disabled: #c7c7cc;
+
+  /* ===== 发丝线边框（关键）===== */
+  --el-border-color: rgba(0, 0, 0, 0.07);
+  --el-border-color-light: rgba(0, 0, 0, 0.055);
+  --el-border-color-lighter: rgba(0, 0, 0, 0.045);
+  --el-border-color-extra-light: rgba(0, 0, 0, 0.035);
+  --el-border-color-hover: rgba(0, 0, 0, 0.14);
+
+  /* ===== 背景与填充 ===== */
+  --el-fill-color: #f2f2f5;
+  --el-fill-color-light: #f5f5f7;
+  --el-fill-color-lighter: #fafafc;
+  --el-fill-color-blank: #ffffff;
+  --el-bg-color-page: #fbfbfd;
+
+  /* ===== 圆角与字体 ===== */
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 26px -18px rgba(0, 0, 0, 0.2);
+
+  --el-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+
+  /* 内容区背景 */
+  --app-content-bg-color: #fbfbfd;
+}
+
+/* ================= 卡片 ================= */
+.el-card {
+  border-color: rgba(0, 0, 0, 0.05);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -22px rgba(0, 0, 0, 0.25);
+  transition:
+    box-shadow 0.28s ease,
+    transform 0.28s ease;
+
+  &.is-hover-shadow:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 40px -22px rgba(0, 0, 0, 0.28);
+    transform: translateY(-2px);
+  }
+
+  .el-card__header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+    padding: 14px 18px;
+  }
+}
+
+/* ================= 表格：去硬线，留空气 ================= */
+.el-table {
+  --el-table-border-color: rgba(0, 0, 0, 0.045);
+  --el-table-header-bg-color: #fbfbfd;
+  --el-table-row-hover-bg-color: #f5f5f7;
+  --el-table-tr-bg-color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  background: #ffffff;
+
+  th.el-table__cell {
+    background: #fbfbfd !important;
+    color: var(--el-text-color-secondary);
+    font-weight: 500;
+    font-size: 12.5px;
+    letter-spacing: 0.2px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+  }
+
+  td.el-table__cell {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+    color: var(--el-text-color-regular);
+  }
+
+  .el-table__row {
+    transition: background-color 0.18s ease;
+  }
+
+  /* 去掉表格最底部的粗线 */
+  .el-table__inner-wrapper::before {
+    display: none;
+  }
+
+  /* 表头与内容之间的硬阴影去掉 */
+  .el-table__header-wrapper {
+    box-shadow: none;
+  }
+}
+
+/* ================= 按钮：胶囊感 + 渐变 ================= */
+.el-button {
+  border-radius: 10px;
+  font-weight: 500;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* 实心主按钮：渐变 + 柔和投影 */
+.el-button--primary:not(.is-plain):not(.is-disabled):not(.is-text):not(.is-link) {
+  background-image: linear-gradient(180deg, #0a84ff 0%, #0071e3 100%);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 113, 227, 0.3);
+
+  &:hover,
+  &:focus {
+    background-image: linear-gradient(180deg, #2a94ff 0%, #0b7ae8 100%);
+    border-color: transparent;
+  }
+}
+
+/**
+ * 浅色主按钮（yudao 全站「新增」类主操作用的 plain primary）
+ * 统一提升为实心主按钮：保证主次分明、文字与图标对比清晰
+ */
+.el-button--primary.is-plain:not(.is-disabled) {
+  color: #fff;
+  background-image: linear-gradient(180deg, #0a84ff 0%, #0071e3 100%);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 113, 227, 0.28);
+
+  &:hover,
+  &:focus {
+    color: #fff;
+    background-image: linear-gradient(180deg, #2a94ff 0%, #0b7ae8 100%);
+    border-color: transparent;
+  }
+
+  &:active {
+    background-image: linear-gradient(180deg, #0071e3 0%, #0062c4 100%);
+  }
+}
+
+/* 其他浅色按钮（如 plain danger 的展开/折叠）：保持轻量，但线更清楚 */
+.el-button.is-plain:not(.el-button--primary) {
+  background: #fff;
+  border-color: rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    border-color: rgba(0, 0, 0, 0.16);
+    background: #fafafc;
+  }
+}
+
+.el-button--default {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: #fff;
+
+  &:hover {
+    border-color: rgba(0, 0, 0, 0.14);
+    background: #fafafc;
+    color: var(--el-text-color-primary);
+  }
+}
+
+/* 文字按钮：避免撑出色块 */
+.el-button.is-link {
+  box-shadow: none;
+  background: transparent;
+}
+
+/* ================= 表单控件：内描边代替外边框 ================= */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) inset;
+  background: #fff;
+  transition: box-shadow 0.2s ease;
+}
+
+.el-input__wrapper:hover,
+.el-select__wrapper:hover,
+.el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow:
+    0 0 0 1px var(--el-color-primary) inset,
+    0 0 0 4px rgba(0, 113, 227, 0.12);
+}
+
+/* 搜索区的按钮组更轻 */
+.el-form-item .el-button + .el-button {
+  margin-left: 8px;
+}
+
+/* ================= 标签 / 分页 / 开关 ================= */
+.el-tag {
+  border-radius: 999px;
+  border-color: rgba(0, 0, 0, 0.06);
+  font-weight: 500;
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+  font-variant-numeric: tabular-nums;
+
+  .el-pager li {
+    border-radius: 8px;
+    transition: background-color 0.18s ease;
+  }
+}
+
+.el-switch.is-checked .el-switch__core {
+  background-image: linear-gradient(180deg, #34c759 0%, #28a745 100%);
+  border-color: transparent;
+}
+
+/* ================= 弹窗 / 抽屉 / 下拉 ================= */
+.el-dialog,
+.el-drawer {
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.35);
+}
+
+.el-popper {
+  border-radius: 12px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.28);
+}
+
+/* 下拉选项允许换行：产品等长文本（名称 · 规格）不会被截断 */
+.el-select__popper .el-select-dropdown__item {
+  height: auto;
+  min-height: 34px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  line-height: 1.5;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.el-message-box {
+  border-radius: 16px;
+}
+
+/* ================= 顶部栏：毛玻璃 ================= */
+[class*='top-header-bg-color'] {
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+
+/* ================= 页面切换：轻微淡入，增加"生动感" ================= */
+@keyframes ap-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+section[class*='app-content-padding'] > *:first-child {
+  animation: ap-fade-up 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}

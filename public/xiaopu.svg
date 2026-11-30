@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
+  <title>小普</title>
+  <rect width="128" height="128" rx="28" fill="#0F6E56"/>
+  <g stroke="#1D9E75" stroke-width="1" opacity="0.55">
+    <path d="M16 32h96M16 48h96M16 64h96M16 80h96M16 96h96"/>
+    <path d="M24 20v88M40 20v88M56 20v88M72 20v88M88 20v88M104 20v88"/>
+  </g>
+  <text x="64" y="70" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="58" font-weight="500" fill="#FFFFFF">普</text>
+</svg>
