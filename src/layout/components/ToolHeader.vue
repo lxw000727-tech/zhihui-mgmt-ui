@@ -15,8 +15,6 @@ import { useAppStore } from '@/store/modules/app'
 import { useDesign } from '@/hooks/web/useDesign'
 import { Icon } from '@/components/Icon'
 import { checkPermi, checkRole } from '@/utils/permission'
-import { usePermissionStore } from '@/store/modules/permission'
-import { ROUTE_PATH } from '@/router/pathConstants'
 import { isHorizontalMenuLayout, isMixedNavLayout, isTwoColumnLayout } from '@/utils/layout'
 
 const { getPrefixCls, variables } = useDesign()
@@ -57,20 +55,12 @@ const hasTenantVisitPermission = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && checkPermi(['system:tenant:visit'])
 )
 
-// L131：顶栏邮件角标只对有「邮件中心」菜单的账号渲染，
-// 无权限账号不渲染该组件、也就不会发起 unread-summary 轮询而被打出权限提示
-const permissionStore = usePermissionStore()
-const hasMailMenu = computed(() => {
-  const containsMailCenter = (routes: AppRouteRecordRaw[]): boolean =>
-    routes.some((route) => {
-      const routePath = route.path || ''
-      if (routePath === ROUTE_PATH.MAIL_CENTER || routePath.endsWith(ROUTE_PATH.MAIL_CENTER)) {
-        return true
-      }
-      return route.children?.length ? containsMailCenter(route.children) : false
-    })
-  return containsMailCenter(permissionStore.getRouters)
-})
+// L131：无 system/mail 相关权限的账号不渲染邮件角标。
+// 说明：`/mail-center` 是静态路由（src/router/modules/remaining.ts），对所有账号可见，
+// 因此不能用「菜单可见性」判定；这里按权限串判定（任一命中即可，超管 *:*:* 直接放行）。
+const hasMailPermission = computed(() =>
+  checkPermi(['system:mail:query', 'system:mail:create', 'system:mail:send', 'system:mail:delete'])
+)
 
 export default defineComponent({
   name: 'ToolHeader',
@@ -127,7 +117,7 @@ export default defineComponent({
               color="var(--top-header-text-color)"
             ></LocaleDropdown>
           ) : undefined}
-          {hasMailMenu.value ? <MailNotify class="custom-hover"></MailNotify> : undefined}
+          {hasMailPermission.value ? <MailNotify class="custom-hover"></MailNotify> : undefined}
           {message.value ? (
             <Message class="custom-hover" color="var(--top-header-text-color)"></Message>
           ) : undefined}
