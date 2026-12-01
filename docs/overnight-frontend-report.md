@@ -110,3 +110,63 @@
 4. 阶段 A 的 **admin 落 /workbench/home、test 正常**——需 admin 口令。
 5. C3 AI 页面逐页冒烟、D2 解锁真实调通——同上（账号 + UI）。
 6. C2 / D1 整段——等后端接口。
+
+---
+
+> 以下为**接力窗口**（2026-12-02 00:56 起）最新结论；与上文 §0 表格冲突处（D1/C2）以本节为准。
+
+## 9. 接力窗口 · 阶段 1/3/5 完成，阶段 2/4 门禁停手
+
+- 接管核对：本地/远端 HEAD `4fa64a6` 一致；工作区为「MRP 转正式单」未提交改动；`.env.local` 为租户 1、关验证码；前端 80 端口由本窗口 `pnpm dev` 拉起，后端 48082 由后端窗口托管。
+- 最终仓库状态：`git status` 干净；远端 main = **`9b7133b`**（本窗口 commits：`bb25c88`、`1f11307`、`380bc64`、`9b7133b`）。
+
+### 9.1 阶段 1 · MRP 转正式单（完成）
+
+- commit **`bb25c88`**：新增 `MrpSuggestionConvertDialog.vue` 与两页接入；API 封装 `convert-purchase` / `convert-work-order`。
+- 范围复核：仅 `src/api/erp/mrp`、`src/views/erp/mrp` 改动，无跨模块。
+- 门禁：vue-tsc 30 条 / 23 组（基线子集、无 MRP 身份）；mrp 目录 eslint 0 error。
+- 接口门禁：OpenAPI 已含两转单接口（后端 `5ffae18d`），运行时转单验收随阶段 2 数据门禁受阻（见 9.4）。
+
+### 9.2 阶段 3 · D1 开票前端（完成 + 运行时验收）
+
+- 后端门禁通过：`finance-invoice/page|get|create-blue|create-red|void`、`sale-refund/update-invoice-red-flag` 共 6 接口（`dff7881e`）。
+- commit **`380bc64`**，交付：
+  - `src/api/erp/finance/invoice/index.ts`（5 封装 + VO/枚举 + LocalDate 数组格式化）；
+  - `src/views/erp/finance/invoice/index.vue`（发票列表：类型/业务类型/发票号/往来方/日期区间/红蓝/状态，作废）；
+  - `components/InvoiceProgressPanel.vue`（应开/已开/未开 + 比例 + 发票列表 + 作废 + 登记入口）；
+  - `components/InvoiceRegisterDialog.vue`（蓝字登记，超额只提示不硬拦，由后端拒绝）；
+  - `components/RedInvoiceRegisterDialog.vue`（按退款单 orderNo 查蓝票并自动带入，回调 refundId）；
+  - 接入销售出库详情、采购入库详情、退款单详情（`invoiceRedFlag=1` 显示红字入口）；DEV 直达 `/erp/finance/invoice`。
+- 运行验收（admin，租户 1，测试单 15604/CGRK 13039）：
+  - 初始 169.50/0/169.50 → 分次开 100.00 → 再开 69.50 至 100%；超额 1.00 被后端拦截，前端显示原文「累计开票金额(170.50)超过单据金额(169.5000)」，弹窗保留；作废 69.50 后进度回退至 59%。
+  - 出库 15605 红冲：登记 10.00 红票成功，退款单标记变「已红冲」，出库进度 159.50/10.00（94%），列表红字 -10.00。
+  - 采购入库 13039：6554.00/0/6554.00。
+- 已知限制：后端发票分页无「往来方」参数，往来方输入框仅当前页内过滤，页面有提示（未改后端）。日期区间已按 `issueDate[0..1]` 验证后端生效。
+- 验收中修复：LocalDate 序列化为数组导致日期显示 `2026,12,2`，新增 `formatInvoiceDate` 统一 `YYYY-MM-DD`。
+
+### 9.3 阶段 5 · L14 尾活（完成，无新代码）
+
+- `handleUnlock` 已在 `a56e267` 修复且现在 `<script setup>` 内（428 行），分发链 `handleCommand` → 下拉项 → `checkPermi` 完整。
+- 全仓扫描：模式 A（非 setup 块调用 setup 定义）**0 命中**；模式 B 仅 1 处为 BPMN `ElementForm.vue` 中被 HTML 注释的旧模板（不可达），BPMN `blurEvent/clickIcon` 来自 composable，4 个登录页 `handleBackLogin` 来自 `useLoginState()`，均合法。
+- 运行验收：linjing 连续错密 3 次被锁 → admin 用户页「更多 → 解锁账号」→「已解锁」→ 再错密返回「账号密码不正确」。未改任何密码。
+
+### 9.4 阶段 2 / 4 门禁（停手）
+
+| 阶段 | 门禁检查（截至 01:30） | 结论 |
+|---|---|---|
+| 2 · MRP 数据验收 | `/erp/mrp/run/page` total=0；后端进度未记录算例批次/四列期望；`/system/menu/list` 无 MRP 菜单 | **停手**：缺「算例批次 + 菜单」双门禁 |
+| 4 · C2 原始订单 | `/v3/api-docs/all` 中 source-order/orig/original-order 0 命中（后端进度标 C2「进行中」） | **停手**：无接口契约 |
+
+阶段 2 的菜单拟加数据已写入 `docs/overnight-progress.md` §7.1/§9.4（生产制造下两个菜单 + 权限串 `erp:mrp:query/generate/update/convert`），等后端任务落库后可直接复验；转单功能已随阶段 1 就绪。
+
+### 9.5 门禁对账（最终工作区）
+
+- vue-tsc：**30 条 / 23 组**，与基线 31/24 为子集且无新增身份（本批 mrp/invoice 文件 0 报错）。
+- eslint（`npx eslint ./src --no-cache -f json`）：**8 文件 / 10 error / 3 warning**，与基线一致；新增文件 0 error。
+- `git status --porcelain`：空。
+
+### 9.6 未完成项（断点）
+
+1. 阶段 2：等后端算例批次 + MRP 菜单落库；届时按四列逐行核对、改建议量/作废、转单回显 biz_no。
+2. 阶段 4：等后端原始订单接口；列表/录入/详情/双向跳转/转换整套未开工（不猜契约）。
+3. 发票列表「往来方」若需服务端过滤，需后端补 `partyId/partyName` 查询参数（本轮按红线未改后端）。
