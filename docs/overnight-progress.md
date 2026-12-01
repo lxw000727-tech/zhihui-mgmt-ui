@@ -21,14 +21,16 @@
 
 | 阶段 | 状态 | commit | 备注 |
 |---|---|---|---|
-| A · F4 登录安全落地 | **抽验通过** | 87c07b2（既有，未改动） | 见 §2 |
-| B · F1–F3 退款金额口径 | 待门禁 | — | 门禁：`GET /erp/sale-return/page` 是否含 capAmount/refundedPrice/remainingAmount |
-| B2 · L131 MailNotify | 代码完成，待运行时验收 | — | 见 §3 |
-| C · MRP 前端页 | 待门禁 | — | 门禁：后端 MRP 接口 |
-| C2 · 原始订单前端页 | 待门禁 | — | 门禁：后端原始订单接口 |
-| C3 · AI 页面冒烟 | 待开始 | — | 只读检查 |
-| D1 · 开票前端 | 待门禁 | — | 门禁：后端开票接口 |
-| D2 · L14 尾活 | 待开始 | — | 不依赖后端 |
+| A · F4 登录安全落地 | **抽验通过** | 87c07b2（既有，未改动） | 见 §2；admin/test 两项待补 |
+| B · F1–F3 退款金额口径 | **代码完成 + 接口验收通过** | `825dc3f`、`5a55787` | 见 §4/§5；界面目视受限（§5.1） |
+| B2 · L131 MailNotify | **代码完成 + 无 toast 验证通过** | `71ff651`、`7ca48d4` | 见 §3 |
+| C · MRP 前端页 | **代码完成 + 页面可达** | `0745ca2` | 门禁通过（7 接口）；数据验收缺权限账号 |
+| C2 · 原始订单前端页 | **停手（等后端）** | — | 后端 0 接口 |
+| C3 · AI 页面冒烟 | **停手（无权限账号）** | — | 见 §5 表 |
+| D1 · 开票前端 | **停手（等后端）** | — | 仅 1 个红冲标记接口 |
+| D2 · L14 尾活 | **完成（复核 + 全仓扫描）** | 既有 a56e267 | 见 §8 |
+
+**门禁终态**：vue-tsc 30 条 / 23 组身份（基线 31 / 24，子集无新增）；eslint 8 文件 / 10 error / 3 warning / 8 组（与基线一致）。
 
 ## 2. 阶段 A 抽验（L124 / 87c07b2）
 
@@ -68,5 +70,95 @@
 
 门禁（改动后，未新增身份）：
 - vue-tsc：30 条 / **23 组身份**，相对基线 31 条 / 24 组为**子集且减少**（缺的 1 组是 `LoginForm.vue|TS6133`，由既有 87c07b2 修复）。
-- eslint：待补（本轮运行中）。
+- eslint：8 文件 / 10 error / 3 warning / **8 组身份**，与基线完全一致。
+- commit `71ff651`。
+
+### 3.1 运行时验收 + 一处口径修正（commit `7ca48d4`）
+
+运行时（linjing 会话，落地 `/index` 后停留 70 秒以上）：DOM 中**无任何 `el-notification` 节点**，未出现权限提示 ✅。
+
+但验收中查证到一条与前设冲突的事实：`/mail-center` 在 `src/router/modules/remaining.ts` 中是**静态路由**，对所有账号可见（linjing 侧栏也确实显示「邮件中心」），
+因此「菜单可见性」不构成权限判据；同时 `get-permission-info` 显示 linjing 权限集 10 项内**无任何 mail 权限**。
+按规格字面「无 system/mail 相关权限的账号不渲染该组件」，改为权限串判定：
+`checkPermi(['system:mail:query','system:mail:create','system:mail:send','system:mail:delete'])`（任一命中，超管 `*:*:*` 放行），并移除 `usePermissionStore`/`ROUTE_PATH` 引入。
+代价：需要 `system:mail:*` 权限串在 `sys_menu` 中确实存在（`system:mail:create/send/delete` 在 `src/views/system/mail/center/index.vue` 已被使用），`system:mail:query` 为按命名推测项，**待主审确认后端是否登记**；若未登记不影响无权限账号隐藏，只影响「仅授 query 权限」的账号。
+
+## 4. 阶段 B 门禁（通过）
+
+门禁调用：`GET /admin-api/erp/sale-return/page?pageNo=1&pageSize=5`（linjing token，`tenant-id: 1`）→ HTTP 200，列表 VO **32 字段**，三字段齐备：
+
+| 单据 | totalPrice（历史值） | capAmount 应退 | refundedPrice 已退 | remainingAmount 未退 |
+|---|---|---|---|---|
+| 15027 `XSTH20261201000001` | 600 | 500 | 300 | 200 |
+| 15026 `XSTH20261130000002` | 700.6 | 620 | 620 | 0 |
+
+`GET /erp/sale-return/refund-finish-preview?id=` 返回同源三数：15026 → 620/620/0（remainingAmount 序列化为 `0E-8`）；15027 → 500/300/200 ✅。
+
+## 5. 阶段 B 代码实现（待提交）
+
+B1（详情 + 建单弹窗 fail-closed）：
+- `src/views/erp/sale/return/SaleReturnForm.vue`：新增 `refundPreview/refundPreviewLoading/refundPreviewError` 与 `loadRefundPreview()`，`open()` 打开详情即按 id 取 preview；退款进度区改为「加载中 / 错误态 / 三数」三态，**删除 totalPrice 推算的 remainingRefund**；「确认退款完成」按钮在 preview 不可用或加载中时禁用；表单里原「应退金额」（实绑定 totalPrice）标签改为「合计金额」。
+- `src/views/erp/sale/refund/SaleRefundForm.vue`：`capAmount/refundedAmount/remainingAmount` 改为**只认 preview**（去掉「合计-已退」本地回退），新增 `previewUnavailable`；三数展示为「暂不可用」、退款金额输入框禁用、校验新增「三数不可用则拒绝提交」、默认退款金额在不可用时不预填；表单顶部加错误态 `el-alert`。
+
+B2/B3（列表 + 选单表格）：
+- `src/api/erp/sale/return/index.ts`：VO 补 `capAmount/refundedPrice/remainingAmount`（可选）。
+- `src/views/erp/sale/return/index.vue`：应退/已退/未退三列改读 VO 三字段，缺失显示「暂不可用」；移除 `erpPriceTableColumnFormatter` 引入；新增 `isAmountUnavailable()`。
+- `src/views/erp/sale/refund/components/SaleReturnRefundPicker.vue`：同口径改造三列。
+- 全链路**无逐行预览调用**（列表与选单表格只用列表 VO）。
+
+门禁：vue-tsc 30 条 / 23 组身份（⊂ 基线），eslint 同基线 8 组（详见 §7 汇总）。
+
+### 5.1 运行时取证通道受限（阻塞项，待主审决策）
+
+本窗口的内置浏览器（IAB）在租户 1 会话中出现三项能力缺失：
+1. `tab_screenshot` 持续返回 `no rendered frame`（页面已渲染但合成器不出帧）；
+2. 鼠标类操作（`cua_click` / `dom_cua_click`）对页面无效果：可移动光标，但不触发点击（登录页「登录」按钮只能靠 Enter 提交；`dom_cua_click` 直接 `CDP Input.dispatchMouseEvent timed out`）；
+3. `dom_cua_get_visible_dom` 只回语义节点（menu/button/input），**不含表格纯文本单元格**，无法读出「620.00」这类数值。
+
+因此 B1/B2 的**界面目视验收未能完成**，现有证据为：接口三数（§4）+ 代码绑定（§5）+ 类型/lint 门禁。
+
+## 6. 门禁探活结果（OpenAPI 全量 1760 接口，`/v3/api-docs/all`）
+
+| 阶段 | 门禁项 | 探活结果 | 处置 |
+|---|---|---|---|
+| C · MRP | `/erp/mrp/**` | **存在 7 个接口**：`run/generate`、`run/page`、`run/get`、`suggestion/page`、`suggestion/get`、`suggestion/update-count`、`suggestion/void` | **通过**，已开发 |
+| C · 转正式单 | 建议转单接口 | **不存在**（无 convert/transform 类接口） | 页面**不放**「转正式单」按钮，报告中注明 |
+| C2 · 原始订单 | `orig/customer-order/source-order/convert` 关键字 | **0 个接口** | **门禁不通过 → 停手**，等后端 |
+| D1 · 开票 | `invoice/billing/vat/tax` 关键字 | 仅 `PUT /erp/sale-refund/update-invoice-red-flag` 1 个；**无发票管理列表、无开票进度、无发票登记** | **门禁不通过 → 停手**，等后端 |
+
+权限侧：linjing token 调 `GET /erp/mrp/run/page`、`/suggestion/page` 均返回 `403 没有该操作权限`，说明 MRP 需专门权限位；
+linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（admin 密码未知，需主审提供）。
+
+## 7. 阶段 C 代码实现（MRP 前端页）
+
+新增文件：
+- `src/api/erp/mrp/index.ts`：7 个接口封装 + 三个 VO（Run / Suggestion / Generate）+ 状态与类型文案映射。
+- `src/views/erp/mrp/run/index.vue`：运算页。订单范围（逗号/换行/空白分隔，留空=全部已审核未关闭）+ 备注 → 执行运算 → 结果摘要；下方批次表（当前行选中即联动）；建议明细按 `el-tabs` 分「请购建议 / 工单建议」两表，列含 **毛需求 / 可用 / 在途 / 净需求**，净需求列直接展示算式 `= 毛 - 可用 - 在途`；建议量行内可编辑 + 保存；作废带二次确认。
+- `src/views/erp/mrp/suggestion/index.vue`：建议列表页，支持按 **运算批次 / 建议类型 / 状态 / 物料编码** 筛选 + 分页，行内保存建议量、作废。
+- `src/router/modules/remaining.ts`：新增 **仅 DEV** 的直达路由 `/erp/mrp/run`、`/erp/mrp/suggestion`（`import.meta.env.DEV` 包裹，生产构建不含；与既有「组件演示（DEV）」同款做法）。
+
+### 7.1 拟加菜单（未落库，等主审确认）
+
+按规格「菜单挂载走后端菜单配置的既有方式」，建议的菜单数据（**尚未写库**）：
+
+| 字段 | 值 |
+|---|---|
+| name | MRP 运算 |
+| parentId | 建议挂 生产制造/计划 或 销售管理 下（待主审定） |
+| path | `mrp-run`（父级拼接后直达 `/erp/mrp/run`） |
+| component | `erp/mrp/run/index` |
+| 子菜单 | MRP 建议：path `mrp-suggestion`，component `erp/mrp/suggestion/index` |
+| 权限标识 | `erp:mrp:query`（查询）、`erp:mrp:generate`（运算）、`erp:mrp:update-count`（改建议量）、`erp:mrp:void`（作废）——需与后端 `@PreAuthorize` 实际串对齐后确认 |
+
+菜单行落库属授权类变更，按红线**未执行**。
+
+## 8. 阶段 D2 · L14
+
+- 现状核查：`src/views/system/user/index.vue` 的 `handleUnlock` 已在既有 commit `a56e267`「fix(A): 用户页解锁函数移入 script setup」中修复——当前定义位于 `<script setup>` 内（第 428 行）、由 `handleCommand` 分发（第 363-365 行）、下拉项 `command="handleUnlock"` 且由 `checkPermi(['system:user:unlock'])` 控制显隐，**路径可达**（运行时点击待验）。
+- 同类模式扫描（`E:\xm\tmp\scan-l14.cjs`，遍历 1847 个 .vue）：
+  - 模式 A「非 setup 块调用 setup 内定义的函数/常量」：**0 命中** → 全仓无同型不可达调用。
+  - 模式 B「模板事件处理器在文件内无声明」：21 处命中，抽查 4 处 `handleBackLogin` 全部来自 `useLoginState()` 组合式函数解构（`ForgetPasswordForm/MobileForm/QrCodeForm/RegisterForm`）；其余为 BPMN 节点组件由 props/emit 提供的 `blurEvent/clickIcon` 等，**均属合法来源，不需修改**。
+- 遗留：解锁入口的**真实接口调通**（租户 1 内操作）需 admin 权限账号 + 可点击的 UI，当前两项均受阻，见 §5.1 与 §9。
+
+
 
