@@ -112,10 +112,18 @@
       <el-table-column label="正式单号" align="center" prop="bizNo" min-width="150">
         <template #default="scope">{{ scope.row.bizNo || '-' }}</template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="170" fixed="right">
+      <el-table-column label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <el-button link type="primary" :disabled="scope.row.status !== 0" @click="handleSaveCount(scope.row)">
             保存
+          </el-button>
+          <el-button
+            link
+            type="success"
+            :disabled="scope.row.status !== 0"
+            @click="convertRef.open(scope.row)"
+          >
+            转正式单
           </el-button>
           <el-button link type="danger" :disabled="scope.row.status === 2" @click="handleVoid(scope.row)">
             作废
@@ -130,6 +138,8 @@
       @pagination="getList"
     />
   </ContentWrap>
+
+  <MrpSuggestionConvertDialog ref="convertRef" @success="getList" />
 </template>
 
 <script setup lang="ts">
@@ -140,10 +150,12 @@ import {
   MrpApi,
   MrpRunVO
 } from '@/api/erp/mrp'
+import MrpSuggestionConvertDialog from '@/views/erp/mrp/components/MrpSuggestionConvertDialog.vue'
 
 defineOptions({ name: 'ErpMrpSuggestion' })
 
 const message = useMessage()
+const convertRef = ref()
 
 const loading = ref(false)
 const list = ref<any[]>([])

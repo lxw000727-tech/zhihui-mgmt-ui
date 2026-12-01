@@ -3,7 +3,8 @@ import request from '@/config/axios'
 /**
  * 拓普定制 · 第④项 MRP（物料需求运算）API
  * 契约来源：后端 OpenAPI /v3/api-docs/erp（ErpMrpController）
- * 注意：后端未提供「建议转正式单」接口，本轮前端不放该按钮。
+ * 建议转正式单：请购 → 采购订单草稿（convert-purchase）、工单 → 生产工单（convert-work-order），
+ * 两接口同属 erp:mrp:convert 权限。
  */
 
 /** MRP 运算批次 */
@@ -56,6 +57,34 @@ export interface MrpSuggestionUpdateCountReqVO {
   suggestCount: number // 建议量
 }
 
+/** 请购建议转采购订单草稿入参 */
+export interface MrpConvertPurchaseReqVO {
+  suggestionId: number // 建议编号
+  supplierId: number // 供应商编号（必填，由调用方指定，后端不做默认）
+  accountId?: number // 结算账户编号
+  remark?: string // 备注
+}
+
+/** 请购建议转采购订单草稿返回 */
+export interface MrpConvertPurchaseRespVO {
+  orderId: number // 采购订单编号
+  orderNo: string // 采购订单号
+}
+
+/** 工单建议转生产工单入参 */
+export interface MrpConvertWorkOrderReqVO {
+  suggestionId: number // 建议编号
+  orderId: number // 来源销售订单编号（须在该建议的需求来源中）
+}
+
+/** 工单建议转生产工单返回 */
+export interface MrpConvertWorkOrderRespVO {
+  createdCount: number // 生成工单数量
+  skippedCount: number // 跳过行数
+  workOrderCodes: string[] // 生成工单号列表
+  bizNo: string // 回填到建议的正式单号
+}
+
 export const MrpApi = {
   /** 执行 MRP 运算并生成建议 */
   generate: async (data: MrpGenerateReqVO): Promise<MrpGenerateRespVO> => {
@@ -84,6 +113,16 @@ export const MrpApi = {
   /** 作废建议 */
   voidSuggestion: async (id: number) => {
     return await request.put({ url: '/erp/mrp/suggestion/void', params: { id } })
+  },
+  /** 请购建议转采购订单草稿（erp:mrp:convert） */
+  convertPurchase: async (data: MrpConvertPurchaseReqVO): Promise<MrpConvertPurchaseRespVO> => {
+    return await request.post({ url: '/erp/mrp/suggestion/convert-purchase', data })
+  },
+  /** 工单建议转生产工单（erp:mrp:convert） */
+  convertWorkOrder: async (
+    data: MrpConvertWorkOrderReqVO
+  ): Promise<MrpConvertWorkOrderRespVO> => {
+    return await request.post({ url: '/erp/mrp/suggestion/convert-work-order', data })
   }
 }
 

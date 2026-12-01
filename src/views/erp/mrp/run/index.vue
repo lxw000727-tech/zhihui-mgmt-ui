@@ -143,10 +143,18 @@
       <el-table-column label="正式单号" align="center" prop="bizNo" min-width="150">
         <template #default="scope">{{ scope.row.bizNo || '-' }}</template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="170">
+      <el-table-column label="操作" align="center" width="250">
         <template #default="scope">
           <el-button link type="primary" :disabled="scope.row.status !== 0" @click="handleSaveCount(scope.row)">
             保存建议量
+          </el-button>
+          <el-button
+            link
+            type="success"
+            :disabled="scope.row.status !== 0"
+            @click="convertRef.open(scope.row)"
+          >
+            转正式单
           </el-button>
           <el-button link type="danger" :disabled="scope.row.status === 2" @click="handleVoid(scope.row)">
             作废
@@ -161,6 +169,9 @@
       @pagination="loadSuggestions"
     />
   </ContentWrap>
+
+  <!-- 建议转正式单：请购→采购订单草稿；工单→生产工单（回显 biz_no） -->
+  <MrpSuggestionConvertDialog ref="convertRef" @success="loadSuggestions" />
 </template>
 
 <script setup lang="ts">
@@ -172,10 +183,12 @@ import {
   MrpGenerateRespVO,
   MrpRunVO
 } from '@/api/erp/mrp'
+import MrpSuggestionConvertDialog from '@/views/erp/mrp/components/MrpSuggestionConvertDialog.vue'
 
 defineOptions({ name: 'ErpMrpRun' })
 
 const message = useMessage()
+const convertRef = ref()
 
 /** ===== 执行运算 ===== */
 const generating = ref(false)
