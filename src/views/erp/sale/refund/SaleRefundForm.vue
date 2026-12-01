@@ -41,12 +41,12 @@
         </el-col>
         <el-col :span="8">
           <el-form-item label="应退金额">
-            <el-input :model-value="erpPriceInputFormatter(formData.totalPrice)" disabled />
+            <el-input :model-value="erpPriceInputFormatter(capAmount)" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="已退金额">
-            <el-input :model-value="erpPriceInputFormatter(formData.refundedPrice)" disabled />
+            <el-input :model-value="erpPriceInputFormatter(refundedAmount)" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -111,7 +111,7 @@
 
 <script setup lang="ts">
 import { SaleRefundApi, SaleRefundCreateReqVO } from '@/api/erp/sale/refund'
-import { SaleReturnVO } from '@/api/erp/sale/return'
+import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
 import { erpPriceInputFormatter } from '@/utils'
 import SaleReturnRefundPicker from './components/SaleReturnRefundPicker.vue'
@@ -147,12 +147,46 @@ const afterSaleTypeLabel = computed(
   () => (formData.value.afterSaleType != null && AfterSaleTypeLabels[formData.value.afterSaleType]) || '-'
 )
 
-/** 应退上限（未退金额）：应退 - 已退 */
+/** 应退上限 / 已退 / 未退：优先后端 refund-finish-preview 口径，未取到时回退本地「合计 - 已退」 */
+const previewAmount = ref<{
+  capAmount: number
+  refundedPrice: number
+  remainingAmount: number
+} | null>(null)
+
 const capAmount = computed(() => {
+  if (previewAmount.value) {
+    return previewAmount.value.capAmount
+  }
   const total = formData.value.totalPrice ?? 0
   return Math.round((total - formData.value.refundedPrice) * 100) / 100
 })
-const remainingAmount = computed(() => capAmount.value)
+const refundedAmount = computed(() =>
+  previewAmount.value ? previewAmount.value.refundedPrice : formData.value.refundedPrice
+)
+const remainingAmount = computed(() =>
+  previewAmount.value ? previewAmount.value.remainingAmount : capAmount.value
+)
+
+/**
+ * 拉取「退款收口」预览，只取金额三字段（capAmount / refundedPrice / remainingAmount）。
+ * 明确不读 canConfirm 与 blockReason：那是「确认退款完成」的收口语义，与建单无关。
+ * 任何异常一律回退本地口径并留痕，保证弹窗可正常打开、可正常填单。
+ */
+const fetchPreview = async (returnId: number) => {
+  try {
+    const p = await SaleReturnApi.getRefundFinishPreview(returnId)
+    previewAmount.value = {
+      capAmount: p?.capAmount ?? 0,
+      refundedPrice: p?.refundedPrice ?? 0,
+      remainingAmount: p?.remainingAmount ?? 0
+    }
+  } catch (e) {
+    // 接口失败/抛错：回退「合计 - 已退」的原展示，不阻塞弹窗
+    previewAmount.value = null
+    console.warn('[SaleRefundForm] refund-finish-preview 调用失败，回退本地口径（合计-已退）', e)
+  }
+}
 
 /** 校验规则 */
 const validateRefundPrice = (_rule: any, value: number, callback: (err?: Error) => void) => {
@@ -168,8 +202,8 @@ const validateRefundPrice = (_rule: any, value: number, callback: (err?: Error) 
     callback(new Error('请先选择退货单'))
     return
   }
-  if (value > capAmount.value) {
-    callback(new Error(`退款金额不能超过未退金额 ${erpPriceInputFormatter(capAmount.value)}`))
+  if (value > remainingAmount.value) {
+    callback(new Error(`退款金额不能超过未退金额 ${erpPriceInputFormatter(remainingAmount.value)}`))
     return
   }
   callback()
@@ -200,7 +234,7 @@ const returnPickerRef = ref()
 const openReturnPicker = () => returnPickerRef.value.open(formData.value.returnId)
 
 /** 选单回调：类型与金额联动 */
-const handleReturnPicked = (ret: SaleReturnVO) => {
+const handleReturnPicked = async (ret: SaleReturnVO) => {
   formData.value.returnId = ret.id
   formData.value.returnNo = ret.no
   formData.value.orderId = ret.orderId
@@ -210,8 +244,13 @@ const handleReturnPicked = (ret: SaleReturnVO) => {
   formData.value.afterSaleType = ret.afterSaleType
   formData.value.totalPrice = ret.totalPrice ?? 0
   formData.value.refundedPrice = ret.refundPrice ?? 0
-  // 默认退付全部未退金额
-  formData.value.refundPrice = capAmount.value > 0 ? capAmount.value : undefined
+  // 换单先清掉上一单的预览口径，避免串数；随后按本单退货单 id 取后端口径
+  previewAmount.value = null
+  if (ret.id != null) {
+    await fetchPreview(ret.id)
+  }
+  // 默认退付全部未退金额（预览成功时即后端 cap 口径，失败时为本地回退口径）
+  formData.value.refundPrice = remainingAmount.value > 0 ? remainingAmount.value : undefined
   // 结算账户：优先带退货单上的账户，其次默认账户
   if (!formData.value.accountId) {
     // 结算账户：优先带退货单上的账户，其次默认账户
@@ -256,6 +295,7 @@ const submitForm = async () => {
 
 /** 重置表单 */
 const resetForm = () => {
+  previewAmount.value = null
   formData.value = {
     returnId: undefined,
     returnNo: undefined,
