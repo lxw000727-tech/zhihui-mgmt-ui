@@ -14,6 +14,15 @@
       label-width="110px"
       v-loading="formLoading"
     >
+      <el-alert
+        v-if="previewError && formData.returnId != null"
+        type="error"
+        :closable="false"
+        show-icon
+        class="mb-16px"
+        title="退款金额暂不可用"
+        description="应退/已退/未退金额取数失败（已停用旧的本地口径），请关闭弹窗重试"
+      />
       <el-row :gutter="20">
         <el-col :span="16">
           <el-form-item label="退货单" prop="returnId">
@@ -41,17 +50,26 @@
         </el-col>
         <el-col :span="8">
           <el-form-item label="应退金额">
-            <el-input :model-value="erpPriceInputFormatter(capAmount)" disabled />
+            <el-input
+              :model-value="previewUnavailable ? '暂不可用' : erpPriceInputFormatter(capAmount)"
+              disabled
+            />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="已退金额">
-            <el-input :model-value="erpPriceInputFormatter(refundedAmount)" disabled />
+            <el-input
+              :model-value="previewUnavailable ? '暂不可用' : erpPriceInputFormatter(refundedAmount)"
+              disabled
+            />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="未退金额">
-            <el-input :model-value="erpPriceInputFormatter(remainingAmount)" disabled />
+            <el-input
+              :model-value="previewUnavailable ? '暂不可用' : erpPriceInputFormatter(remainingAmount)"
+              disabled
+            />
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -62,6 +80,7 @@
               :max="remainingAmount"
               :precision="2"
               :step="1"
+              :disabled="previewUnavailable"
               controls-position="right"
               placeholder="请输入退款金额"
               class="!w-1/1"
@@ -147,33 +166,31 @@ const afterSaleTypeLabel = computed(
   () => (formData.value.afterSaleType != null && AfterSaleTypeLabels[formData.value.afterSaleType]) || '-'
 )
 
-/** 应退上限 / 已退 / 未退：优先后端 refund-finish-preview 口径，未取到时回退本地「合计 - 已退」 */
+/** 应退上限 / 已退 / 未退：只认后端 refund-finish-preview 三数（F1 口径），取不到即 fail-closed */
 const previewAmount = ref<{
   capAmount: number
   refundedPrice: number
   remainingAmount: number
 } | null>(null)
+const previewLoading = ref(false)
+const previewError = ref(false)
+/** 三数是否不可用：失败或未取到 → 不展示金额、禁用退款相关操作 */
+const previewUnavailable = computed(() => previewError.value || !previewAmount.value)
 
-const capAmount = computed(() => {
-  if (previewAmount.value) {
-    return previewAmount.value.capAmount
-  }
-  const total = formData.value.totalPrice ?? 0
-  return Math.round((total - formData.value.refundedPrice) * 100) / 100
-})
-const refundedAmount = computed(() =>
-  previewAmount.value ? previewAmount.value.refundedPrice : formData.value.refundedPrice
-)
-const remainingAmount = computed(() =>
-  previewAmount.value ? previewAmount.value.remainingAmount : capAmount.value
-)
+const capAmount = computed(() => previewAmount.value?.capAmount)
+const refundedAmount = computed(() => previewAmount.value?.refundedPrice)
+const remainingAmount = computed(() => previewAmount.value?.remainingAmount ?? 0)
 
 /**
  * 拉取「退款收口」预览，只取金额三字段（capAmount / refundedPrice / remainingAmount）。
  * 明确不读 canConfirm 与 blockReason：那是「确认退款完成」的收口语义，与建单无关。
- * 任何异常一律回退本地口径并留痕，保证弹窗可正常打开、可正常填单。
+ * F1 口径定案：应退=capAmount、已退=refundedPrice、未退=remainingAmount；
+ * 退货单表头 totalPrice 为历史值，任何情况下都不允许再拿它当「应退」。
+ * 接口失败一律 fail-closed：三数不展示、退款金额不可填，避免用旧口径录入。
  */
 const fetchPreview = async (returnId: number) => {
+  previewLoading.value = true
+  previewError.value = false
   try {
     const p = await SaleReturnApi.getRefundFinishPreview(returnId)
     previewAmount.value = {
@@ -182,9 +199,12 @@ const fetchPreview = async (returnId: number) => {
       remainingAmount: p?.remainingAmount ?? 0
     }
   } catch (e) {
-    // 接口失败/抛错：回退「合计 - 已退」的原展示，不阻塞弹窗
+    // fail-closed：不回退本地「合计 - 已退」口径
     previewAmount.value = null
-    console.warn('[SaleRefundForm] refund-finish-preview 调用失败，回退本地口径（合计-已退）', e)
+    previewError.value = true
+    console.warn('[SaleRefundForm] refund-finish-preview 调用失败，退款金额区置为错误态（fail-closed）', e)
+  } finally {
+    previewLoading.value = false
   }
 }
 
@@ -200,6 +220,11 @@ const validateRefundPrice = (_rule: any, value: number, callback: (err?: Error) 
   }
   if (formData.value.returnId == null) {
     callback(new Error('请先选择退货单'))
+    return
+  }
+  // fail-closed：三数取不到时不允许录入退款金额
+  if (previewUnavailable.value) {
+    callback(new Error('退款金额暂不可用（应退/未退取数失败），请稍后重试'))
     return
   }
   if (value > remainingAmount.value) {
@@ -249,8 +274,9 @@ const handleReturnPicked = async (ret: SaleReturnVO) => {
   if (ret.id != null) {
     await fetchPreview(ret.id)
   }
-  // 默认退付全部未退金额（预览成功时即后端 cap 口径，失败时为本地回退口径）
-  formData.value.refundPrice = remainingAmount.value > 0 ? remainingAmount.value : undefined
+  // 默认退付全部未退金额（后端 cap 口径）；三数不可用时不预填，等用户重试
+  formData.value.refundPrice =
+    !previewUnavailable.value && remainingAmount.value > 0 ? remainingAmount.value : undefined
   // 结算账户：优先带退货单上的账户，其次默认账户
   if (!formData.value.accountId) {
     // 结算账户：优先带退货单上的账户，其次默认账户
@@ -296,6 +322,8 @@ const submitForm = async () => {
 /** 重置表单 */
 const resetForm = () => {
   previewAmount.value = null
+  previewError.value = false
+  previewLoading.value = false
   formData.value = {
     returnId: undefined,
     returnNo: undefined,

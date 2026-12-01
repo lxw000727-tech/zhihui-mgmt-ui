@@ -159,7 +159,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="应退金额" prop="totalPrice">
+          <el-form-item label="合计金额" prop="totalPrice">
             <el-input disabled v-model="formData.totalPrice" :formatter="erpPriceInputFormatter" />
           </el-form-item>
         </el-col>
@@ -173,23 +173,37 @@
         <el-button
           type="primary"
           size="small"
-          :disabled="formData.refundFinished"
+          :disabled="formData.refundFinished || refundPreviewUnavailable || refundPreviewLoading"
           @click="openRefundFinishConfirm"
           v-hasPermi="['erp:sale-return:confirm-refund']"
         >
           {{ formData.refundFinished ? '退款已完成' : '确认退款完成' }}
         </el-button>
       </div>
-      <el-descriptions :column="4" border size="small">
+      <el-alert
+        v-if="refundPreviewLoading"
+        type="info"
+        :closable="false"
+        title="退款金额加载中…"
+      />
+      <el-alert
+        v-else-if="refundPreviewUnavailable"
+        type="error"
+        :closable="false"
+        show-icon
+        title="退款金额暂不可用"
+        description="应退/已退/未退金额取数失败，已隐藏金额并禁用退款相关操作，请关闭后重试"
+      />
+      <el-descriptions v-else :column="4" border size="small">
         <el-descriptions-item label="应退金额">
-          {{ erpPriceInputFormatter(formData.totalPrice) }}
+          {{ erpPriceInputFormatter(refundPreview?.capAmount ?? 0) }}
         </el-descriptions-item>
         <el-descriptions-item label="已退金额">
-          {{ erpPriceInputFormatter(formData.refundPrice ?? 0) }}
+          {{ erpPriceInputFormatter(refundPreview?.refundedPrice ?? 0) }}
         </el-descriptions-item>
         <el-descriptions-item label="未退金额">
-          <el-tag :type="remainingRefund > 0 ? 'danger' : 'success'">
-            {{ erpPriceInputFormatter(remainingRefund) }}
+          <el-tag :type="(refundPreview?.remainingAmount ?? 0) > 0 ? 'danger' : 'success'">
+            {{ erpPriceInputFormatter(refundPreview?.remainingAmount ?? 0) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="退款环节">
@@ -215,6 +229,7 @@
 </template>
 <script setup lang="ts">
 import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
+import type { SaleReturnRefundFinishPreviewVO } from '@/api/erp/sale/refund'
 import SaleReturnItemForm from './components/SaleReturnItemForm.vue'
 import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
@@ -269,16 +284,35 @@ const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 const subTabsName = ref('item')
 const itemFormRef = ref()
 
-/** 拓普定制 · B4 收口：退款进度 */
-const remainingRefund = computed(() =>
-  Math.max(0, Math.round(((formData.value.totalPrice ?? 0) - (formData.value.refundPrice ?? 0)) * 100) / 100)
-)
+/** 拓普定制 · F1：退款三数只认后端 refund-finish-preview（应退=capAmount、已退=refundedPrice、未退=remainingAmount）
+ *  退货单表头 totalPrice 是历史值，禁止再当「应退」展示；取数失败即 fail-closed。 */
+const refundPreview = ref<SaleReturnRefundFinishPreviewVO | null>(null)
+const refundPreviewLoading = ref(false)
+const refundPreviewError = ref(false)
+const refundPreviewUnavailable = computed(() => refundPreviewError.value || !refundPreview.value)
+const loadRefundPreview = async (id: number) => {
+  refundPreviewLoading.value = true
+  refundPreviewError.value = false
+  refundPreview.value = null
+  try {
+    refundPreview.value = await SaleReturnApi.getRefundFinishPreview(id)
+  } catch (e) {
+    // fail-closed：不展示旧口径金额，并禁用退款相关操作
+    refundPreview.value = null
+    refundPreviewError.value = true
+    console.warn('[SaleReturnForm] refund-finish-preview 调用失败，退款金额区置为错误态', e)
+  } finally {
+    refundPreviewLoading.value = false
+  }
+}
 const refundFinishConfirmRef = ref() // 确认退款完成弹窗 Ref
 const openRefundFinishConfirm = () => refundFinishConfirmRef.value.open(formData.value.id)
 const handleRefundFinishSuccess = async () => {
   // 确认后重新拉取详情，刷新退款进度区；并通知列表刷新
-  if (formData.value.id) {
-    formData.value = await SaleReturnApi.getSaleReturn(formData.value.id)
+  const id = formData.value.id
+  if (id) {
+    formData.value = await SaleReturnApi.getSaleReturn(id)
+    await loadRefundPreview(id)
   }
   emit('success')
 }
@@ -312,6 +346,8 @@ const open = async (type: string, id?: number) => {
     formLoading.value = true
     try {
       formData.value = await SaleReturnApi.getSaleReturn(id)
+      // 详情：打开即按 refund-finish-preview 取三数（fail-closed，失败置错误态）
+      await loadRefundPreview(id)
     } finally {
       formLoading.value = false
     }
@@ -381,6 +417,9 @@ const submitForm = async () => {
 
 /** 重置表单 */
 const resetForm = () => {
+  refundPreview.value = null
+  refundPreviewError.value = false
+  refundPreviewLoading.value = false
   formData.value = {
     id: undefined as number | undefined,
     customerId: undefined as number | undefined,
