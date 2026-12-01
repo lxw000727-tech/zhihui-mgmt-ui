@@ -219,3 +219,39 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 | component | `erp/finance/invoice/index` |
 | type / sort / visible / status | 2 / 3 / true / 0 |
 | 按钮权限（如角色需细分） | `erp:finance-invoice:query`、`erp:finance-invoice:create`、`erp:finance-invoice:update`（与后端 `@PreAuthorize` 一致） |
+
+### 9.3 阶段 5 · L14 尾活（完成，无代码改动）
+
+- `handleUnlock` 现状复核：`src/views/system/user/index.vue` 单 `<script setup>` 块内（第 428 行），由 `handleCommand`（363 行）分发、下拉项 `command="handleUnlock"` 且 `checkPermi(['system:user:unlock'])` 控制显隐；既有 commit `a56e267` 已修复，无需再改。
+- 全仓同类扫描（脚本 `D:\...\tmp\scan-l14-enhanced.cjs`，遍历 src 下全部 .vue）：
+  - 模式 A「非 setup 块调用 setup 内定义」：**0 命中**。
+  - 模式 B「模板事件处理器在文件内完全无声明」：**1 文件命中**，为 `src/components/bpmnProcessDesigner/package/penal/form/ElementForm.vue` 的
+    `openFieldForm/removeField/openFieldOptionForm/removeFieldOptionItem`——经核对**全部位于 HTML 注释内**（第 39–185 行），属被注释掉的旧模板，不是可达代码；
+    同一扫描确认 BPMN 节点组件的 `blurEvent/clickIcon` 成员来自 `defineProps`，4 个登录页的 `handleBackLogin` 来自 `useLoginState()` 解构，均合法。
+  - 结论：无需修复、无未决项。
+- 运行验收（租户 1）：对 linjing 连续错误密码 3 次 → 登录返回「账号已锁定」；admin 会话在「系统管理/用户管理」搜索 linjing → 更多 → 解锁账号 → 确认，
+  弹「已解锁」；随后再次错误登录返回「账号密码不正确」（锁定已清除）。**解锁入口可达且真实调通接口** ✅
+  说明：未修改任何账号密码；仅通过既有接口制造并清除一次锁定。
+
+### 9.4 阶段 2 / 阶段 4 门禁回检（2026-12-02 01:35 前后）
+
+| 门禁 | 检查 | 结果 |
+|---|---|---|
+| 阶段 2 · 算例批次 | `GET /erp/mrp/run/page`（admin token） | `total=0`，**无算例批次**；`progress-backend.md` 未记录批次号与四列期望值（阶段 B 仍为「进行中」） |
+| 阶段 2 · MRP 菜单 | `GET /system/menu/list` 过滤 mrp/物料需求 | **0 行**；admin 侧栏无 MRP 入口 |
+| 阶段 4 · 原始订单接口 | `/v3/api-docs/all` 过滤 source-order / orig / original-order | **0 个接口**（后端进度 §阶段 4 C2 标注「进行中」） |
+
+处置：阶段 2/4 按规格**停手写明**，不猜契约、不落菜单/授权。
+
+#### MRP 拟加菜单（未落库，供后端任务执行；补全 §7.1）
+
+| 字段 | MRP 运算 | MRP 建议 |
+|---|---|---|
+| name | MRP 运算 | MRP 建议 |
+| parentId | 1162（生产制造） | 1162（生产制造） |
+| path | `mrp/run` | `mrp/suggestion` |
+| component | `erp/mrp/run/index` | `erp/mrp/suggestion/index` |
+| type / sort / visible / status | 2 / 90 / 1 / 0 | 2 / 91 / 1 / 0 |
+| 按钮权限 | `erp:mrp:query`、`erp:mrp:generate` | `erp:mrp:query`、`erp:mrp:update`、`erp:mrp:convert` |
+
+（与后端 `ErpMrpController` 的 `@PreAuthorize` 串一致；菜单挂载后侧栏可达，DEV 直达路由 `/erp/mrp/run`、`/erp/mrp/suggestion` 保留不影响。）
