@@ -47,7 +47,6 @@ import { ROUTE_PATH } from '@/router/pathConstants'
 defineOptions({ name: 'MailNotify' })
 
 const router = useRouter()
-const message = useMessage()
 
 const unreadCount = ref(0)
 const recentList = ref<any[]>([])
@@ -81,7 +80,8 @@ const refresh = async (silent = true) => {
       recentList.value = []
     }
   } catch (e) {
-    if (!silent) message.error('邮件加载失败')
+    // L131：顶栏角标属后台静默轮询，失败一律不提示（权限提示由请求层 silentError 关闭）
+    console.warn('[MailNotify] 未读邮件拉取失败，已静默:', e)
   }
 }
 

@@ -27,6 +27,9 @@ const ignoreMsgs = [
 ]
 // 是否显示重新登录
 export const isRelogin = { show: false }
+// 请求级静默开关：请求配置带 silentError: true 时，失败不弹任何错误提示（例如顶栏邮件角标的后台轮询）
+const isSilentErrorRequest = (config?: unknown): boolean =>
+  (config as { silentError?: boolean } | undefined)?.silentError === true
 // Axios 无感知刷新令牌，参考 https://www.dashingdog.cn/article/11 与 https://segmentfault.com/a/1190000020210980 实现
 // 请求队列
 let requestList: any[] = []
@@ -196,7 +199,9 @@ service.interceptors.response.use(
         })
       }
     } else if (code === 500) {
-      ElMessage.error(t('sys.api.errMsg500'))
+      if (!isSilentErrorRequest(config)) {
+        ElMessage.error(t('sys.api.errMsg500'))
+      }
       return Promise.reject(new Error(msg))
     } else if (code === 901) {
       ElMessage.error({
@@ -215,7 +220,7 @@ service.interceptors.response.use(
         // hard coding：忽略这个提示，直接登出
         console.log(msg)
         return handleAuthorized()
-      } else {
+      } else if (!isSilentErrorRequest(config)) {
         ElNotification.error({ title: msg })
       }
       return Promise.reject('error')
@@ -234,7 +239,9 @@ service.interceptors.response.use(
     } else if (message.includes('Request failed with status code')) {
       message = t('sys.api.apiRequestFailed') + message.substr(message.length - 3)
     }
-    ElMessage.error(message)
+    if (!isSilentErrorRequest(error.config)) {
+      ElMessage.error(message)
+    }
     return Promise.reject(error)
   }
 )

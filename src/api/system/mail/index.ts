@@ -35,8 +35,9 @@ export const MailApi = {
     return request.delete({ url: '/system/mail/delete?id=' + id })
   },
   // 未读汇总（铃铛徽标 + 悬浮提示轮询）
+  // silentError：L131 —— 无权限或接口异常时静默失败，不弹权限/错误提示
   getUnreadSummary: () => {
-    return request.get({ url: '/system/mail/unread-summary' })
+    return request.get({ url: '/system/mail/unread-summary', silentError: true })
   }
 }
 
