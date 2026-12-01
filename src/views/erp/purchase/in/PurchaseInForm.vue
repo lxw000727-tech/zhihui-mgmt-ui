@@ -147,6 +147,18 @@
         </el-col>
       </el-row>
     </el-form>
+
+    <!-- 详情：开票进度（应开/已开/未开 + 发票列表 + 登记入口） -->
+    <InvoiceProgressPanel
+      v-if="formType === 'detail' && detailId"
+      :biz-type="2"
+      :biz-id="detailId!"
+      :biz-no="formData.no"
+      :party-id="formData.supplierId"
+      :party-name="supplierName"
+      :amount-due="formData.totalPrice"
+    />
+
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
@@ -170,6 +182,7 @@ import PurchaseOrderInEnableList from '@/views/erp/purchase/order/components/Pur
 import { PurchaseOrderItemVO, PurchaseOrderVO } from '@/api/erp/purchase/order'
 import * as UserApi from '@/api/system/user'
 import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
+import InvoiceProgressPanel from '@/views/erp/finance/invoice/components/InvoiceProgressPanel.vue'
 
 /** ERP 销售入库表单 */
 defineOptions({ name: 'PurchaseInForm' })
@@ -202,8 +215,12 @@ const formRules = reactive({
   inTime: [{ required: true, message: '入库时间不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')
+const detailId = computed(() => (formType.value === 'detail' ? formData.value.id : undefined))
 const formRef = ref() // 表单 Ref
 const supplierList = ref<SupplierVO[]>([]) // 供应商列表
+const supplierName = computed(
+  () => supplierList.value.find((item) => item.id === formData.value.supplierId)?.name
+)
 const accountList = ref<AccountVO[]>([]) // 账户列表
 const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 

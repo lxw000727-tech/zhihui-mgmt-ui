@@ -29,9 +29,19 @@
       </el-descriptions-item>
     </el-descriptions>
     <template #footer>
+      <el-button
+        v-if="data.invoiceRedFlag === SaleRefundInvoiceRedFlagEnum.PENDING"
+        type="danger"
+        @click="redInvoiceRef.open(data as SaleRefundVO)"
+      >
+        登记红字发票
+      </el-button>
       <el-button @click="dialogVisible = false">关 闭</el-button>
     </template>
   </Dialog>
+
+  <!-- 待红冲：登记红字发票（带入退款单与关联蓝字发票） -->
+  <RedInvoiceRegisterDialog ref="redInvoiceRef" @success="reload" />
 </template>
 
 <script setup lang="ts">
@@ -40,6 +50,7 @@ import { formatDate } from '@/utils/formatTime'
 import { erpPriceInputFormatter } from '@/utils'
 import { AccountApi } from '@/api/erp/finance/account'
 import { SaleRefundApi, SaleRefundVO, SaleRefundInvoiceRedFlagEnum } from '@/api/erp/sale/refund'
+import RedInvoiceRegisterDialog from '@/views/erp/finance/invoice/components/RedInvoiceRegisterDialog.vue'
 
 /** 销售退款单 详情 */
 defineOptions({ name: 'SaleRefundDetail' })
@@ -72,4 +83,12 @@ const open = async (id: number) => {
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+/** 红字发票登记弹窗 */
+const redInvoiceRef = ref()
+const reload = () => {
+  if (data.value.id) {
+    open(data.value.id)
+  }
+}
 </script>

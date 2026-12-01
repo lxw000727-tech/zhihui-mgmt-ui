@@ -256,6 +256,26 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       ]
     : []),
+  // 第⑤项 开票管理：菜单行未落库前，先以「仅 DEV」直达路由提供验收入口（生产构建不包含）
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/erp/finance',
+          component: Layout,
+          name: 'ErpFinanceRoot',
+          redirect: '/erp/finance/invoice',
+          meta: { hidden: true, title: '财务（DEV）', noTagsView: true },
+          children: [
+            {
+              path: '/erp/finance/invoice',
+              component: () => import('@/views/erp/finance/invoice/index.vue'),
+              name: 'ErpFinanceInvoice',
+              meta: { hidden: true, title: '发票管理（DEV）', noTagsView: true }
+            }
+          ]
+        }
+      ]
+    : []),
   {
     path: '/login',
     component: () => import('@/views/Login/Login.vue'),

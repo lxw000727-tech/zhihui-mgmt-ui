@@ -176,3 +176,46 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 - 门禁：`pnpm ts:check` → **30 条 / 23 组**身份，与基线 31/24 为子集且无 MRP 相关身份；`eslint src/views/erp/mrp src/api/erp/mrp` → **0 error**。
 - commit：`bb25c88` feat(erp): MRP 建议转正式单（请购转采购草稿 / 工单转生产工单）
 - 说明：仓库现有 API 封装依赖后端 `POST /erp/mrp/suggestion/convert-purchase|convert-work-order`，运行时转单验收并入阶段 2。
+
+### 9.2 阶段 3 · D1 开票前端（门禁通过：6 接口已就绪）
+
+探活（`/v3/api-docs/all`）：`finance-invoice/page|get|create-blue|create-red|void` + `sale-refund/update-invoice-red-flag` 均存在，
+后端 commit `dff7881e`（HEAD `f7d51e0c`）已落地。
+
+新增/改动：
+- 新增 `src/api/erp/finance/invoice/index.ts`：分页/详情/蓝字/红字/作废 5 个封装；VO、类型/业务类型/状态枚举；`formatInvoiceDate`（后端 LocalDate 序列化为 `[y,m,d]`，统一显示 `YYYY-MM-DD`）。
+- 新增 `src/views/erp/finance/invoice/index.vue`：发票管理列表页（类型/业务类型/发票号/往来方/开票日期区间/红蓝/状态筛选；作废）。
+  **限制**：后端分页接口无往来方参数，往来方输入框仅对当前页做前端过滤，页面有明确提示（未改后端接口）。
+- 新增 `components/InvoiceProgressPanel.vue`：单据开票进度区块（应开=单据价税合计；已开=正常状态发票价税合计之和，红字为负；未开=应开−已开；含发票列表/作废/登记入口）。
+- 新增 `components/InvoiceRegisterDialog.vue`：蓝字登记（类型由业务类型推导、金额=不含税+税额、可开余额提示、超额不在前端硬拦、由后端拒绝并展示原文）。
+- 新增 `components/RedInvoiceRegisterDialog.vue`：红字登记（先按退款单 orderNo 查出库单对应蓝字票，找不到再按客户兜底；带入 refundId）。
+- 接入：`SaleOutForm.vue`（detail 时 bizType=1）、`PurchaseInForm.vue`（detail 时 bizType=2）加进度区块；
+  `SaleRefundDetail.vue` 在 `invoiceRedFlag=1` 时显示「登记红字发票」。
+- 路由：`remaining.ts` 增 DEV 直达 `/erp/finance/invoice`。
+
+运行时验收（admin 会话，租户 1；测试单 XSCK20261202000002 / 15604，备注 TEST-OVERNIGHT）：
+
+| 用例 | 操作 | 结果 |
+|---|---|---|
+| 初始进度 | 出库单 15604 详情 | 应开 169.50 / 已开 0.00 / 未开 169.50 / 0% ✅ |
+| 分次开票 | 登记蓝字 100.00（INV-FE-100-…） | 进度 100.00 / 69.50 / 59% ✅ |
+| 开满 | 再登记 69.50（INV-FE-0695-…） | 进度 169.50 / 0.00 / 100% ✅ |
+| 超额拦截 | 再登记 1.00 | 后端拒绝并弹出原文「累计开票金额(170.50)超过单据金额(169.5000)，不允许超额开票」，弹窗保留 ✅ |
+| 作废回退 | 作废 69.50 发票 | 进度回退 100.00 / 69.50 / 59%；该票状态已作废 ✅ |
+| 红字登记 | 退款单 TKD20261202000002（先置待红冲） | 详情出现「登记红字发票」；原蓝字票自动带入 INV-OVERNIGHT-…（169.50）；登记 10.00 红票成功，退款单红冲标记变「已红冲」、入口消失 ✅ |
+| 红字入账 | 查 15605 发票 | 新增红字 -10.00，列表现 -10.00/红字/退款单号 TKD20261202000002 ✅ |
+| 采购入库 | CGRK20261130000002 详情 | 应开 6554.00 / 已开 0.00 / 未开 6554.00 / 0% ✅ |
+
+门禁：vue-tsc 30 条 / 23 组（与基线同身份，无新增）；eslint 本次相关文件 0 error。
+说明：验收中命中一次 Vite 模块缓存未失效（同一 URL 返回旧编译产物），重启 dev 服务后复验通过，非代码问题。
+
+#### 拟加菜单（未落库，等后端任务写库）
+
+| 字段 | 值 |
+|---|---|
+| name | 发票管理 |
+| parentId | 679（财务管理） |
+| path | `invoice` |
+| component | `erp/finance/invoice/index` |
+| type / sort / visible / status | 2 / 3 / true / 0 |
+| 按钮权限（如角色需细分） | `erp:finance-invoice:query`、`erp:finance-invoice:create`、`erp:finance-invoice:update`（与后端 `@PreAuthorize` 一致） |

@@ -1,0 +1,242 @@
+<!-- 拓普定制 · 第⑤项 开票管理：发票列表页
+  契约：GET /erp/finance-invoice/page（invoiceType / bizType / invoiceNo / isRed / status / issueDate 区间）
+  说明：后端分页接口暂无「往来方」筛选参数，往来方输入框仅对当前页数据做前端过滤（页面已提示）。
+-->
+<template>
+  <ContentWrap>
+    <el-form class="-mb-15px" :model="queryParams" :inline="true" label-width="80px">
+      <el-form-item label="发票类型" prop="invoiceType">
+        <el-select
+          v-model="queryParams.invoiceType"
+          clearable
+          placeholder="请选择发票类型"
+          class="!w-160px"
+        >
+          <el-option
+            v-for="(label, value) in FINANCE_INVOICE_TYPE_LABELS"
+            :key="value"
+            :label="label"
+            :value="Number(value)"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="业务类型" prop="bizType">
+        <el-select v-model="queryParams.bizType" clearable placeholder="请选择业务类型" class="!w-160px">
+          <el-option
+            v-for="(label, value) in FINANCE_INVOICE_BIZ_TYPE_LABELS"
+            :key="value"
+            :label="label"
+            :value="Number(value)"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="发票号码" prop="invoiceNo">
+        <el-input
+          v-model="queryParams.invoiceNo"
+          clearable
+          placeholder="请输入发票号码"
+          class="!w-200px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="往来方" prop="partyKeyword">
+        <el-input
+          v-model="partyKeyword"
+          clearable
+          placeholder="当前页内过滤"
+          class="!w-200px"
+        />
+      </el-form-item>
+      <el-form-item label="开票日期" prop="issueDate">
+        <el-date-picker
+          v-model="queryParams.issueDate"
+          type="daterange"
+          value-format="YYYY-MM-DD"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          class="!w-240px"
+        />
+      </el-form-item>
+      <el-form-item label="红字" prop="isRed">
+        <el-select v-model="queryParams.isRed" clearable placeholder="全部" class="!w-120px">
+          <el-option label="蓝字" :value="0" />
+          <el-option label="红字" :value="1" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" clearable placeholder="全部" class="!w-120px">
+          <el-option
+            v-for="(label, value) in FINANCE_INVOICE_STATUS_LABELS"
+            :key="value"
+            :label="label"
+            :value="Number(value)"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
+        <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
+      </el-form-item>
+    </el-form>
+    <el-alert
+      v-if="partyKeyword"
+      type="info"
+      :closable="false"
+      show-icon
+      title="「往来方」为当前页内的前端过滤：后端发票分页接口暂未提供往来方查询参数"
+      class="mt-10px"
+    />
+  </ContentWrap>
+
+  <ContentWrap>
+    <el-table v-loading="loading" :data="displayList" :stripe="true" :show-overflow-tooltip="true">
+      <el-table-column label="发票号码" prop="invoiceNo" min-width="160" />
+      <el-table-column label="发票代码" prop="invoiceCode" min-width="120">
+        <template #default="scope">{{ scope.row.invoiceCode || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="类型" align="center" width="120">
+        <template #default="scope">
+          <el-tag :type="scope.row.isRed === 1 ? 'danger' : 'success'" size="small">
+            {{ scope.row.isRed === 1 ? '红字' : '蓝字' }}{{ FINANCE_INVOICE_TYPE_LABELS[scope.row.invoiceType] }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="业务类型" align="center" width="110">
+        <template #default="scope">
+          {{ FINANCE_INVOICE_BIZ_TYPE_LABELS[scope.row.bizType] ?? scope.row.bizType }}
+        </template>
+      </el-table-column>
+      <el-table-column label="业务单据号" prop="bizNo" min-width="170">
+        <template #default="scope">{{ scope.row.bizNo || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="关联订单" prop="orderNo" min-width="160">
+        <template #default="scope">{{ scope.row.orderNo || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="往来方" min-width="150">
+        <template #default="scope">{{ scope.row.partyName || scope.row.partyId || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="开票日期" align="center" width="110">
+        <template #default="scope">{{ formatInvoiceDate(scope.row.issueDate) }}</template>
+      </el-table-column>
+      <el-table-column label="不含税金额" align="center" width="120">
+        <template #default="scope">{{ erpPriceInputFormatter(scope.row.amountWithoutTax) }}</template>
+      </el-table-column>
+      <el-table-column label="税额" align="center" width="110">
+        <template #default="scope">{{ erpPriceInputFormatter(scope.row.taxAmount) }}</template>
+      </el-table-column>
+      <el-table-column label="价税合计" align="center" width="120">
+        <template #default="scope">
+          <span class="font-600">{{ erpPriceInputFormatter(scope.row.totalAmount) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="退款单号" min-width="160">
+        <template #default="scope">{{ scope.row.refundNo || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="状态" align="center" width="90">
+        <template #default="scope">
+          <el-tag :type="scope.row.status === 1 ? 'info' : 'success'" size="small">
+            {{ FINANCE_INVOICE_STATUS_LABELS[scope.row.status] ?? scope.row.status }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" prop="remark" min-width="120">
+        <template #default="scope">{{ scope.row.remark || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="80" fixed="right">
+        <template #default="scope">
+          <el-button
+            link
+            type="danger"
+            :disabled="scope.row.status === 1"
+            @click="handleVoid(scope.row)"
+          >
+            作废
+          </el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <Pagination
+      :total="total"
+      v-model:page="queryParams.pageNo"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+  </ContentWrap>
+</template>
+
+<script setup lang="ts">
+import { erpPriceInputFormatter } from '@/utils'
+import {
+  FinanceInvoiceApi,
+  FinanceInvoiceVO,
+  FINANCE_INVOICE_BIZ_TYPE_LABELS,
+  FINANCE_INVOICE_STATUS_LABELS,
+  FINANCE_INVOICE_TYPE_LABELS,
+  formatInvoiceDate
+} from '@/api/erp/finance/invoice'
+
+defineOptions({ name: 'ErpFinanceInvoice' })
+
+const message = useMessage()
+const loading = ref(false)
+const list = ref<FinanceInvoiceVO[]>([])
+const total = ref(0)
+const partyKeyword = ref('')
+const queryParams = reactive({
+  pageNo: 1,
+  pageSize: 10,
+  invoiceType: undefined as number | undefined,
+  bizType: undefined as number | undefined,
+  invoiceNo: undefined as string | undefined,
+  isRed: undefined as number | undefined,
+  status: undefined as number | undefined,
+  issueDate: [] as string[]
+})
+
+/** 往来方为当前页内过滤（后端接口无该参数） */
+const displayList = computed(() => {
+  const keyword = partyKeyword.value.trim()
+  if (!keyword) {
+    return list.value
+  }
+  return list.value.filter(
+    (item) => (item.partyName || '').includes(keyword) || String(item.partyId ?? '').includes(keyword)
+  )
+})
+
+const getList = async () => {
+  loading.value = true
+  try {
+    const data = await FinanceInvoiceApi.getInvoicePage(queryParams)
+    list.value = data.list || []
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleQuery = () => {
+  queryParams.pageNo = 1
+  getList()
+}
+
+const resetQuery = () => {
+  queryParams.invoiceType = undefined
+  queryParams.bizType = undefined
+  queryParams.invoiceNo = undefined
+  queryParams.isRed = undefined
+  queryParams.status = undefined
+  queryParams.issueDate = []
+  partyKeyword.value = ''
+  handleQuery()
+}
+
+const handleVoid = async (row: FinanceInvoiceVO) => {
+  await message.confirm(`确认作废发票「${row.invoiceNo}」吗？作废后该单据的开票进度将回退。`)
+  await FinanceInvoiceApi.voidInvoice(row.id)
+  message.success('发票已作废')
+  await getList()
+}
+
+onMounted(getList)
+</script>
