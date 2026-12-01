@@ -323,12 +323,14 @@ import * as UserApi from '@/api/system/user'
 import { erpCountTableColumnFormatter, erpPriceTableColumnFormatter } from '@/utils'
 import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import { createWorkOrderFromErpSaleOrder } from '@/api/mes/pro/workorder'
+import { useRoute } from 'vue-router'
 
 /** ERP 销售订单列表 */
 defineOptions({ name: 'ErpSaleOrder' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
+const route = useRoute()
 
 const loading = ref(true) // 列表的加载中
 const list = ref<SaleOrderVO[]>([]) // 列表的数据
@@ -475,6 +477,11 @@ onMounted(async () => {
   productList.value = await ProductApi.getProductSimpleList()
   customerList.value = await CustomerApi.getCustomerSimpleList()
   userList.value = await UserApi.getSimpleUserList()
+  // 原始订单双向跳转：/sales/business/order?openId=xxx 直达系统单详情
+  const openId = Number(route.query.openId)
+  if (openId) {
+    openForm('detail', openId)
+  }
 })
 // TODO 芋艿：可优化功能：列表界面，支持导入
 // TODO 芋艿：可优化功能：详情界面，支持打印

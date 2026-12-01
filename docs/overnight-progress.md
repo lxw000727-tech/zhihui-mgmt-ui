@@ -292,3 +292,39 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 | 按钮·作废 | - | - | 3 | 5 | `erp:raw-order:void` |
 
 说明：原始订单详情为 DEV 直达路由 `/erp/raw/order/detail/:id`，菜单只需挂列表页；生产环境详情入口由列表页跳转（静态路由需另行随菜单一并放行）。
+
+### 9.8 阶段 4 · C2 原始订单前端（完成 + 运行时验收）
+
+门禁：`/v3/api-docs/all` 新增 18 个接口（`/erp/raw-order/*` 13 个 + `/erp/customer-item-map/*` 4 个 + 反向映射），后端 commit `55f2d27c` 已完成。
+
+交付：
+- `src/api/erp/raw/order/index.ts`：13 接口 + VO/枚举/文案 + 客户物料对照分页。
+- `src/views/erp/raw/order/index.vue`：列表页（客户/客户单号/类型/状态/渠道/接收时间 + **超期未转**开关）；录入入口；修正/关闭/作废。
+- `src/views/erp/raw/order/detail.vue`：详情页（行级已转/未转、已生成系统单、转换/修正/版本/关闭/作废/重开）。
+- `components/RawOrderFormDialog.vue`：录入/修正（主子单手工录入、附件、客户料号→内部物料对照选择、乐观锁版本）。
+- `components/RawItemMatchDialog.vue`：匹配建议（归一化）+ 已登记映射，人工确认后回填内部物料。
+- `components/RawOrderConvertDialog.vue`：行级拆转（数量/成交价/税率/账户/销售员），幂等键随机生成；缺价/冻结/超转由后端拦截并原样提示。
+- `components/RawOrderVersionDialog.vue`：版本快照列表 + 两版本差异（HEADER/ITEM_* 的字段原值/新值）。
+- 双向跳转：原始单详情「已生成系统订单」→ `/sales/business/order?openId=`（列表 onMounted 自动开详情）；
+  系统订单详情新增「来源原始单」区块（`trace-by-sale-order`），点击回原始单详情。
+- 路由：仅 DEV 直达 `/erp/raw/order`、`/erp/raw/order/detail/:id`。
+
+运行时验收（admin，租户 1，全部 TEST-OVERNIGHT 数据）：
+
+| 用例 | 结果 |
+|---|---|
+| 列表 + 全部筛选 | 14 条测试单正常渲染 ✅ |
+| 超期未转 | 勾选「仅看超期」后仅剩 `TEST-OVERDUE-652109`（2026-11-20）✅ |
+| 录入（UI） | 客户/客户单号/类型 + 添加行 + 客户料号 `TEST-CUST-A` → 匹配弹窗命中映射 7218（PP纺粘无纺布 100g）→ 数量 5/参考价 10 → 提交成功，生成 `TEST-FE-RAW-20261202-A v1`（id=16）✅ |
+| 转换（整行） | id=16 转换 5×8 → `XSDD20261202000018`，行状态「全转」、剩余 0 ✅ |
+| 拆转 | id=14 转换 0.5/1 → `XSDD20261202000020`，状态「部分转」、已转 0.5/剩余 0.5 ✅ |
+| 缺价拦截 | 单价留空提交 → 后端原文「原始订单行(TEST-CUST-A)缺少成交价：必须填写大于 0 的成交单价…」，弹窗保留 ✅ |
+| 版本快照/差异 | id=12（v3）→ 列表 v1/v2/v3；v2→v3 差异含 sourceChannel、receivedTime、quantity 12→10、productId 空→7218 等 ✅ |
+| 双向跳转 | 原始单 id=15 → 系统单 15071 详情显示「来源原始单 TEST-OVERDUE-652109 v1 / 行 1 / 3」；反点客户单号回原始单详情 ✅ |
+| 附件上传 | 表单含 UploadFile；**IAB 不支持文件选择器**，未做真实上传（组件与接口已就绪）⚠️ |
+| 客户冻结拦截 | 试转 `TEST-FROZEN-RAW` 所用客户 6061 实际未冻结，转换成功（客户校验由后端保证，未构造冻结客户）⚠️ |
+
+说明：验收在测试单上产生 4 张系统销售订单（15018/15019/15020 + id13 的 15019）；均为 TEST-OVERNIGHT 数据，未触碰真实业务单。
+菜单：原始订单挂 销售管理（651），拟加数据见 §9.7-C；本轮先用 DEV 直达路由验收。
+
+门禁：vue-tsc 30 条 / 23 组（无新增）；`eslint src/api/erp/raw src/views/erp/raw` 0 error。

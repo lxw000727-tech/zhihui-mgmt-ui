@@ -144,6 +144,26 @@
         </el-col>
       </el-row>
     </el-form>
+
+    <!-- 详情：来源原始单（双向跳转） -->
+    <ContentWrap v-if="formType === 'detail' && traceList.length > 0">
+      <div class="mb-8px text-15px font-600">来源原始单</div>
+      <el-table :data="traceList" :stripe="true" size="small">
+        <el-table-column label="客户单号" min-width="170">
+          <template #default="scope">
+            <el-link type="primary" @click="goRawOrder(scope.row.rawOrderId)">
+              {{ scope.row.customerNo }}
+            </el-link>
+          </template>
+        </el-table-column>
+        <el-table-column label="版本" align="center" width="80">
+          <template #default="scope">v{{ scope.row.version }}</template>
+        </el-table-column>
+        <el-table-column label="原始行号" align="center" prop="lineNo" width="90" />
+        <el-table-column label="客户料号" prop="customerItemCode" min-width="140" />
+        <el-table-column label="转换数量" align="center" prop="convertedCount" width="110" />
+      </el-table>
+    </ContentWrap>
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
@@ -159,6 +179,8 @@ import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 import * as UserApi from '@/api/system/user'
+import { useRouter } from 'vue-router'
+import { RawOrderApi } from '@/api/erp/raw/order'
 
 /** ERP 销售订单表单 */
 defineOptions({ name: 'SaleOrderForm' })
@@ -217,12 +239,28 @@ watch(
   { deep: true }
 )
 
+type RowTrace = {
+  rawOrderId: number
+  customerNo: string
+  version: number
+  lineNo: number
+  customerItemCode: string
+  convertedCount: number
+}
+const traceList = ref<RowTrace[]>([])
+const router = useRouter()
+const goRawOrder = (rawOrderId: number) => {
+  dialogVisible.value = false
+  router.push(`/erp/raw/order/detail/${rawOrderId}`)
+}
+
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
+  traceList.value = []
   // 修改时，设置数据
   if (id) {
     formLoading.value = true
@@ -230,6 +268,14 @@ const open = async (type: string, id?: number) => {
       formData.value = await SaleOrderApi.getSaleOrder(id)
     } finally {
       formLoading.value = false
+    }
+    // 详情：反查来源原始单
+    if (type === 'detail') {
+      try {
+        traceList.value = await RawOrderApi.getTraceBySaleOrder(id)
+      } catch {
+        traceList.value = []
+      }
     }
   }
   // 加载客户列表

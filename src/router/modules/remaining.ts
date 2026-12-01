@@ -276,6 +276,37 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       ]
     : []),
+  // 第⑥项 C2 原始订单层：菜单行未落库前，先以「仅 DEV」直达路由提供验收入口（生产构建不包含）
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/erp/raw',
+          component: Layout,
+          name: 'ErpRawRoot',
+          redirect: '/erp/raw/order',
+          meta: { hidden: true, title: '原始订单（DEV）', noTagsView: true },
+          children: [
+            {
+              path: '/erp/raw/order',
+              component: () => import('@/views/erp/raw/order/index.vue'),
+              name: 'ErpRawOrder',
+              meta: { hidden: true, title: '原始订单（DEV）', noTagsView: true }
+            },
+            {
+              path: '/erp/raw/order/detail/:id',
+              component: () => import('@/views/erp/raw/order/detail.vue'),
+              name: 'ErpRawOrderDetail',
+              meta: {
+                hidden: true,
+                title: '原始订单详情（DEV）',
+                noTagsView: true,
+                activeMenu: '/erp/raw/order'
+              }
+            }
+          ]
+        }
+      ]
+    : []),
   {
     path: '/login',
     component: () => import('@/views/Login/Login.vue'),
