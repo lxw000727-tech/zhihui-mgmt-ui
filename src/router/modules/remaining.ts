@@ -230,6 +230,32 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       ]
     : []),
+  // 第④项 MRP：菜单行未落库前，先以「仅 DEV」的直达路由提供验收入口（生产构建不包含）
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/erp/mrp',
+          component: Layout,
+          name: 'ErpMrpRoot',
+          redirect: '/erp/mrp/run',
+          meta: { hidden: true, title: 'MRP（DEV）', noTagsView: true },
+          children: [
+            {
+              path: '/erp/mrp/run',
+              component: () => import('@/views/erp/mrp/run/index.vue'),
+              name: 'ErpMrpRun',
+              meta: { hidden: true, title: 'MRP 运算（DEV）', noTagsView: true }
+            },
+            {
+              path: '/erp/mrp/suggestion',
+              component: () => import('@/views/erp/mrp/suggestion/index.vue'),
+              name: 'ErpMrpSuggestion',
+              meta: { hidden: true, title: 'MRP 建议（DEV）', noTagsView: true }
+            }
+          ]
+        }
+      ]
+    : []),
   {
     path: '/login',
     component: () => import('@/views/Login/Login.vue'),
