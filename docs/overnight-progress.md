@@ -350,3 +350,17 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 **门禁缺口（唯一）**：`system_menu` 仍无 MRP 行，admin 侧栏无 MRP 入口。后端阶段 5b 因拟加数据此前为“待定”而停手；
 本窗口已在 §9.7 给出定稿（父菜单 1162、两条菜单、权限串 `erp:mrp:query/generate/update/convert`、仅菜单行不授角色）。
 需后端任务按 §9.7 落库后，侧栏可见性一项方可复验；数据验收不受影响（本轮经 DEV 直达路由 + admin token 完成）。
+
+### 9.10 MRP 菜单落库完成 · 阶段 2 门禁关闭（2026-12-02 02:1x）
+
+后端已按 §9.7 落库 `system_menu`：
+- 13535 `MRP运算`（parent 1162，path `mrp/run`，component `erp/mrp/run/index`）
+- 13536 `MRP建议`（parent 1162，path `mrp/suggestion`，component `erp/mrp/suggestion/index`）
+- 按钮权限 13537–13541：`erp:mrp:query/generate/update/convert`
+
+运行时（admin，租户 1）：
+- 侧栏「生产制造」下出现「MRP运算」「MRP建议」✅
+- 点击 `MRP运算` → `/production/mrp/run`，批次 MRP20261202000002 与建议表正常渲染 ✅
+- 点击 `MRP建议` → `/production/mrp/suggestion`，3 条建议及状态（待确认/已转正式单 CGDD20261202000001/已作废）正常 ✅
+
+**阶段 2 门禁闭合**：算例批次 + 四列期望 + admin 侧栏菜单三项全部满足；数据验收见 §9.9。
