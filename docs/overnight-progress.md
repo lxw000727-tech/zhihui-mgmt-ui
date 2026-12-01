@@ -162,3 +162,17 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 
 
 
+
+## 9. 接力窗口（2026-12-02 00:5x 起）
+
+### 9.1 阶段 1 · 提交 MRP 转正式单
+
+- 接管核对：`git fetch` 后本地 HEAD `4fa64a6` = 远端，工作区 3 个已跟踪改动 + 1 个新组件，与 §0 断点一致。
+- 改动范围复核：`src/api/erp/mrp/index.ts`（新增 convert-purchase / convert-work-order 两个封装与 4 个 VO）、
+  `src/views/erp/mrp/run/index.vue` / `suggestion/index.vue`（操作列加「转正式单」+ 引入弹窗）、
+  新组件 `src/views/erp/mrp/components/MrpSuggestionConvertDialog.vue`。**无 mrp 目录外改动**。
+- 组件复核：请购分支必填供应商、可选结算账户/备注；工单分支从 `sourceOrderNos` 逐个查销售订单得 id 供选择，无来源单时给 warning 提示；
+  成功后回显单号（采购 orderNo / 工单 bizNo）并 emit success 刷新列表。依赖接口 `getSupplierSimpleList` / `getAccountSimpleList` / `getSaleOrderPage` 均存在。
+- 门禁：`pnpm ts:check` → **30 条 / 23 组**身份，与基线 31/24 为子集且无 MRP 相关身份；`eslint src/views/erp/mrp src/api/erp/mrp` → **0 error**。
+- commit：`bb25c88` feat(erp): MRP 建议转正式单（请购转采购草稿 / 工单转生产工单）
+- 说明：仓库现有 API 封装依赖后端 `POST /erp/mrp/suggestion/convert-purchase|convert-work-order`，运行时转单验收并入阶段 2。
