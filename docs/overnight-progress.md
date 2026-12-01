@@ -255,3 +255,40 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 | 按钮权限 | `erp:mrp:query`、`erp:mrp:generate` | `erp:mrp:query`、`erp:mrp:update`、`erp:mrp:convert` |
 
 （与后端 `ErpMrpController` 的 `@PreAuthorize` 串一致；菜单挂载后侧栏可达，DEV 直达路由 `/erp/mrp/run`、`/erp/mrp/suggestion` 保留不影响。）
+
+### 9.7 菜单拟加数据 · 最终口径（前端窗口定稿，待后端任务落库）
+
+> 后端阶段 5b 因 §7.1 的父菜单/权限串为“待定”而停手。以下为**定稿值**，以后端当前代码 `ErpMrpController`
+> （commit `5ffae18d`）的 `@PreAuthorize` 为准；仅新增 `system_menu` 行，**不新增 `system_role_menu`**（admin 超管可见，避免授权类扩散）。
+
+**A. MRP（父菜单 1162 生产制造）**
+
+| name | path | component | type | sort | perm |
+|---|---|---|---|---|---|
+| MRP 运算 | `mrp/run` | `erp/mrp/run/index` | 2 | 90 | `erp:mrp:query` |
+| MRP 建议 | `mrp/suggestion` | `erp/mrp/suggestion/index` | 2 | 91 | `erp:mrp:query` |
+| 按钮·执行运算 | - | - | 3 | 1 | `erp:mrp:generate` |
+| 按钮·改建议量 | - | - | 3 | 2 | `erp:mrp:update` |
+| 按钮·转正式单 | - | - | 3 | 3 | `erp:mrp:convert` |
+| 按钮·作废 | - | - | 3 | 4 | `erp:mrp:update` |
+
+**B. 发票管理（父菜单 679 财务管理）**
+
+| name | path | component | type | sort | perm |
+|---|---|---|---|---|---|
+| 发票管理 | `invoice` | `erp/finance/invoice/index` | 2 | 3 | `erp:finance-invoice:query` |
+| 按钮·登记发票 | - | - | 3 | 1 | `erp:finance-invoice:create` |
+| 按钮·作废 | - | - | 3 | 2 | `erp:finance-invoice:update` |
+
+**C. 原始订单（父菜单 651 销售管理）**
+
+| name | path | component | type | sort | perm |
+|---|---|---|---|---|---|
+| 原始订单 | `raw/order` | `erp/raw/order/index` | 2 | 95 | `erp:raw-order:query` |
+| 按钮·录入 | - | - | 3 | 1 | `erp:raw-order:create` |
+| 按钮·修正 | - | - | 3 | 2 | `erp:raw-order:update` |
+| 按钮·转换 | - | - | 3 | 3 | `erp:raw-order:convert` |
+| 按钮·关闭/重开 | - | - | 3 | 4 | `erp:raw-order:close` / `erp:raw-order:open` |
+| 按钮·作废 | - | - | 3 | 5 | `erp:raw-order:void` |
+
+说明：原始订单详情为 DEV 直达路由 `/erp/raw/order/detail/:id`，菜单只需挂列表页；生产环境详情入口由列表页跳转（静态路由需另行随菜单一并放行）。
