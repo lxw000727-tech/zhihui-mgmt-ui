@@ -13,9 +13,9 @@
 
 export const ROUTE_PATH = {
   /** 首页（remaining.ts 根路由 '/' 的 redirect）。目标：工作台 `/workbench`（01 §3 新建） */
-  HOME: '/index',
+  HOME: '/workbench/home',
   /** 工作台根（Home 快捷入口「首页」）。目标：`/workbench` */
-  ROOT: '/',
+  ROOT: '/workbench/home',
   /** 登录页。目标：不变 */
   LOGIN: '/login',
   /** 社交登录页。目标：不变 */
@@ -34,14 +34,14 @@ export const ROUTE_PATH = {
   REDIRECT: '/redirect',
   /** 个人中心（系统固定路由）。目标：不变 */
   USER_PROFILE: '/user/profile',
-  /** 邮件中心（菜单 13488，隐藏）。目标：协同办公 › 公告消息 › 邮件中心 `/office/message/mail-center` */
+  /** 邮件中心（菜单 13488，隐藏）。目标：协同办公 › 公告消息 › 邮件中心 `/office/message/mail-center`；C7 裁定不翻值（侧栏邮件中心走静态路由 /mail-center，与本常量无关） */
   MAIL_CENTER: '/mail-center',
   /** BPM 流程表单管理。目标：协同办公 › 流程中心（路径以实施为准） */
-  BPM_MANAGER_FORM: '/bpm/manager/form',
+  BPM_MANAGER_FORM: '/office/bpm/manager',
   /** 代码生成（基础设施）。目标：系统管理（路径以实施为准） */
   INFRA_CODEGEN: '/infra/codegen',
-  /** MES 来料检验。目标：质量管理 › 检验作业 › 来料检验 `/quality/inspection/ipqc` */
-  MES_QC_IPQC: '/mes/qc/ipqc',
+  /** MES 过程检验（IPQC）。目标：质量管理 › 检验作业 › 过程检验 `/quality/inspection/ipqc`（库内 1142） */
+  MES_QC_IPQC: '/quality/inspection/ipqc',
   /** B2 组件演示页（仅 DEV 注册）。目标：不变 */
   DEMO_COMPONENTS: '/__demo/components',
   /**
@@ -56,7 +56,7 @@ export const ROUTE_PATH = {
   /** AI 大模型。目标：AI 为独立特色模块，不进十域树（路径以实施为准） */
   AI_CHAT: '/ai/chat',
   /** ERP 首页（菜单 736）。目标：工作台 `/workbench`（裁定 ⑮：用 736，1347 停用） */
-  ERP_HOME: '/erp/home',
+  ERP_HOME: '/workbench/home',
   /** CRM 待办。目标：上游默认模块，本期不迁移 */
   CRM_BACKLOG: '/crm/backlog',
   /** IoT 首页。目标：上游默认模块，本期不迁移 */
