@@ -44,12 +44,6 @@ export const ROUTE_PATH = {
   MES_QC_IPQC: '/quality/inspection/ipqc',
   /** B2 组件演示页（仅 DEV 注册）。目标：不变 */
   DEMO_COMPONENTS: '/__demo/components',
-  /**
-   * B4 退款页临时静态路由（仅 DEV 注册，用于开发期自验）。
-   * ⚠ C 期由菜单脚本注册 erp/sale/refund/index 后，本常量与临时路由一并移除。
-   */
-  DEV_SALE_REFUND: '/__dev/sale-refund',
-
   // ---- Home 快捷入口（views/Home/Index.vue）----
   /** 商城中心。目标：上游默认模块，本期不迁移 */
   MALL_HOME: '/mall/home',

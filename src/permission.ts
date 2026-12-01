@@ -26,9 +26,7 @@ const whiteList = [
   ROUTE_PATH.OAUTH_LOGIN_GITEE,
   ROUTE_PATH.PMS_KB_DOCUMENT_SHARE,
   // B2 组件演示页：仅 DEV 加入白名单（无需登录即可独立渲染验收）
-  ...(import.meta.env.DEV ? [ROUTE_PATH.DEMO_COMPONENTS] : []),
-  // ⚠ B4 退款页临时路由：仅 DEV 加入白名单（开发期自验；C 期随临时路由一并移除）
-  ...(import.meta.env.DEV ? [ROUTE_PATH.DEV_SALE_REFUND] : [])
+  ...(import.meta.env.DEV ? [ROUTE_PATH.DEMO_COMPONENTS] : [])
 ]
 
 // 路由加载前
