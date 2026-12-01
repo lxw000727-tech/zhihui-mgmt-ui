@@ -20,7 +20,11 @@ export interface SaleReturnVO {
   orderNo?: string // 销售订单号
   customerName?: string // 客户名称（回显）
   accountId?: number // 结算账户编号
-  refundPrice?: number // 已退金额，单位：元
+  refundPrice?: number // 已退金额，单位：元（历史字段，口径已被下面三字段取代）
+  // ---- 拓普定制 · F1 退款金额三数（列表 VO 与 refund-finish-preview 同源，均可选）----
+  capAmount?: number // 应退金额（应退上限），单位：元
+  refundedPrice?: number // 累计已退金额，单位：元
+  remainingAmount?: number // 未退金额（应退上限 - 累计已退），单位：元
   refundStatus?: number // 退款状态：0未退款、1部分退款、2全部退款
   productNames?: string // 产品信息（回显）
   creatorName?: string // 创建人名称（回显）

@@ -215,23 +215,25 @@
         prop="totalCount"
         :formatter="erpCountTableColumnFormatter"
       />
-      <el-table-column
-        label="应退金额"
-        align="center"
-        prop="totalPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
-      <el-table-column
-        label="已退金额"
-        align="center"
-        prop="refundPrice"
-        :formatter="erpPriceTableColumnFormatter"
-      />
+      <!-- F1 口径：应退/已退/未退一律读列表 VO 三字段（capAmount/refundedPrice/remainingAmount），
+           不允许再用表头 totalPrice（历史值）推算，也不允许逐行调预览接口 -->
+      <el-table-column label="应退金额" align="center">
+        <template #default="scope">
+          <span v-if="isAmountUnavailable(scope.row.capAmount)">暂不可用</span>
+          <span v-else>{{ erpPriceInputFormatter(scope.row.capAmount) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="已退金额" align="center">
+        <template #default="scope">
+          <span v-if="isAmountUnavailable(scope.row.refundedPrice)">暂不可用</span>
+          <span v-else>{{ erpPriceInputFormatter(scope.row.refundedPrice) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="未退金额" align="center">
         <template #default="scope">
-          <span v-if="scope.row.refundPrice === scope.row.totalPrice">0</span>
-          <el-tag type="danger" v-else>
-            {{ erpPriceInputFormatter(scope.row.totalPrice - scope.row.refundPrice) }}
+          <span v-if="isAmountUnavailable(scope.row.remainingAmount)">暂不可用</span>
+          <el-tag v-else :type="scope.row.remainingAmount > 0 ? 'danger' : 'success'">
+            {{ erpPriceInputFormatter(scope.row.remainingAmount) }}
           </el-tag>
         </template>
       </el-table-column>
@@ -309,11 +311,7 @@ import SaleReturnForm from './SaleReturnForm.vue'
 import { ProductApi, ProductVO } from '@/api/erp/product/product'
 import { UserVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
-import {
-  erpCountTableColumnFormatter,
-  erpPriceInputFormatter,
-  erpPriceTableColumnFormatter
-} from '@/utils'
+import { erpCountTableColumnFormatter, erpPriceInputFormatter } from '@/utils'
 import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
@@ -323,6 +321,10 @@ defineOptions({ name: 'ErpSaleReturn' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化
+
+/** 三数字段缺失/为空时一律显示「暂不可用」，不允许兜底成 0（F1 口径） */
+const isAmountUnavailable = (value?: number | null) =>
+  value === null || value === undefined || (value as unknown) === ''
 
 const loading = ref(true) // 列表的加载中
 const list = ref<SaleReturnVO[]>([]) // 列表的数据

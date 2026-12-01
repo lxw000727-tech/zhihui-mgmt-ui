@@ -71,22 +71,25 @@
           :formatter="dateFormatter2"
           width="120px"
         />
-        <el-table-column
-          label="应退金额"
-          align="center"
-          prop="totalPrice"
-          :formatter="erpPriceTableColumnFormatter"
-        />
-        <el-table-column
-          label="已退金额"
-          align="center"
-          prop="refundPrice"
-          :formatter="erpPriceTableColumnFormatter"
-        />
+        <!-- F1 口径：三数一律读列表 VO（capAmount/refundedPrice/remainingAmount），
+             不用表头 totalPrice 推算，也不逐行调预览接口 -->
+        <el-table-column label="应退金额" align="center">
+          <template #default="scope">
+            <span v-if="isAmountUnavailable(scope.row.capAmount)">暂不可用</span>
+            <span v-else>{{ erpPriceInputFormatter(scope.row.capAmount) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="已退金额" align="center">
+          <template #default="scope">
+            <span v-if="isAmountUnavailable(scope.row.refundedPrice)">暂不可用</span>
+            <span v-else>{{ erpPriceInputFormatter(scope.row.refundedPrice) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="未退金额" align="center">
           <template #default="scope">
-            <el-tag type="danger">
-              {{ erpPriceInputFormatter((scope.row.totalPrice ?? 0) - (scope.row.refundPrice ?? 0)) }}
+            <span v-if="isAmountUnavailable(scope.row.remainingAmount)">暂不可用</span>
+            <el-tag v-else :type="scope.row.remainingAmount > 0 ? 'danger' : 'success'">
+              {{ erpPriceInputFormatter(scope.row.remainingAmount) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -107,10 +110,14 @@
 </template>
 <script lang="ts" setup>
 import { dateFormatter2 } from '@/utils/formatTime'
-import { erpPriceInputFormatter, erpPriceTableColumnFormatter } from '@/utils'
+import { erpPriceInputFormatter } from '@/utils'
 import { SaleReturnApi, SaleReturnVO } from '@/api/erp/sale/return'
 
 defineOptions({ name: 'SaleReturnRefundPicker' })
+
+/** 三数字段缺失/为空时显示「暂不可用」，不允许兜底成 0（F1 口径） */
+const isAmountUnavailable = (value?: number | null) =>
+  value === null || value === undefined || (value as unknown) === ''
 
 const AfterSaleTypeLabels: Record<number, string> = { 1: '退货退款', 2: '仅退款' }
 
