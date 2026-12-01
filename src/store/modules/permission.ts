@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { store } from '@/store'
 import { cloneDeep } from 'lodash-es'
+import router from '@/router'
 import remainingRouter from '@/router/modules/remaining'
 import { flatMultiLevelRoutes, generateRoute } from '@/utils/routerHelper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
@@ -12,6 +13,8 @@ export interface PermissionState {
   addRouters: AppRouteRecordRaw[]
   menuTabRouters: AppRouteRecordRaw[]
   menuRootPath: string
+  /** 已注册到路由器的动态路由名（含子级），供退出登录 / 切换账号时精确移除 */
+  addedRouteNames: string[]
 }
 
 export const usePermissionStore = defineStore('permission', {
@@ -19,7 +22,8 @@ export const usePermissionStore = defineStore('permission', {
     routers: [],
     addRouters: [],
     menuTabRouters: [],
-    menuRootPath: ''
+    menuRootPath: '',
+    addedRouteNames: []
   }),
   getters: {
     getRouters(): AppRouteRecordRaw[] {
@@ -33,6 +37,9 @@ export const usePermissionStore = defineStore('permission', {
     },
     getMenuRootPath(): string {
       return this.menuRootPath
+    },
+    getAddedRouteNames(): string[] {
+      return this.addedRouteNames
     }
   },
   actions: {
@@ -69,6 +76,24 @@ export const usePermissionStore = defineStore('permission', {
     },
     setMenuRootPath(path: string): void {
       this.menuRootPath = path
+    },
+    setAddedRouteNames(names: string[]): void {
+      this.addedRouteNames = names
+    },
+    /**
+     * L124：退出登录 / 切换账号时清理路由缓存。
+     * 按记录的路由名精确移除动态路由（含动态 catch-all），静态路由不受影响；
+     * 避免用上一账号的路由表判断落地页，或把上一账号的菜单留给下一账号。
+     */
+    resetRoutes(): void {
+      this.addedRouteNames.forEach((name) => {
+        if (router.hasRoute(name)) {
+          router.removeRoute(name)
+        }
+      })
+      this.addedRouteNames = []
+      this.addRouters = []
+      this.routers = []
     }
   },
   persist: false

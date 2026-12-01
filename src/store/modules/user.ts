@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { CACHE_KEY, useCache, deleteUserCache } from '@/hooks/web/useCache'
 import { getInfo, loginOut } from '@/api/login'
+import { usePermissionStoreWithOut } from '@/store/modules/permission'
 
 const { wsCache } = useCache()
 
@@ -88,6 +89,7 @@ export const useUserStore = defineStore('admin-user', {
       removeToken()
       deleteUserCache() // 删除用户缓存
       this.resetState()
+      usePermissionStoreWithOut().resetRoutes() // L124：清路由缓存，避免用上一账号的路由表判断落地页
     },
     resetState() {
       this.permissions = new Set<string>()

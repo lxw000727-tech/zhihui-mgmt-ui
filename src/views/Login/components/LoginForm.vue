@@ -67,10 +67,11 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { useIcon } from '@/hooks/web/useIcon'
 
 import * as authUtil from '@/utils/auth'
-import { usePermissionStore } from '@/store/modules/permission'
 import * as LoginApi from '@/api/login'
 import { LoginStateEnum, useFormValid, useLoginState } from './useLogin'
 import { ROUTE_PATH } from '@/router/pathConstants'
+import { ensureDynamicRoutes, getSafeHomePath } from '@/router/safeHome'
+import { parseRouteLocation } from '@/utils/routeParams'
 
 defineOptions({ name: 'LoginForm' })
 
@@ -82,7 +83,6 @@ const formLogin = ref()
 const { validForm } = useFormValid(formLogin)
 const { getLoginState } = useLoginState()
 const { currentRoute, push } = useRouter()
-const permissionStore = usePermissionStore()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
 const verify = ref()
@@ -189,7 +189,18 @@ const handleLogin = async (params: any) => {
     if (redirect.value.indexOf('sso') !== -1) {
       window.location.href = window.location.href.replace(`${ROUTE_PATH.LOGIN}?redirect=`, '')
     } else {
-      await push({ path: redirect.value || permissionStore.addRouters[0].path })
+      // L124：等用户信息与当前用户的动态路由加载完成后，再按安全落地顺序决定落地页
+      // （redirect 参数对当前账号不可达时回退到静态首页，不再落 404）
+      await ensureDynamicRoutes()
+      const safePath = getSafeHomePath({
+        redirect: redirect.value,
+        currentPath: ROUTE_PATH.LOGIN
+      })
+      if (safePath) {
+        await push(parseRouteLocation(safePath))
+      } else {
+        message.error(t('error.noReachableHome'))
+      }
     }
   } finally {
     loginLoading.value = false

@@ -1,5 +1,5 @@
 import router from './router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { NavigationGuardNext } from 'vue-router'
 import { isRelogin } from '@/config/axios/service'
 import { getAccessToken, removeToken } from '@/utils/auth'
 import { deleteUserCache } from '@/hooks/web/useCache'
@@ -7,10 +7,9 @@ import { useTitle } from '@/hooks/web/useTitle'
 import { useNProgress } from '@/hooks/web/useNProgress'
 import { usePageLoading } from '@/hooks/web/usePageLoading'
 import { useDictStoreWithOut } from '@/store/modules/dict'
-import { useUserStoreWithOut } from '@/store/modules/user'
-import { usePermissionStoreWithOut } from '@/store/modules/permission'
 import { parseRouteLocation } from '@/utils/routeParams'
 import { ROUTE_PATH } from '@/router/pathConstants'
+import { ensureDynamicRoutes, getSafeHomePath, isNotFoundRoute } from '@/router/safeHome'
 
 const { start, done } = useNProgress()
 
@@ -29,49 +28,78 @@ const whiteList = [
   ...(import.meta.env.DEV ? [ROUTE_PATH.DEMO_COMPONENTS] : [])
 ]
 
+// 读取登录页携带的 redirect 参数（仅接受字符串）
+const getRedirectParam = (from: { query: Record<string, unknown> }): string | undefined => {
+  const redirect = from.query.redirect
+  return typeof redirect === 'string' ? redirect : undefined
+}
+
+// 有安全落地页则改道（保留参数），否则放行到原目标（维持 404 现状，不做任何跳转以防死循环）
+const nextToSafeHome = (safePath: string | null, next: NavigationGuardNext): void => {
+  if (safePath) {
+    next({ ...parseRouteLocation(safePath), replace: true })
+  } else {
+    next()
+  }
+}
+
 // 路由加载前
 router.beforeEach(async (to, from, next) => {
   start()
   loadStart()
   try {
     if (getAccessToken()) {
+      const dictStore = useDictStoreWithOut()
+      // 异步加载字典
+      // 另外，间接 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ID9FLI
+      if (!dictStore.getIsSetDict) {
+        dictStore.setDictMap().then()
+      }
+      // L124：先确保用户信息与当前用户的动态路由就绪，再做任何落地判定
+      const justLoaded = await ensureDynamicRoutes()
       if (to.path === ROUTE_PATH.LOGIN) {
-        next({ path: ROUTE_PATH.ROOT })
-      } else {
-        const dictStore = useDictStoreWithOut()
-        const userStore = useUserStoreWithOut()
-        const permissionStore = usePermissionStoreWithOut()
-        // 异步加载字典
-        // 另外，间接 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ID9FLI
-        if (!dictStore.getIsSetDict) {
-          dictStore.setDictMap().then()
-        }
-        if (!userStore.getIsSetUser) {
-          isRelogin.show = true
-          await userStore.setUserInfoAction()
-          isRelogin.show = false
-          // 后端过滤菜单
-          await permissionStore.generateRoutes()
-          permissionStore.getAddRouters.forEach((route) => {
-            try {
-              router.addRoute(route as unknown as RouteRecordRaw) // 动态添加可访问路由表
-            } catch (e) {
-              // 单条路由非法时只跳过该条，不允许毒死整个动态路由注册（否则所有菜单都会 404）
-              console.error('[permission] 动态路由注册失败，已跳过:', route?.path, e)
-            }
-          })
-          const redirectPath = from.query.redirect
+        // 已登录访问登录页：按安全落地顺序送走（admin/超管仍落工作台，业务账号落静态首页）
+        nextToSafeHome(
+          getSafeHomePath({
+            redirect: getRedirectParam(from),
+            target: ROUTE_PATH.HOME,
+            currentPath: ROUTE_PATH.LOGIN
+          }),
+          next
+        )
+      } else if (justLoaded) {
+        // 首屏进入：to 是在动态路由注册前匹配的，必须用就绪后的路由表重新解析
+        if (isNotFoundRoute(router.resolve(to.fullPath).matched)) {
+          nextToSafeHome(
+            getSafeHomePath({
+              redirect: getRedirectParam(from),
+              target: to.fullPath,
+              currentPath: to.path
+            }),
+            next
+          )
+        } else {
+          const redirect = getRedirectParam(from) ?? to.fullPath
           // 修复跳转时不带参数的问题
-          const redirect = typeof redirectPath === 'string' ? redirectPath : to.fullPath
           const redirectLocation = parseRouteLocation(redirect)
           const nextData =
             to.fullPath === redirect
               ? { ...to, replace: true }
               : { ...redirectLocation, replace: true }
           next(nextData)
-        } else {
-          next()
         }
+      } else if (isNotFoundRoute(to.matched)) {
+        // 路由表已就绪：刷新直连 / 手输无权 URL 不再落 404，改送安全落地页
+        nextToSafeHome(
+          getSafeHomePath({
+            redirect: getRedirectParam(from),
+            target: to.fullPath,
+            currentPath: to.path
+          }),
+          next
+        )
+      } else {
+        next()
       }
     } else {
       if (whiteList.some((path) => to.path === path || to.path.startsWith(`${path}/`))) {

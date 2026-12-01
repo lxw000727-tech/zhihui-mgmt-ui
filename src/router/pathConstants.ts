@@ -16,6 +16,8 @@ export const ROUTE_PATH = {
   HOME: '/workbench/home',
   /** 工作台根（Home 快捷入口「首页」）。目标：`/workbench` */
   ROOT: '/workbench/home',
+  /** 静态首页（remaining.ts 根路由子路由，所有已登录账号可达）。L124 安全落地兜底页。目标：不变 */
+  INDEX: '/index',
   /** 登录页。目标：不变 */
   LOGIN: '/login',
   /** 社交登录页。目标：不变 */

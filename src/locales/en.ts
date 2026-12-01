@@ -70,7 +70,8 @@ export default {
     noPermission: `Sorry, you don't have permission to access this page.`,
     pageError: 'Sorry, the page you visited does not exist.',
     networkError: 'Sorry, the server reported an error.',
-    returnToHome: 'Return to home'
+    returnToHome: 'Return to home',
+    noReachableHome: 'No accessible page for this account. Please contact the administrator for menu permissions.'
   },
   permission: {
     hasPermission: `Please set the operation permission label value`,
