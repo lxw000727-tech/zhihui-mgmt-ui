@@ -309,7 +309,7 @@ MRP 菜单落库后已复验：侧栏「生产制造 → MRP运算 / MRP建议�
 - **包标识**：`package.json` name → `tuopu-ui`，仓库/issue/homepage 指向本项目；`pnpm install --frozen-lockfile` 通过。
 
 ### 13.2 豁免清单
-1. `.vscode/settings.json` 拼写词典 `"yudao"`：编辑器配置，非产品界面。
+1. `.vscode/settings.json` 拼写词典 1 处：编辑器配置，非产品界面。
 2. `doc.iocoder.cn` 文档链接（194 文件/216 处，均在 DocAlert 内）：供应商文档 URL，非本次关键词；`.env` 的 `VITE_APP_DOCALERT_ENABLE=false` 使其运行时不渲染，未做批量改写。
 3. `LICENSE` 按红线保留（无品牌词）。
 4. 程序标识符：目录/变量/组件/类名/接口/字典/权限/依赖均未改；全仓命名已无 brand。
