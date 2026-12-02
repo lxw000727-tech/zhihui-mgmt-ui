@@ -198,6 +198,9 @@ service.interceptors.response.use(
           })
         })
       }
+    } else if (code === 1002000011) {
+      // 风险触发式验证码（后端 AUTH_LOGIN_CAPTCHA_REQUIRED）：不弹全局错误，交由登录页展示滑块
+      return Promise.reject({ code, msg })
     } else if (code === 500) {
       if (!isSilentErrorRequest(config)) {
         ElMessage.error(t('sys.api.errMsg500'))

@@ -402,3 +402,23 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 - linjing（业务账号）落地 `/index`：0 个 `.el-notification`、0 个 `.el-message`，统计区隐藏、快捷入口可见。
 - `node scripts/check-route-paths.mjs`：通过。
 - `pnpm build:local`：命中已知 rolldown panic（`compute_cross_chunk_links.rs:584`，`Symbol "easeInOutCubic" ... should belong to a chunk`）——按约定记录签名，不修工具链，验收以 dev 模式完成。
+
+### 10.2 第二项 · 风险触发式验证码前端接线
+
+契约（后端 `progress-backend.md` 第⑪项专节）：业务码 `1002000011`；请求字段沿用 `captchaVerification`；锁定时不要求滑块。
+
+实现：
+- `src/config/axios/service.ts`：新增 `code === 1002000011` 分支，**不弹全局错误**，`Promise.reject({ code, msg })` 交由登录页处理。
+- `src/views/Login/components/LoginForm.vue`：
+  - 新增 `needRiskCaptcha`；`Verify` 渲染条件改为「环境开启 || 风险触发」；
+  - `getCode()`：风险态下再次点登录直接弹滑块；
+  - `handleLogin` 捕获 `1002000011` → 置风险态 → `nextTick` 后 `verify.show()` → 提示后端原文；
+  - 滑块 `@success` 走同一 `handleLogin(params)`，请求体带 `captchaVerification` 重试；
+  - `loading.value?.close()` 兜底，避免登录失败时 finally 二次抛错。
+- 未改后端、未改 `.env.local`；本地 `VITE_APP_CAPTCHA_ENABLE=false` 直登逻辑不变。
+
+验收：
+- 真实触发：对 admin 错误密码 1 次（阈值 1）后，UI 用正确密码登录 → 后端返回 1002000011 → 页面提示「登录需要验证码：请完成滑块验证后重试」并弹出滑块（文本「请完成安全验证 向右滑动完成验证」），无错误 notification。
+- 滑块完成后自动重试：后端访问日志 `/system/auth/login` 参数含 `captchaVerification`（真实 token），登录成功落地工作台。
+- 直登回归：成功登录后风险基线清零，再次 admin 直登无滑块、无验证码组件。
+- 基线：vue-tsc 30/23、eslint 8/10/3，无新增。

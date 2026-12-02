@@ -50,7 +50,7 @@
         </el-form-item>
       </el-col>
       <Verify
-        v-if="loginData.captchaEnable === 'true'"
+        v-if="loginData.captchaEnable === 'true' || needRiskCaptcha"
         ref="verify"
         :captchaType="captchaType"
         :imgSize="{ width: '400px', height: '200px' }"
@@ -86,6 +86,7 @@ const { currentRoute, push } = useRouter()
 const redirect = ref<string>('')
 const loginLoading = ref(false)
 const verify = ref()
+const needRiskCaptcha = ref(false) // 后端返回 1002000011 后置 true：展示滑块并带 captchaVerification 重试
 const captchaType = ref('blockPuzzle') // blockPuzzle 滑块 clickWord 点击文字 pictureWord 文字验证码
 
 const getShow = computed(() => unref(getLoginState) === LoginStateEnum.LOGIN)
@@ -110,6 +111,11 @@ const loginData = reactive({
 
 // 获取验证码
 const getCode = async () => {
+  // 风险触发式验证码：后端已要求滑块时，再次点登录直接弹滑块
+  if (needRiskCaptcha.value && verify.value) {
+    verify.value.show()
+    return
+  }
   // 情况一，未开启：则直接登录
   if (loginData.captchaEnable === 'false') {
     await handleLogin({})
@@ -202,9 +208,18 @@ const handleLogin = async (params: any) => {
         message.error(t('error.noReachableHome'))
       }
     }
+  } catch (error: any) {
+    // 风险触发式验证码（1002000011）：不提示错误，展示滑块，完成后带 captchaVerification 重试
+    if (error?.code === 1002000011) {
+      needRiskCaptcha.value = true
+      message.warning(error.msg || '登录需要验证码，请完成滑块验证后重试')
+      await nextTick()
+      verify.value?.show()
+    }
+    // 其他错误由响应拦截器统一提示
   } finally {
     loginLoading.value = false
-    loading.value.close()
+    loading.value?.close()
   }
 }
 
