@@ -1,6 +1,7 @@
 <script lang="tsx">
 import { PropType, nextTick, onBeforeUnmount, onMounted } from 'vue'
-import { ElMenu, ElScrollbar } from 'element-plus'
+import { ElMenu, ElInput, ElScrollbar } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import type { MenuInstance } from 'element-plus'
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
@@ -167,6 +168,100 @@ export default defineComponent({
       )
     }
 
+    /* ===== F++ 菜单搜索：纯前端过滤现有菜单树 ===== */
+    const searchKeyword = ref('')
+    const savedOpenedPaths = ref<string[]>([])
+    const restoringSearch = ref(false)
+    const isSearching = computed(() => searchKeyword.value.trim().length > 0)
+    const getMenuTitle = (meta?: AppRouteRecordRaw['meta']) =>
+      meta?.title ? String(t(meta.title as string)) : ''
+
+    const filterMenuRoutes = (routes: AppRouteRecordRaw[], keyword: string): AppRouteRecordRaw[] => {
+      const kw = keyword.trim().toLowerCase()
+      if (!kw) {
+        return routes
+      }
+      const result: AppRouteRecordRaw[] = []
+      routes.forEach((route) => {
+        if (route.meta?.hidden) {
+          return
+        }
+        const children = route.children ? filterMenuRoutes(route.children, keyword) : []
+        const selfMatch = getMenuTitle(route.meta).toLowerCase().includes(kw)
+        if (selfMatch || children.length > 0) {
+          result.push({ ...route, children: children.length > 0 ? children : undefined })
+        }
+      })
+      return result
+    }
+
+    const displayRouters = computed(() =>
+      isSearching.value ? filterMenuRoutes(unref(routers), searchKeyword.value) : unref(routers)
+    )
+
+    const getOpenedPaths = (): string[] => {
+      const root = unref(menuWrapRef)
+      if (!root) {
+        return []
+      }
+      return Array.from(root.querySelectorAll<HTMLElement>('.el-sub-menu.is-opened'))
+        .map((el) => {
+          let component = (el as any).__vueParentComponent
+          while (component) {
+            if (typeof component.props?.index === 'string') {
+              return component.props.index as string
+            }
+            component = component.parent
+          }
+          return ''
+        })
+        .filter(Boolean)
+    }
+
+    watch(searchKeyword, async (value, oldValue) => {
+      const active = String(value || '').trim().length > 0
+      const wasActive = String(oldValue || '').trim().length > 0
+      if (active && !wasActive) {
+        savedOpenedPaths.value = getOpenedPaths()
+      }
+      if (!active && wasActive) {
+        restoringSearch.value = true
+      }
+      await nextTick()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      const menu = unref(menuRef)
+      if (!menu) {
+        return
+      }
+      getOpenedPaths().forEach((path) => {
+        try {
+          menu.close(path)
+        } catch {
+          // 忽略已卸载的菜单项
+        }
+      })
+      if (!active) {
+        savedOpenedPaths.value.forEach((path) => {
+          try {
+            menu.open(path)
+          } catch {
+            // 忽略未注册的层级
+          }
+        })
+        savedOpenedPaths.value = []
+        setTimeout(() => {
+          restoringSearch.value = false
+        }, 100)
+      }
+    })
+
+    // 折叠成图标栏时退出搜索，保证图标栏仍显示完整菜单
+    watch(collapse, (value) => {
+      if (value && searchKeyword.value) {
+        searchKeyword.value = ''
+      }
+    })
+
     const findOpenMenuPaths = (
       routes: AppRouteRecordRaw[],
       targetPath: string,
@@ -278,6 +373,9 @@ export default defineComponent({
     const syncDefaultOpeneds = () => {
       if (unref(menuMode) === 'horizontal' || props.rootOnly) {
         lastAutoOpeneds = []
+        return
+      }
+      if (isSearching.value || restoringSearch.value) {
         return
       }
       nextTick(() => {
@@ -434,7 +532,7 @@ export default defineComponent({
       if (isHeaderNavLayout(unref(layout)) || unref(menuMode) === 'horizontal') {
         return renderMenu()
       } else {
-        return <ElScrollbar>{renderMenu()}</ElScrollbar>
+        return <ElScrollbar class={`${prefixCls}__scroll`}>{renderMenu()}</ElScrollbar>
       }
     }
 
@@ -451,7 +549,7 @@ export default defineComponent({
               ? false
               : unref(collapse)
           }
-          uniqueOpened={unref(menuMode) === 'horizontal' ? false : unref(uniqueOpened)}
+          uniqueOpened={unref(menuMode) === 'horizontal' ? false : isSearching.value ? false : unref(uniqueOpened)}
           backgroundColor={unref(menuBgColor)}
           ellipsis={unref(menuMode) === 'horizontal' ? true : undefined}
           textColor={unref(menuTextColor)}
@@ -466,7 +564,7 @@ export default defineComponent({
           {{
             default: () => {
               const { renderMenuItem } = useRenderMenuItem()
-              return renderMenuItem(unref(routers))
+              return renderMenuItem(unref(displayRouters))
             }
           }}
         </ElMenu>
@@ -566,6 +664,7 @@ export default defineComponent({
           `${prefixCls}--${props.theme}`,
           'h-[100%] overflow-hidden flex-col bg-[var(--left-menu-bg-color)]',
           {
+            [`${prefixCls}--searching`]: isSearching.value,
             'w-[var(--left-menu-min-width)]':
               unref(collapse) &&
               !isTwoColumnLayout(unref(layout)) &&
@@ -580,7 +679,24 @@ export default defineComponent({
           backgroundColor: unref(menuBgColor)
         }}
       >
-        {renderMenuWrap()}
+        {unref(menuMode) === 'vertical' && !unref(collapse) ? (
+          <div class={`${prefixCls}__search`}>
+            <ElInput
+              modelValue={searchKeyword.value}
+              onUpdate:modelValue={(value: string) => {
+                searchKeyword.value = value
+              }}
+              placeholder="搜索菜单"
+              clearable
+              prefixIcon={Search}
+            />
+          </div>
+        ) : null}
+        {isSearching.value && !unref(collapse) && unref(displayRouters).length === 0 ? (
+          <div class={`${prefixCls}__search-empty`}>无匹配菜单</div>
+        ) : (
+          renderMenuWrap()
+        )}
         {renderHorizontalOverflowFallback()}
       </div>
     )
@@ -593,11 +709,66 @@ $prefix-cls: #{$namespace}-menu;
 
 .#{$prefix-cls} {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
   transition: width var(--transition-time-02);
+
+  &__search {
+    flex: none;
+    padding: 10px 14px 8px;
+  }
+
+  &__search :deep(.#{$elNamespace}-input__wrapper) {
+    min-height: 32px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(120, 120, 128, 0.12);
+    box-shadow: none;
+  }
+
+  &__search :deep(.#{$elNamespace}-input__inner) {
+    font-size: 13px;
+  }
+
+  &__search-empty {
+    padding: 18px 16px;
+    color: #8e8e93;
+    font-size: 13px;
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    overflow: hidden;
+  }
+
+  &__scroll :deep(.#{$elNamespace}-scrollbar__wrap),
+  &__scroll :deep(.#{$elNamespace}-scrollbar__view) {
+    overflow-x: hidden !important;
+  }
+
+  &__scroll :deep(.#{$elNamespace}-scrollbar__bar.is-horizontal) {
+    display: none !important;
+  }
+
+  /* 搜索态强制展示过滤后的祖先链，避免 ElMenu 注册时序影响自动展开 */
+  &--searching :deep(.#{$elNamespace}-menu--inline) {
+    display: block !important;
+  }
+
+  &--searching :deep(.#{$elNamespace}-sub-menu__icon-arrow) {
+    transform: rotate(90deg);
+  }
 
   :deep(.#{$elNamespace}-menu) {
     width: 100% !important;
     border-right: none;
+    overflow-x: hidden !important;
 
     /* 菜单项统一圆角胶囊 + 过渡，视觉更柔和 */
     .#{$elNamespace}-menu-item,
@@ -626,147 +797,164 @@ $prefix-cls: #{$namespace}-menu;
       }
     }
 
-    /* ---- 侧栏菜单三态：叶子 active > 当前页祖先 > opened > hover ---- */
-    // 当前页祖先：去整行填充，accent + 加粗 + 行首 3px 左条
-    .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title {
-      position: relative;
-      color: var(--left-menu-text-active-color) !important;
+    /* ===== F++ 展开态层级：一级 36 / 二级 32 / 三级 31 ===== */
+    // 一级：大字留白、深色粗体；行高 36
+    > .v-menu__item--level-1 > .#{$elNamespace}-sub-menu__title,
+    > .el-menu-item.v-menu__item--level-1 {
+      height: 36px !important;
+      line-height: 36px !important;
+      margin: 1px 8px;
+      padding-left: 10px !important;
+      color: #1d1d1f !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      border-radius: 8px;
+    }
+
+    .v-menu__item--level-1 .v-icon {
+      width: 17px;
+      height: 17px;
+      font-size: 17px;
+      margin-right: 8px;
+    }
+
+    // 二级：深色 600、缩进 36；行高 32
+    .#{$elNamespace}-menu--inline > .v-menu__item--level-2 > .#{$elNamespace}-sub-menu__title,
+    .#{$elNamespace}-menu--inline > .el-menu-item.v-menu__item--level-2 {
+      height: 32px !important;
+      line-height: 32px !important;
+      margin: 1px 8px;
+      padding-left: 36px !important;
+      color: #1d1d1f !important;
+      font-size: 13.5px !important;
       font-weight: 600 !important;
-      background-color: transparent !important;
+      border-radius: 8px;
+    }
+
+    // 三级：次深色常规字重；行高 31，引导线在容器左侧，文字距线约 14px
+    .#{$elNamespace}-menu--inline > .el-menu-item.v-menu__item--level-3,
+    .#{$elNamespace}-menu--inline > .v-menu__item--level-3 > .#{$elNamespace}-sub-menu__title {
+      height: 31px !important;
+      line-height: 31px !important;
+      margin: 1px 8px;
+      padding-left: 50px !important;
+      color: #3a3a3c !important;
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      border-radius: 8px;
+    }
+
+    // 二级展开的三级容器：文档流内展开 + 发丝引导线（不是浮层）
+    .v-menu__item--level-2 > .#{$elNamespace}-menu {
+      position: relative;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
 
       &::before {
         content: '';
         position: absolute;
-        left: 0;
-        top: 50%;
-        width: 3px;
-        height: 16px;
-        border-radius: 2px;
-        background: var(--left-menu-text-active-color);
-        transform: translateY(-50%);
+        left: 36px;
+        top: 4px;
+        bottom: 4px;
+        width: 1px;
+        background: rgba(0, 0, 0, 0.08);
+        pointer-events: none;
       }
     }
 
-    // 已展开父级（非当前页祖先）：加粗、保持中性文字色、无整行填充
-    .#{$elNamespace}-sub-menu.is-opened:not(.is-active)
-      > .#{$elNamespace}-sub-menu__title {
-      color: var(--left-menu-text-color) !important;
-      font-weight: 600 !important;
-      background-color: transparent !important;
+    // 子菜单 inline，禁止浮层/块状位移
+    .#{$elNamespace}-menu--inline {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
-    // 展开箭头：随 is-opened 朝上，尺寸/对比度提升，不影响行高
-    .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
+    // 长菜单名单行省略，不撑宽、不换行
+    .#{$elNamespace}-menu-item,
+    .#{$elNamespace}-sub-menu__title {
+      margin-top: 1px;
+      margin-bottom: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+
+      .v-menu__title {
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       .#{$elNamespace}-sub-menu__icon-arrow {
-        width: 14px;
-        height: 14px;
-        color: color-mix(in srgb, var(--left-menu-text-color) 72%, transparent);
-        opacity: 1;
-        transition:
-          transform 0.2s ease,
-          color 0.2s ease;
+        flex-shrink: 0;
+        z-index: 1;
       }
+    }
+
+    // 子菜单箭头：展开后下转（90°）
+    .#{$elNamespace}-sub-menu__icon-arrow {
+      width: 13px;
+      height: 13px;
+      color: #86868b;
+      opacity: 1;
+      transition: transform 0.2s ease;
     }
 
     .#{$elNamespace}-sub-menu.is-opened
       > .#{$elNamespace}-sub-menu__title
       .#{$elNamespace}-sub-menu__icon-arrow {
-      color: var(--left-menu-text-color);
-      transform: rotate(180deg);
+      color: #3a3a3c;
+      transform: rotate(90deg);
     }
 
-    .#{$elNamespace}-sub-menu.is-active
-      > .#{$elNamespace}-sub-menu__title
-      .#{$elNamespace}-sub-menu__icon-arrow {
-      color: var(--left-menu-text-active-color);
-    }
-
-    // 已展开组的子菜单容器：仅根层给淡背景 + 左侧竖线，嵌套层不叠加
-    &.el-menu--vertical > .#{$elNamespace}-sub-menu.is-opened > .#{$elNamespace}-menu {
-      position: relative;
-      margin: 0 8px 4px;
-      padding: 2px 0;
-      border-radius: 10px;
-      background-color: color-mix(in srgb, var(--left-menu-text-color) 3%, transparent) !important;
-
-      &::before {
-        content: '';
-        position: absolute;
-        left: 10px;
-        top: 4px;
-        bottom: 4px;
-        width: 1px;
-        background: color-mix(in srgb, var(--left-menu-text-color) 14%, transparent);
-      }
-
-      > .#{$elNamespace}-menu-item,
-      > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
-        margin-right: 4px;
-        margin-left: 4px;
-      }
-    }
-
-    // 子项缩进已由层级 padding 拉开，字号再略小一档
-    .#{$elNamespace}-menu--inline {
-      .#{$elNamespace}-menu-item {
-        font-size: 13px;
-      }
-
-      > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
-        font-size: 13px;
-      }
-    }
-
-    // 当前叶子：唯一持久填充胶囊；其 hover 保持 active，不降级
+    // 当前叶子：唯一浅蓝灰 pill；不要左竖条
     .#{$elNamespace}-menu-item.is-active {
       position: relative;
-      color: var(--left-menu-text-active-color) !important;
-      background-color: var(--left-menu-bg-active-color) !important;
+      color: #2f6df6 !important;
+      background: rgba(47, 109, 246, 0.12) !important;
       font-weight: 600 !important;
 
+      &::before {
+        display: none !important;
+      }
+
       &:hover {
-        color: var(--left-menu-text-active-color) !important;
-        background-color: var(--left-menu-bg-active-color) !important;
+        color: #2f6df6 !important;
+        background: rgba(47, 109, 246, 0.12) !important;
       }
     }
 
-    // 非选中项默认透明；悬停只给最淡一档填充，不改文字色
+    // 选中态与各级字号规则同权重，确保三级选中仍为蓝色 600
+    .#{$elNamespace}-menu-item.is-active.v-menu__item--level-1,
+    .#{$elNamespace}-menu-item.is-active.v-menu__item--level-2,
+    .#{$elNamespace}-menu-item.is-active.v-menu__item--level-3 {
+      color: #2f6df6 !important;
+      background: rgba(47, 109, 246, 0.12) !important;
+      font-weight: 600 !important;
+    }
+
+    // 父亲/已展开父级不填充；仅保留层级字号色
+    .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title,
+    .#{$elNamespace}-sub-menu.is-opened > .#{$elNamespace}-sub-menu__title {
+      background: transparent !important;
+
+      &::before {
+        display: none !important;
+      }
+    }
+
     .#{$elNamespace}-sub-menu__title,
     .#{$elNamespace}-menu-item:not(.is-active) {
       background-color: transparent;
     }
 
     @media (hover: hover) {
-      .#{$elNamespace}-menu-item:not(.is-active):hover {
-        color: var(--left-menu-text-color) !important;
-        background-color: color-mix(
-          in srgb,
-          var(--left-menu-text-color) 5%,
-          transparent
-        ) !important;
-      }
-
-      .#{$elNamespace}-sub-menu:not(.is-opened):not(.is-active)
-        > .#{$elNamespace}-sub-menu__title:hover {
-        color: var(--left-menu-text-color) !important;
-        background-color: color-mix(
-          in srgb,
-          var(--left-menu-text-color) 5%,
-          transparent
-        ) !important;
-      }
-
-      // 当前页祖先 / 已展开父级悬停不叠整行填充
-      .#{$elNamespace}-sub-menu.is-opened
-        > .#{$elNamespace}-sub-menu__title:hover,
-      .#{$elNamespace}-sub-menu.is-active
-        > .#{$elNamespace}-sub-menu__title:hover {
-        background-color: transparent !important;
-      }
-
-      .#{$elNamespace}-sub-menu.is-active
-        > .#{$elNamespace}-sub-menu__title:hover {
-        color: var(--left-menu-text-active-color) !important;
+      .#{$elNamespace}-menu-item:not(.is-active):hover,
+      .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title:hover {
+        background-color: rgba(120, 120, 128, 0.08) !important;
       }
     }
 

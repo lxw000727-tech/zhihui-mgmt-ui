@@ -61,3 +61,14 @@
   - 范围内 `2026-12-02 00:00:00 ~ 2026-12-02 23:59:59` → total 1（FY20261202000001）。
   - 范围外 `2020-01-01 ~ 2020-01-02` → total 0。
 - 门禁：tsc 21/16、eslint 5/6/2。
+
+## 侧栏 F++ 定版落地
+
+- 基线 HEAD `576d58c`。
+- 宽度：`--left-menu-max-width: 264px`；`.ap-sidebar` 半透明底 `rgba(248,248,250,.9)` + blur + 发丝右边框 + `overflow-x:hidden`。
+- 滚动：根 `display:flex/overflow:hidden`；搜索框与 Logo 固定，`v-menu__scroll` 仅纵向滚动；`scrollbar` 横向条隐藏；实测 sb/scrollWidth=264。
+- 层级：`useRenderMenuItem` 输出 `v-menu__item--level-1/2/3`；1 级 36px/15px/700/#1d1d1f，2 级 32px/13.5px/600/#1d1d1f/缩进36，3 级 31px/13px/400/#3a3a3c/缩进50 + 左侧发丝引导线；子菜单 inline 展开，箭头展开转 90°。
+- 选中：叶子 pill `rgba(47,109,246,.12)` + `#2f6df6` + 600，无左竖条；一级叶子同口径。
+- 搜索：Logo 下方搜索框，纯前端过滤菜单树，命中项+祖先链；搜索态 `v-menu--searching` 强制展开过滤树（规避 ElMenu 注册时序），无匹配「无匹配菜单」；清空恢复搜索前展开/选中；折叠时退出搜索。
+- 验收：办公→流程中心→待办任务（截图 office-3level）、搜索发票（search-invoice）、手风琴（accordion，仅采购管理展开）、刷新祖先链（refresh-ancestors）、折叠图标栏（collapsed）；均无横向滚动。
+- 门禁：tsc 21/16、eslint 5/6/2。

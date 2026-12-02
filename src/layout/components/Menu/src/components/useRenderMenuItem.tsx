@@ -10,7 +10,7 @@ const { renderMenuTitle } = useRenderMenuTitle()
 export const useRenderMenuItem = () =>
   // allRouters: AppRouteRecordRaw[] = [],
   {
-    const renderMenuItem = (routers: AppRouteRecordRaw[] = [], parentPath = '/') => {
+    const renderMenuItem = (routers: AppRouteRecordRaw[] = [], parentPath = '/', level = 1) => {
       return routers
         .filter((v) => !v.meta?.hidden)
         .map((v) => {
@@ -38,7 +38,10 @@ export const useRenderMenuItem = () =>
               !meta?.alwaysShow)
           ) {
             return (
-              <ElMenuItem index={resolvedOnlyOneChildPath}>
+              <ElMenuItem
+                index={resolvedOnlyOneChildPath}
+                class={`v-menu__item v-menu__item--level-${level}`}
+              >
                 {{
                   default: () => renderMenuTitle(onlyOneChild ? onlyOneChild?.meta : meta)
                 }}
@@ -46,10 +49,13 @@ export const useRenderMenuItem = () =>
             )
           } else {
             return (
-              <ElSubMenu index={resolvedFullPath}>
+              <ElSubMenu
+                index={resolvedFullPath}
+                class={`v-menu__item v-menu__item--level-${level}`}
+              >
                 {{
                   title: () => renderMenuTitle(meta),
-                  default: () => renderMenuItem(children, resolvedFullPath)
+                  default: () => renderMenuItem(children, resolvedFullPath, level + 1)
                 }}
               </ElSubMenu>
             )

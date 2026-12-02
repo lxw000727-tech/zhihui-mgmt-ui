@@ -426,7 +426,10 @@ section[class*='app-content-padding'] > *:first-child {
 /* ================= C1 侧栏毛玻璃（03 §C1，只补缺口） ================= */
 /* 容器承担磨砂：半透明浅色底 + 与顶栏同参数的 backdrop-filter；子元素（Logo/Menu）底色透明，避免叠色 */
 .ap-sidebar {
-  background-color: var(--left-menu-bg-color);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background-color: rgba(248, 248, 250, 0.9);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 
