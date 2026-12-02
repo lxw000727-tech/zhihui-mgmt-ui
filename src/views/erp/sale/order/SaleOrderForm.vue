@@ -180,6 +180,7 @@ import { AccountApi, AccountVO } from '@/api/erp/finance/account'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 import * as UserApi from '@/api/system/user'
 import { useRouter } from 'vue-router'
+import { ROUTE_PATH } from '@/router/pathConstants'
 import { RawOrderApi } from '@/api/erp/raw/order'
 
 /** ERP 销售订单表单 */
@@ -251,7 +252,7 @@ const traceList = ref<RowTrace[]>([])
 const router = useRouter()
 const goRawOrder = (rawOrderId: number) => {
   dialogVisible.value = false
-  router.push(`/erp/raw/order/detail/${rawOrderId}`)
+  router.push(`${ROUTE_PATH.RAW_ORDER_DETAIL}/${rawOrderId}`)
 }
 
 /** 打开弹窗 */

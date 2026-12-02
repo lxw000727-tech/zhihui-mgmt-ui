@@ -174,6 +174,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { ROUTE_PATH } from '@/router/pathConstants'
 import { formatDate } from '@/utils/formatTime'
 import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import {
@@ -262,7 +263,7 @@ const resetQuery = () => {
 }
 
 const goDetail = (id: number) => {
-  router.push(`/erp/raw/order/detail/${id}`)
+  router.push(`${ROUTE_PATH.RAW_ORDER_DETAIL}/${id}`)
 }
 
 const formRef = ref()

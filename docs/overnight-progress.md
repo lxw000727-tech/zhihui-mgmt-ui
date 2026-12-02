@@ -422,3 +422,25 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 - 滑块完成后自动重试：后端访问日志 `/system/auth/login` 参数含 `captchaVerification`（真实 token），登录成功落地工作台。
 - 直登回归：成功登录后风险基线清零，再次 admin 直登无滑块、无验证码组件。
 - 基线：vue-tsc 30/23、eslint 8/10/3，无新增。
+
+### 10.3 第三项 · 路由收口（门禁五点全过）
+
+门禁核对（admin，租户 1）：
+1. 菜单行已落库：MRP `13535`/`13536`；发票 `13542`（+按钮 13543/13544）；原始订单 `13545`（+按钮 13546–13551）。
+2. 侧栏可见：生产制造 → MRP运算/MRP建议；财务管理 → 发票管理；销售管理 → 原始订单。
+3. 动态页面可打开：`/production/mrp/run`、`/production/mrp/suggestion`、`/finance/invoice`、`/sales/raw/order` 均正常渲染。
+4. 接口权限正常：页面列表数据加载无 403；admin 已含 `erp:finance-invoice:*`、`erp:raw-order:*`。
+5. 全仓扫描：`/erp/mrp/*` 仅剩 API URL/文档；`/erp/finance/invoice` 仅路由；`/erp/raw/order` 引用集中在详情返回与列表跳转，已一并改为新路径常量。
+
+执行：
+- `remaining.ts`：删除 MRP、发票、原始订单列表的 DEV 直达路由；新增旧地址重定向：
+  `/erp/mrp/run` → `/production/mrp/run`、`/erp/mrp/suggestion` → `/production/mrp/suggestion`、
+  `/erp/finance/invoice` → `/finance/invoice`、`/erp/raw/order` → `/sales/raw/order`。
+- 原始订单详情 `/erp/raw/order/detail/:id` 保留为隐藏静态路由（非菜单），`activeMenu` 改 `/sales/raw/order`；`goBack` 改 `/sales/raw/order`。
+- `pathConstants.ts` 新增 `SALE_OUT_LIST`、`SALE_SHIPMENT_LIST`、`PURCHASE_ORDER_LIST`、`FINANCE_RECEIPT_LIST`、`SALE_ORDER_LIST`、`RAW_ORDER_LIST`、`RAW_ORDER_DETAIL`，工作台与双向跳转全部改用常量（`check-route-paths` 通过）。
+
+验收：
+- 旧路径访问：`/erp/mrp/run`→`/production/mrp/run`、`/erp/mrp/suggestion`→`/production/mrp/suggestion`、`/erp/finance/invoice`→`/finance/invoice`、`/erp/raw/order`→`/sales/raw/order` 全部 302 到新路径。
+- 双向跳转回归：销售订单 15071 详情「来源原始单」→ `/erp/raw/order/detail/15`；原始单详情「返回」→ `/sales/raw/order`，均正常。
+- 业务账号 linjing：侧栏无 MRP/发票/原始订单（无对应授权），未强行访问；菜单可见性与授权一致，未做任何授权变更。
+- 基线：vue-tsc 30/23、eslint 8/10/3，无新增。

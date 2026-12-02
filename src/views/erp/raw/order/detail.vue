@@ -150,6 +150,7 @@
 
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
+import { ROUTE_PATH } from '@/router/pathConstants'
 import { formatDate } from '@/utils/formatTime'
 import { DICT_TYPE } from '@/utils/dict'
 import { SaleOrderApi } from '@/api/erp/sale/order'
@@ -264,8 +265,8 @@ const loadGeneratedOrders = async () => {
   }
 }
 
-const goBack = () => router.push('/erp/raw/order')
-const goSaleOrder = (id: number) => router.push(`/sales/business/order?openId=${id}`)
+const goBack = () => router.push(ROUTE_PATH.RAW_ORDER_LIST)
+const goSaleOrder = (id: number) => router.push(`${ROUTE_PATH.SALE_ORDER_LIST}?openId=${id}`)
 
 const handleConvertSuccess = async () => {
   await loadDetail()

@@ -53,6 +53,21 @@ export const ROUTE_PATH = {
   AI_CHAT: '/ai/chat',
   /** ERP 首页（菜单 736）。目标：工作台 `/workbench`（裁定 ⑮：用 736，1347 停用） */
   ERP_HOME: '/workbench/home',
+  // ---- ERP 常用列表 / 详情（⑩ 工作台与原始订单双向跳转）----
+  /** 销售出库列表（仓储管理 › 出库作业 › 销售出库） */
+  SALE_OUT_LIST: '/warehouse/outbound/out',
+  /** 发运单列表（销售管理 › 销售业务 › 发运单） */
+  SALE_SHIPMENT_LIST: '/sales/business/shipment',
+  /** 采购订单列表（采购管理 › 采购业务 › 采购订单） */
+  PURCHASE_ORDER_LIST: '/purchase/business/order',
+  /** 收款单列表（财务管理 › 收款单） */
+  FINANCE_RECEIPT_LIST: '/finance/receipt',
+  /** 销售订单列表（销售管理 › 销售业务 › 销售订单） */
+  SALE_ORDER_LIST: '/sales/business/order',
+  /** 原始订单列表（销售管理 › 原始订单，动态菜单） */
+  RAW_ORDER_LIST: '/sales/raw/order',
+  /** 原始订单详情（隐藏静态路由前缀） */
+  RAW_ORDER_DETAIL: '/erp/raw/order/detail',
   /** CRM 待办。目标：上游默认模块，本期不迁移 */
   CRM_BACKLOG: '/crm/backlog',
   /** IoT 首页。目标：上游默认模块，本期不迁移 */
