@@ -43,3 +43,11 @@
 - L186：MES 采购入库 status 筛选后端支持，已落地并联调 `status=4`；发运 createTime 后端 VO 有字段但运行时 400（LocalDateTime[] 转换失败，既有 purchase-order orderTime 同样），未上线半成品，待后端修日期数组绑定。
 - L188：发票往来方按 invoiceType 联动（销项客户/进项供应商），未选类型禁用；请求 `invoiceType=1&counterpartyId=6056` 联调通过。
 - 门禁：tsc 21 条 / 16 组；eslint 5 文件 / 6 error / 2 warning；改动文件 0/0。
+
+## 小修批 3（L185/B4/B6）
+
+- 基线 HEAD `03f2cd6`。
+- L185：全量扫 `src/views` 列表状态列，未发现裸数字；MES wm 盘点/调拨/出入库等状态列均已用 `dict-tag`/`el-tag`/`el-switch`，无需改动。
+- B4：发货通知详情未发现手写格式化；同型手写 `formatDeliveryDate` 位于原始订单表单（数组/slice 手工拼接），已改用 `formatRawOrderDate` 既有工具。
+- B6：全仓未找到出/入库详情可门控的「打印」按钮；ERP stock in/out/check/move 仅 TODO 注释，MES PrinterLabel 为前端占位且后端无打印接口，未自造权限串。
+- 门禁复跑：tsc 21/16、eslint 5/6/2。

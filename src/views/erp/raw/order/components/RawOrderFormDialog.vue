@@ -175,7 +175,8 @@ import {
   RawOrderItemVO,
   RawOrderVO,
   RAW_ORDER_DOC_TYPE,
-  RAW_ORDER_DOC_TYPE_LABELS
+  RAW_ORDER_DOC_TYPE_LABELS,
+  formatRawOrderDate
 } from '@/api/erp/raw/order'
 import RawItemMatchDialog from './RawItemMatchDialog.vue'
 
@@ -301,11 +302,8 @@ defineExpose({ open })
 
 const formatDeliveryDate = (value: RawOrderItemVO['deliveryDate']): string | undefined => {
   if (!value) return undefined
-  if (Array.isArray(value)) {
-    const [year, month, day] = value
-    return `${year}-${String(month ?? 1).padStart(2, '0')}-${String(day ?? 1).padStart(2, '0')}`
-  }
-  return String(value).slice(0, 10)
+  const formatted = formatRawOrderDate(value)
+  return formatted === '-' ? undefined : formatted
 }
 
 const submitForm = async () => {
