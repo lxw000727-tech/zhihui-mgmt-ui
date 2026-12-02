@@ -81,13 +81,12 @@
             </li>
           </ul>
         </section>
-        <!-- 库存预警：无现成聚合接口，按口径隐藏，不编造数据 -->
       </el-col>
     </el-row>
 
-    <!-- 出货追踪时间线 -->
+    <!-- 出货追踪时间线 + 库存预警 -->
     <el-row :gutter="24" class="wb__row">
-      <el-col :span="24" class="wb__col">
+      <el-col :xl="canStockAlert ? 16 : 24" :lg="canStockAlert ? 16 : 24" :md="24" :sm="24" :xs="24" class="wb__col">
         <section v-if="canShipment" class="wb-card">
           <div class="wb-card__head">
             <div>
@@ -116,6 +115,44 @@
           <el-empty v-else description="暂无发运节点记录" :image-size="60" />
         </section>
       </el-col>
+
+      <!-- 库存预警：按后端聚合契约展示；无权限不调用、不渲染 -->
+      <el-col v-if="canStockAlert" :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="wb__col">
+        <section class="wb-card wb-card--fill">
+          <div class="wb-card__head">
+            <div>
+              <div class="wb-card__title">库存预警</div>
+              <div class="wb-card__sub">低于安全库存的物料</div>
+            </div>
+            <span class="wb-card__count">
+              {{ stockAlert.total }}
+              <span class="wb-card__count-unit">项</span>
+            </span>
+          </div>
+          <div v-if="stockAlert.items.length > 0" class="wb-alert-list">
+            <div
+              v-for="item in stockAlert.items"
+              :key="item.itemId"
+              class="wb-alert-item"
+              @click="go(ROUTE_PATH.MES_MATERIAL_STOCK)"
+            >
+              <div class="wb-alert-item__main">
+                <div class="wb-alert-item__name">{{ item.itemName }}</div>
+                <div class="wb-alert-item__code">
+                  {{ item.itemCode }} · 库存 {{ item.stockQuantity }} / 安全 {{ item.safetyStock }}
+                </div>
+              </div>
+              <span class="wb-alert-item__badge">缺 {{ item.shortage }}</span>
+            </div>
+          </div>
+          <el-empty v-else description="暂无库存预警" :image-size="60" />
+          <div class="wb-alert__foot">
+            <el-button link type="primary" @click="go(ROUTE_PATH.MES_MATERIAL_STOCK)">
+              查看全部
+            </el-button>
+          </div>
+        </section>
+      </el-col>
     </el-row>
 
     <el-empty
@@ -139,6 +176,10 @@ import {
   WorkbenchSaleOutVO,
   WorkbenchShipmentVO
 } from '@/api/erp/home'
+import {
+  WmMaterialStockApi,
+  WmMaterialStockAlertVO
+} from '@/api/mes/wm/materialstock'
 
 defineOptions({ name: 'ErpHome' })
 
@@ -164,11 +205,13 @@ const greeting = computed(() => {
 const canSaleOut = checkPermi(['erp:sale-out:query'])
 const canShipment = checkPermi(['erp:sale-shipment:query'])
 const canPurchase = checkPermi(['erp:purchase-order:query'])
-const hasAnyPermission = canSaleOut || canShipment || canPurchase
+const canStockAlert = checkPermi(['mes:wm-material-stock:query'])
+const hasAnyPermission = canSaleOut || canShipment || canPurchase || canStockAlert
 
 const saleOuts = ref<WorkbenchSaleOutVO[]>([])
 const shipments = ref<WorkbenchShipmentVO[]>([])
 const purchaseOrders = ref<WorkbenchPurchaseOrderVO[]>([])
+const stockAlert = ref<{ total: number; items: WmMaterialStockAlertVO[] }>({ total: 0, items: [] })
 
 const nz = (v: any) => Number(v || 0)
 const formatMoney = (v: number) =>
@@ -449,6 +492,13 @@ const loadData = async () => {
         })
       )
     }
+    if (canStockAlert) {
+      tasks.push(
+        WmMaterialStockApi.getMaterialStockAlertList().then((data) => {
+          stockAlert.value = { total: Number(data?.total || 0), items: data?.items || [] }
+        })
+      )
+    }
     await Promise.all(tasks)
     await loadTimeline()
   } finally {
@@ -655,6 +705,61 @@ onMounted(loadData)
       color: var(--el-text-color-placeholder);
     }
   }
+}
+
+.wb-alert-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  &__item,
+  .wb-alert-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ap-border-soft);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .wb-alert-item__main {
+    min-width: 0;
+  }
+
+  .wb-alert-item__name {
+    font-size: 14px;
+    color: var(--el-text-color-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wb-alert-item__code {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wb-alert-item__badge {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: var(--ap-radius-pill);
+    font-size: 12px;
+    color: var(--ap-color-danger);
+    background: var(--ap-color-danger-bg);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.wb-alert__foot {
+  margin-top: 8px;
+  text-align: right;
 }
 
 .wb-timeline {

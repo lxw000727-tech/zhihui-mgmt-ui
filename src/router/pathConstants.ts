@@ -68,6 +68,8 @@ export const ROUTE_PATH = {
   RAW_ORDER_LIST: '/sales/raw/order',
   /** 原始订单详情（隐藏静态路由前缀） */
   RAW_ORDER_DETAIL: '/erp/raw/order/detail',
+  /** MES 库存现有量（仓储管理 › 库存与基础） */
+  MES_MATERIAL_STOCK: '/warehouse/query/material-stock',
   /** CRM 待办。目标：上游默认模块，本期不迁移 */
   CRM_BACKLOG: '/crm/backlog',
   /** IoT 首页。目标：上游默认模块，本期不迁移 */
