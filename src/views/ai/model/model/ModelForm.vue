@@ -8,7 +8,12 @@
       v-loading="formLoading"
     >
       <el-form-item label="所属平台" prop="platform">
-        <el-select v-model="formData.platform" placeholder="请输入平台" clearable>
+        <el-select
+          v-model="formData.platform"
+          placeholder="请输入平台"
+          clearable
+          @change="handleScopeChange"
+        >
           <el-option
             v-for="dict in getStrDictOptions(DICT_TYPE.AI_PLATFORM)"
             :key="dict.value"
@@ -23,6 +28,7 @@
           placeholder="请输入模型类型"
           clearable
           :disabled="formData.id"
+          @change="handleScopeChange"
         >
           <el-option
             v-for="dict in getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE)"
@@ -46,7 +52,21 @@
         <el-input v-model="formData.name" placeholder="请输入模型名字" />
       </el-form-item>
       <el-form-item label="模型标识" prop="model">
-        <el-input v-model="formData.model" placeholder="请输入模型标识" />
+        <el-select
+          v-model="formData.model"
+          filterable
+          allow-create
+          clearable
+          placeholder="请选择或输入模型标识"
+          class="!w-1/1"
+        >
+          <el-option
+            v-for="preset in modelOptions"
+            :key="preset.value"
+            :label="preset.label"
+            :value="preset.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="模型排序" prop="sort">
         <el-input-number v-model="formData.sort" placeholder="请输入模型排序" class="!w-1/1" />
@@ -115,6 +135,7 @@ import { ApiKeyApi, ApiKeyVO } from '@/api/ai/model/apiKey'
 import { CommonStatusEnum } from '@/utils/constants'
 import { DICT_TYPE, getIntDictOptions, getStrDictOptions } from '@/utils/dict'
 import { AiModelTypeEnum } from '@/views/ai/utils/constants'
+import { getAiModelPresets } from './modelPresets'
 
 /** API 模型的表单 */
 defineOptions({ name: 'ModelForm' })
@@ -142,7 +163,7 @@ const formData = ref({
 const formRules = reactive({
   keyId: [{ required: true, message: 'API 秘钥不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '模型名字不能为空', trigger: 'blur' }],
-  model: [{ required: true, message: '模型标识不能为空', trigger: 'blur' }],
+  model: [{ required: true, message: '模型标识不能为空', trigger: 'change' }],
   platform: [{ required: true, message: '所属平台不能为空', trigger: 'blur' }],
   type: [{ required: true, message: '模型类型不能为空', trigger: 'blur' }],
   sort: [{ required: true, message: '排序不能为空', trigger: 'blur' }],
@@ -153,6 +174,21 @@ const formRules = reactive({
 })
 const formRef = ref() // 表单 Ref
 const apiKeyList = ref([] as ApiKeyVO[]) // API 密钥列表
+/** 按「平台 × 模型类型」取预置模型；无预置时为空，仍支持手输 */
+const modelOptions = computed(() => {
+  const presets = getAiModelPresets(formData.value.platform, formData.value.type)
+  const current = formData.value.model
+  // 编辑既有模型：当前标识不在预置清单时补一个同名选项，保证正常回显且不被清空
+  if (current && !presets.some((item) => item.value === current)) {
+    return [{ value: current, label: current }, ...presets]
+  }
+  return presets
+})
+
+/** 切换平台或模型类型时清空模型标识，避免旧平台 ID 残留 */
+const handleScopeChange = () => {
+  formData.value.model = undefined
+}
 
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
