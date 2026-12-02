@@ -68,7 +68,10 @@
               <div class="wb-card__title">今日待办</div>
               <div class="wb-card__sub">需要关注的经营事项</div>
             </div>
-            <span class="wb-card__count">{{ todoTotal }}</span>
+            <span class="wb-card__count">
+              {{ todoTotal }}
+              <span class="wb-card__count-unit">项</span>
+            </span>
           </div>
           <ul class="wb-todo">
             <li v-for="item in todoItems" :key="item.key" class="wb-todo__item" @click="go(item.path)">
@@ -377,7 +380,7 @@ const todoItems = computed(() => {
   }
   return items
 })
-const todoTotal = computed(() => todoItems.value.reduce((sum, item) => sum + item.value, 0))
+const todoTotal = computed(() => todoItems.value.filter((item) => item.value > 0).length)
 
 /* ===== 出货追踪：最近发运单 + 节点时间线 ===== */
 const NODE_LABELS: Record<number, string> = {
@@ -603,6 +606,13 @@ onMounted(loadData)
     font-weight: 600;
     color: var(--ap-color-primary);
     font-variant-numeric: tabular-nums;
+  }
+
+  &__count-unit {
+    margin-left: 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--el-text-color-secondary);
   }
 }
 
