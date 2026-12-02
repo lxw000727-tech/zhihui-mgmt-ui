@@ -4,19 +4,23 @@
 -->
 <template>
   <Dialog v-model="dialogVisible" title="销售订单打印预览" width="900px" append-to-body>
-    <div class="sale-print-sheet">
-      <div class="sale-print-head">
-        <div class="sale-print-company">平湖拓普特种织物有限公司</div>
-        <div class="sale-print-title">销售订单</div>
-      </div>
-      <div class="sale-print-meta">
-        <div class="sale-print-meta__item">订单单号：{{ order?.no || '-' }}</div>
-        <div class="sale-print-meta__item">订单日期：{{ orderDate }}</div>
-        <div class="sale-print-meta__item">客户：{{ customerName }}</div>
-        <div class="sale-print-meta__item">状态：{{ statusLabel }}</div>
-      </div>
-      <table class="sale-print-table">
+    <div class="sale-print-sheet"><table class="sale-print-table">
         <thead>
+          <!-- 公司抬头、订单信息放进 thead：打印分页时与列头一起按页重复 -->
+          <tr class="sale-print-title-row">
+            <th colspan="5">
+              <div class="sale-print-head">
+                <div class="sale-print-company">平湖拓普特种织物有限公司</div>
+                <div class="sale-print-title">销售订单</div>
+              </div>
+              <div class="sale-print-meta">
+                <div class="sale-print-meta__item">订单单号：{{ order?.no || '-' }}</div>
+                <div class="sale-print-meta__item">订单日期：{{ orderDate }}</div>
+                <div class="sale-print-meta__item">客户：{{ customerName }}</div>
+                <div class="sale-print-meta__item">状态：{{ statusLabel }}</div>
+              </div>
+            </th>
+          </tr>
           <tr>
             <th style="width: 48px">序号</th>
             <th>物料名称</th>
@@ -176,6 +180,13 @@ const handlePrint = () => {
     text-align: center;
   }
 
+  .sale-print-title-row th {
+    padding: 0 0 10px;
+    border: none;
+    font-weight: 400;
+    text-align: left;
+  }
+
   .is-center {
     text-align: center;
   }
@@ -209,17 +220,30 @@ const handlePrint = () => {
     margin: 12mm;
   }
 
-  body * {
-    visibility: hidden !important;
+  /* 打印时只保留打印单据：隐藏应用与其余浮层，避免隐藏内容仍占排版空间 */
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
 
-  .sale-print-sheet,
-  .sale-print-sheet * {
-    visibility: visible !important;
+  body > *:not(.el-overlay) {
+    display: none !important;
   }
 
   .el-overlay {
+    display: none !important;
+  }
+
+  .el-overlay:has(.sale-print-sheet) {
+    display: block !important;
     position: static !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     background: transparent !important;
   }
 
@@ -227,6 +251,8 @@ const handlePrint = () => {
   .el-dialog,
   .el-dialog__body {
     position: static !important;
+    height: auto !important;
+    overflow: visible !important;
     transform: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -241,10 +267,16 @@ const handlePrint = () => {
     display: none !important;
   }
 
+  /* Dialog 封装在 .com-dialog 下给 body 加了 15px !important 内边距，这里需同权重覆盖 */
+  body .com-dialog .el-dialog__body {
+    padding: 0 !important;
+  }
+
   .sale-print-sheet {
     position: static;
     width: 100%;
-    padding: 0;
+    padding: 0 !important;
+    margin: 0 !important;
     background: #fff;
   }
 
@@ -252,8 +284,21 @@ const handlePrint = () => {
     page-break-inside: auto;
   }
 
+  .sale-print-table thead {
+    display: table-header-group;
+  }
+
+  /* 合计只保留在表格末尾，不按页重复 */
+  .sale-print-table tfoot {
+    display: table-row-group;
+  }
+
   .sale-print-table tr {
     page-break-inside: avoid;
+  }
+
+  .sale-print-table td {
+    word-break: break-word;
   }
 }
 </style>
