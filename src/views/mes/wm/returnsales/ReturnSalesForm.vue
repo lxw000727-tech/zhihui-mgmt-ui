@@ -159,6 +159,8 @@ const formData = ref({
   name: undefined,
   status: undefined as number | undefined,
   salesOrderCode: undefined,
+  erpReturnNo: undefined as string | undefined,
+  erpOutNo: undefined as string | undefined,
   clientId: undefined,
   returnDate: undefined,
   returnReason: undefined,

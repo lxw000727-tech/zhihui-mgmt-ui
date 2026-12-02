@@ -12,6 +12,8 @@ export interface StockVO {
   transitCount: number
   // 库存数量
   count: number
+  // 产品名称（列表 VO 返回，用于在途明细标题）
+  productName?: string
 }
 
 // ERP 产品库存 API

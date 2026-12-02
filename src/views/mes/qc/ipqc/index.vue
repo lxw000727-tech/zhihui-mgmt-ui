@@ -187,7 +187,7 @@ const total = ref(0)
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  code: undefined,
+  code: undefined as string | undefined,
   type: undefined,
   workOrderId: undefined,
   itemId: undefined,

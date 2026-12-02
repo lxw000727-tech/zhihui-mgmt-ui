@@ -75,7 +75,18 @@ const qualityRate = computed(() => {
 })
 
 /** 四张 KPI 卡片的数据装配 */
-const cards = computed(() => [
+type KpiChip = { text: string; dot?: string }
+type KpiCard = {
+  key: string
+  label: string
+  icon: string
+  routeName: string
+  value: number
+  unit: string
+  decimals?: number
+  chips: KpiChip[]
+}
+const cards = computed<KpiCard[]>(() => [
   {
     key: 'production',
     label: '生产工单',

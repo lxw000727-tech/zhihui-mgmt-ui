@@ -103,7 +103,9 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const avatar = computed(() => userStore.user.avatar || '')
-const username = computed(() => userStore.user.username || userStore.user.nickname || '')
+const username = computed(
+  () => (userStore.user as { username?: string }).username || userStore.user.nickname || ''
+)
 const today = formatTime(new Date(), 'yyyy-MM-dd')
 // 按登录时间给问候语
 const greeting = computed(() => {
@@ -129,7 +131,12 @@ const summary = ref<MesHomeSummaryVO>({
   machineryStop: 0,
   machineryMaintenance: 0,
   andonActiveCount: 0,
-  repairActiveCount: 0
+  repairActiveCount: 0,
+  itemCount: 0,
+  supplierCount: 0,
+  customerCount: 0,
+  purchaseOrderCount: 0,
+  saleOrderCount: 0
 }) // 数据
 
 const handleNavigate = (name: string) => {
