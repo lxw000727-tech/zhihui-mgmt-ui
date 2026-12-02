@@ -291,3 +291,34 @@ MRP 菜单落库后已复验：侧栏「生产制造 → MRP运算 / MRP建议�
 ### 12.5 收尾
 - vue-tsc **21 条/16 组**（无新增）、eslint **5 文件/6 error/2 warning**（自研清零）、`check-route-paths` 通过。
 - 未做：打印预览（无入口）、MES 仓库设置上游确认框（只记录）。
+
+---
+
+## 13. 去品牌化批（2026-12-02 10:3x）
+
+- 接手 HEAD `d718a53`；基线 vue-tsc 21 条/16 组、eslint 5 文件/6 error/2 warning。
+- 目标：产品可见处不再出现脚手架品牌；程序标识符不动。
+
+### 13.1 结果
+- **系统标题/侧栏/页签**：`VITE_APP_TITLE=拓普ERP`，`index.html` SEO 文案同步；页签为「拓普ERP - 页面」。
+- **登录页**：主标题改为「平湖拓普特种织物 ERP 管理系统」，页脚「平湖拓普特种织物有限公司」。
+- **全局页脚**：固定公司名（不再复用应用标题）。
+- **README**：整体重写为拓普ERP 项目说明，移除上游宣传/演示地址/架构图。
+- **展示文案与注释**：`Home/Index.vue` 项目展示改中性名称；bpmn/DiyEditor/FormCreate/Pagination/Search/tagsView 等注释中的品牌链接改「内部记录（略）」；控制台提示改为「后端标准返回」。
+- **资源**：删除无引用上游吉祥物/架构图（`public/logo.gif`、`logo.png`、`avatar.jpg`、`.image/common` 4 图）；默认头像替换为中性灰蓝人形；DiyEditor 默认供应商图片 URL 置空。
+- **包标识**：`package.json` name → `tuopu-ui`，仓库/issue/homepage 指向本项目；`pnpm install --frozen-lockfile` 通过。
+
+### 13.2 豁免清单
+1. `.vscode/settings.json` 拼写词典 `"yudao"`：编辑器配置，非产品界面。
+2. `doc.iocoder.cn` 文档链接（194 文件/216 处，均在 DocAlert 内）：供应商文档 URL，非本次关键词；`.env` 的 `VITE_APP_DOCALERT_ENABLE=false` 使其运行时不渲染，未做批量改写。
+3. `LICENSE` 按红线保留（无品牌词）。
+4. 程序标识符：目录/变量/组件/类名/接口/字典/权限/依赖均未改；全仓命名已无 brand。
+
+### 13.3 验证
+- 关键词 grep（排除 node_modules/.git/dist）：展示层 0，仅 `.vscode` 词典 1 处豁免。
+- 截图 `docs/assets/debrand/`：`login.png`、`home.png`、`workbench.png`、`list-footer.png`。
+- 8 个主要路由冒烟：无品牌文本、无破损图片、页签正确；登录与菜单可达。
+- 基线：vue-tsc 21 条/16 组、eslint 5 文件/6 error/2 warning，均无新增。
+
+### 13.4 遗留
+- 品牌词已清零；`doc.iocoder.cn` 作为禁用态文档链接保留在代码中（不渲染），如需彻底移除可后续批量删除 DocAlert。

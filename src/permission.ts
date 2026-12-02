@@ -51,7 +51,7 @@ router.beforeEach(async (to, from, next) => {
     if (getAccessToken()) {
       const dictStore = useDictStoreWithOut()
       // 异步加载字典
-      // 另外，间接 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ID9FLI
+      // 另外，间接 issue：内部记录（略）
       if (!dictStore.getIsSetDict) {
         dictStore.setDictMap().then()
       }

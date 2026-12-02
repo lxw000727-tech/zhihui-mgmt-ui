@@ -553,3 +553,47 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
 - 收口：`createChatConversationMy` 加 `silentError`；`ConversationList.createConversation` 捕获后提示「小普智询尚未完成初始化（未配置聊天角色/模型），请先在「AI 控制台」接入模型后再试。」；无会话发送文案改为同口径提示；不改聊天逻辑与接口。
 - 验收：无模型状态页面可打开、新建对话给友好提示、无后端原文/无异常风暴；截图 `docs/assets/marathon/ai-chat-no-model.png`。
 - commit `c6bdfe8`。
+
+---
+
+## 去品牌化批（2026-12-02 10:3x 起）
+
+接管：HEAD `d718a53` = origin/main，工作区干净；基线 vue-tsc 21 条/16 组、eslint 5 文件/6 error/2 warning。
+
+### 替换口径
+- 系统标题 / 侧栏 Logo / 页签：**拓普ERP**
+- 登录页主标题：**平湖拓普特种织物 ERP 管理系统**
+- 页脚：**平湖拓普特种织物有限公司**
+
+### 逐处处置（展示层）
+| 位置 | 原词 | 处置 |
+|---|---|---|
+| `.env` | VITE_APP_TITLE=拓普管理系统 | 拓普ERP |
+| `index.html` | 拓普管理系统（keywords/description） | 拓普ERP |
+| `src/views/Login/Login.vue` | 拓普管理系统 / 拓普特种织物有限公司 | 平湖拓普特种织物 ERP 管理系统 / 平湖拓普特种织物有限公司 |
+| `src/layout/components/Footer/src/Footer.vue` | 使用应用标题作版权 | 固定「平湖拓普特种织物有限公司」，移除无用 title |
+| `README.md` | 上游脚手架品牌宣传/演示地址/架构图 | 整体重写为拓普ERP 项目说明（技术栈/启动/构建/检查） |
+| `src/views/Home/Index.vue` | yudao/ruoyi 项目名与仓库链接 | 中性项目名与「内部仓库」，外链改 `#` |
+| `src/permission.ts`、`bpmnProcessDesigner/*`、`DiyEditor/index.vue`、`FormCreate/*`、`Pagination`、`Search`、`tagsView`、`formCreate`、`vite.config.ts`、`apple-theme.scss` 等注释 | 含 yudao/ruoyi/芋艿的 issue/PR 链接与说明 | 改为「内部记录（略）」或中性表述 |
+| `useApiSelect.tsx` | 面向控制台的「yudao-vue-pro 标准返回」 | 「后端标准返回」 |
+| `GenerateInfoForm.vue` | 注释 `com.ruoyi.system` | `com.example.system` |
+| `ItemConsumeList.vue` | 注释中的上游路径 | 改为 `src/views/mes/pro/feedback` |
+| DiyEditor NoticeBar/TabBar/Carousel 默认资源 | `mall.yudao.iocoder.cn` / `static.iocoder.cn` | 置空，避免加载供应商资源 |
+| `package.json` | name=`yudao-ui-admin-vue3`，repo/bugs/homepage 指向上游 | `tuopu-ui`，仓库指向 `lxw000727-tech/tuopu-ui` |
+| `.image/common/*.png` | 4 个品牌命名架构图（已无引用） | 删除 |
+| `public/logo.gif`、`src/assets/imgs/logo.png`、`avatar.jpg` | 上游吉祥物图（无引用） | 删除 |
+| `src/assets/imgs/avatar.gif` | 上游吉祥物默认头像 | 替换为中性灰蓝人形头像（同路径，无引用改动） |
+| `docs/d-phase-frontend-report.md` | 日志文件名 `yudao-server.log` | 「后端服务日志」 |
+
+### 豁免清单
+1. `.vscode/settings.json` 拼写词典中的 `"yudao"`：编辑器工具配置，不进产品界面，未改。
+2. `doc.iocoder.cn` 文档链接（194 文件/216 处，均在 `DocAlert` 组件内）：属供应商文档 URL，不在本次关键词清单；且 `.env` 已配置 `VITE_APP_DOCALERT_ENABLE=false`，运行时**不渲染**；未做 216 处批量改写。
+3. `LICENSE` 文件按红线保留未动（无品牌词命中）。
+4. 程序标识符：全仓 `find` 命名与依赖名已无 `yudao/ruoyi`；未改任何目录、变量、组件、CSS 类、接口路径、字典或权限标识。
+
+### 验收
+- **关键词复核**：`grep -rniE "芋道|yudao|ruoyi|若依"`（排除 node_modules/.git/dist）仅剩 `.vscode/settings.json` 词典 1 处（豁免）；展示层为 0。
+- **截图**（`docs/assets/debrand/`）：`login.png`（新主标题+公司页脚）、`home.png`（侧栏「拓普ERP」+页签「拓普ERP - 首页」）、`workbench.png`、`list-footer.png`（销售订单页脚公司名）。
+- **运行时冒烟**：8 个主要路由无品牌文本、无破损图片；页签均为「拓普ERP - 页面」；登录/菜单可达。
+- **pnpm install --frozen-lockfile**：通过（name 改 `tuopu-ui` 无碍）。
+- **基线**：vue-tsc 21 条/16 组（无新增），eslint 5 文件/6 error/2 warning（不变）。

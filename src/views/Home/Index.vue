@@ -65,7 +65,7 @@
             <el-link
               type="primary"
               :underline="false"
-              href="https://github.com/yudaocode"
+              href="#"
               target="_blank"
             >
               {{ t('action.more') }}
@@ -236,49 +236,49 @@ let projects = reactive<Project[]>([])
 const getProject = async () => {
   const data = [
     {
-      name: 'ruoyi-vue-pro',
+      name: '内部 ERP 服务端',
       icon: 'simple-icons:springboot',
-      message: 'github.com/YunaiV/ruoyi-vue-pro',
+      message: '内部服务端仓库',
       personal: 'Spring Boot 单体架构',
       time: new Date('2025-01-02'),
       color: '#6DB33F'
     },
     {
-      name: 'yudao-ui-admin-vue3',
+      name: 'ERP 管理后台',
       icon: 'ep:element-plus',
-      message: 'github.com/yudaocode/yudao-ui-admin-vue3',
+      message: '内部前端仓库',
       personal: 'Vue3 + element-plus 管理后台',
       time: new Date('2025-02-03'),
       color: '#409EFF'
     },
     {
-      name: 'yudao-mall-uniapp',
+      name: '商城移动端',
       icon: 'icon-park-outline:mall-bag',
-      message: 'github.com/yudaocode/yudao-mall-uniapp',
+      message: '内部商城仓库',
       personal: 'Vue3 + uniapp 商城手机端',
       time: new Date('2025-03-04'),
       color: '#ff4d4f'
     },
     {
-      name: 'yudao-cloud',
+      name: '微服务架构',
       icon: 'material-symbols:cloud-outline',
-      message: 'github.com/YunaiV/yudao-cloud',
+      message: '内部微服务仓库',
       personal: 'Spring Cloud 微服务架构',
       time: new Date('2025-04-05'),
       color: '#1890ff'
     },
     {
-      name: 'yudao-ui-admin-vben',
+      name: '管理后台（Vben）',
       icon: 'devicon:antdesign',
-      message: 'github.com/yudaocode/yudao-ui-admin-vben',
+      message: '内部前端仓库',
       personal: 'Vue3 + vben5(antd) 管理后台',
       time: new Date('2025-05-06'),
       color: '#e18525'
     },
     {
-      name: 'yudao-ui-admin-uniapp',
+      name: '移动管理端',
       icon: 'ant-design:mobile',
-      message: 'github.com/yudaocode/yudao-ui-admin-uniapp',
+      message: '内部移动端仓库',
       personal: 'Vue3 + uniapp 管理手机端',
       time: new Date('2025-06-01'),
       color: '#2979ff'

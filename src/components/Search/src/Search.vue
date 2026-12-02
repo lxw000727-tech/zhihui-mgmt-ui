@@ -117,7 +117,7 @@ const setVisible = () => {
         <el-button v-if="showSearch" @click="search">
           <Icon class="mr-5px" icon="ep:search" /> {{ t('common.query') }}
         </el-button>
-        <!-- update by 芋艿：将 icon="ep:refresh-right" 修改成 icon="ep:refresh"，和 ruoyi-vue 搜索保持一致  -->
+        <!-- update by 芋艿：将 icon="ep:refresh-right" 修改成 icon="ep:refresh"，和上游搜索保持一致  -->
         <el-button v-if="showReset" @click="reset">
           <Icon class="mr-5px" icon="ep:refresh" /> {{ t('common.reset') }}
         </el-button>
