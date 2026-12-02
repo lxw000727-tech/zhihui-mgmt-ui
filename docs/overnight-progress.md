@@ -597,3 +597,28 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
 - **运行时冒烟**：8 个主要路由无品牌文本、无破损图片；页签均为「拓普ERP - 页面」；登录/菜单可达。
 - **pnpm install --frozen-lockfile**：通过（name 改 `tuopu-ui` 无碍）。
 - **基线**：vue-tsc 21 条/16 组（无新增），eslint 5 文件/6 error/2 warning（不变）。
+
+---
+
+## 收尾小批（2026-12-02 11:3x）
+
+接管：HEAD `1ff40c7` = origin/main，工作区干净；基线 vue-tsc 21 条/16 组、eslint 5 文件/6 error/2 warning。
+
+### 1 · 发运单「运单号」列
+- 原为 `prop + min-width=130`，在宽表 + 固定操作列下被挤压/换行。
+- 改为固定 `width=160`，表头与单元格 `white-space: nowrap`，内容 `overflow:hidden; text-overflow:ellipsis`，并保留 `title` 与 `show-overflow-tooltip`（悬停看全量）。
+- 截图：`docs/assets/closing2/waybill-before.png`（修正前）、`waybill-after.png`（修正后，横向滚动到该列展示）。其余列宽与固定操作列未变。
+- commit `3115918`。
+
+### 2 · 销售订单打印
+- 入口：销售订单详情底部新增「打 印」（`v-hasPermi=['erp:sale-order:query']`，无新增权限/菜单）；`SaleOrderForm` 通过 `print` 事件交给列表页。
+- 实现：新增独立组件 `SaleOrderPrintDialog.vue`，弹窗即打印预览，复用 `SaleOrderApi.getSaleOrder`；不修改详情页展示与逻辑。
+- 内容：公司抬头「平湖拓普特种织物有限公司」、销售订单标题、单号/日期/客户/状态、明细（物料/数量/单价/金额）、合计（含税金额）、备注、制单与打印时间；黑白细线表格，`@page A4 portrait`，`@media print` 仅显示打印单据。
+- 口径修正：详情接口 `customerName` 为空 → 用客户精简列表按 customerId 映射；明细无 `totalPrice` → 金额按 数量 × 单价 计算（与详情页一致）。
+- 截图：`docs/assets/closing2/sale-order-print.png`（预览：XSDD20261202000032，明细 100.00、合计 113.00，与详情页一致）；`sale-order-detail-normal.png`（详情页正常样式对照，无打印样式污染）。
+- commit `e99442a`。
+- 说明：预览与打印样式已验证；原生打印对话框未做自动化截图（浏览器 `window.print` 已接线）。
+
+### 收尾
+- vue-tsc **21 条/16 组**、eslint **5 文件/6 error/2 warning**，均无新增。
+- dev `:80` 正常。

@@ -370,3 +370,25 @@ MRP 菜单落库后已复验：侧栏「生产制造 → MRP运算 / MRP建议�
   3. `doc.iocoder.cn` 文档链接保留在代码但 `VITE_APP_DOCALERT_ENABLE=false` 不渲染（去品牌批豁免）；
   4. 发运单「运单号」label 在窄列下换行。
 - 待主审/用户：AI 控制台填写真实密钥并创建模型后，验证小普智询真实问答与知识库建库。
+
+---
+
+## 15. 收尾小批（2026-12-02 11:3x）
+
+- 接手 HEAD `1ff40c7`；基线 21 条/16 组、5 文件/6 error/2 warning。
+
+### 15.1 发运单「运单号」列（完成）
+- 固定列宽 160 + 表头/内容 nowrap + ellipsis + 悬停 tooltip/title；其余列不变。
+- 截图：`docs/assets/closing2/waybill-before.png` / `waybill-after.png`。
+- commit `3115918`。
+
+### 15.2 销售订单打印（完成）
+- 详情底部新增「打 印」，沿用 `erp:sale-order:query`，无新权限/菜单。
+- 独立打印预览组件（弹窗）+ `@media print` 黑白 A4 样式；内容含抬头、单号/日期/客户/状态、明细（物料/数量/单价/金额）、合计（含税）、备注。
+- 修正详情接口无客户名/行金额的问题：客户名走客户精简列表映射，行金额按数量×单价。
+- 截图：`sale-order-print.png`（明细 100.00、合计 113.00，与详情一致）、`sale-order-detail-normal.png`（普通详情无打印样式污染）。
+- commit `e99442a`。
+
+### 15.3 门禁
+- vue-tsc 21 条/16 组；eslint 5 文件/6 error/2 warning，均无新增。
+- 待主审：原生打印对话框未做自动化截图（`window.print` 已接线）；打印 A4 分页仅按 CSS 规则实现，多明细分页未造数验证。
