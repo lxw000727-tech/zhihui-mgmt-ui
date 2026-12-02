@@ -188,3 +188,46 @@ MRP 菜单落库后已复验：侧栏「生产制造 → MRP运算 / MRP建议�
 后端补记算例批次 **`MRP20261202000002`** 与四列期望：M-F-003 200/180/0/20、M-F-004 200/140/0/60、M-R-005 2/0/0/2。前端 UI + API 逐行核对一致；
 改建议量 2→3 保存成功；M-F-004 转采购草稿成功回显 **`CGDD20261202000001`**（建议 status=1、bizNo 已写回）；M-R-005 作废后 status=2。
 菜单 13535/13536 已落库：admin 侧栏「生产制造 → MRP运算 / MRP建议」可见，分别进入 `/production/mrp/run`、`/production/mrp/suggestion` 正常渲染，门禁闭合。
+
+---
+
+## 10. 下一批（2026-12-02 09:xx）· ⑩ 视觉改造 / 验证码 / 路由收口
+
+- 接手 HEAD `7ea2e63`；基线 vue-tsc 30 条/23 组、eslint 8 文件/10 error/3 warning。
+- 本批 commits：`341040a`（第⑩项）、`2a2bb8f`（待办计数微调）、`4a3bdda`（验证码）、`fe5863a`（路由收口）。
+
+### 10.1 第⑩项 · 苹果式极简视觉改造（完成）
+
+**主题层**：`apple-theme.scss` 集中定义 `--ap-*` 令牌（主色 #0071e3、四档低饱和状态色、页面底色 #f5f5f7、发丝线 #e5e5ea、卡片圆角 12px、字体栈、28px 标题、14px 正文/1.65 行高、24px 间距）；表格去竖线、1px 横线；标签统一低饱和浅底胶囊；侧栏毛玻璃 + 浅蓝圆角选中；登录页改为纯色浅灰背景 + 白卡片 + 32px 大标题 + 单色按钮。
+
+**工作台**（`views/erp/home/index.vue` 重写）：
+- 四卡：待发运（单/件）、待签收（单/件）、采购在途（件）、应收账款（元）；
+- 近 14 天出货金额细线图；今日待办（由待发运/待签收/在途派生）；最近发运节点时间线；
+- 库存预警因无既有聚合接口按口径隐藏；全部请求 `silentError`，无权限区块不调用不渲染。
+- 数据核对：待发运 3 单/26 件、待签收 1 单/80 件、采购在途 330 件、应收 17,083.30 元，与接口重算逐项一致。
+- 截图：`docs/assets/next-batch/workbench.png`、`sale-order.png`、`user-form-validation.png`。
+
+**L132**：工作台按 `erp:sale-out:query` / `erp:sale-shipment:query` / `erp:purchase-order:query` 分块授权；`/index`（MES 首页）按 `mes:home:query` 停调统计接口并隐藏统计区。linjing 登录 `/index` 实测 **0 notification / 0 message**（无 403 toast）。
+
+**全站抽查**：工作台、销售订单（筛选/分页）、采购订单、产品库存、MES 库存现有量、系统用户（分页/新增弹窗校验）均正常；无粗边框/错位。
+
+**构建**：`pnpm build:local` 命中已知工具链 panic（签名：`compute_cross_chunk_links.rs:584`，`Symbol "easeInOutCubic" ... should belong to a chunk`），按约定记录、不修工具链，验收以 dev 模式完成。
+
+### 10.2 第二项 · 风险触发式验证码（完成）
+
+- `service.ts` 对 `1002000011` 不弹全局提示，`reject({code,msg})`；`LoginForm` 捕获后展示既有滑块，`@success` 带 `captchaVerification` 重试。
+- 实测：admin 错误密码 1 次后正确登录 → 后端 1002000011 → 页面提示并弹滑块 → 滑块通过后重试（后端日志含真实 `captchaVerification`）→ 登录成功；随后成功登录清零基线，admin 直登无滑块。
+- 未改后端与本地环境配置。
+
+### 10.3 第三项 · 路由收口（完成，门禁五点全过）
+
+- MRP/发票/原始订单菜单均已落库，admin 侧栏可见，`/production/mrp/run`、`/finance/invoice`、`/sales/raw/order` 均正常。
+- 删除三处 DEV 路由；新增旧路径重定向（MRP 两条、发票、原始订单列表）；原始订单详情保留隐藏静态路由并改 `activeMenu=/sales/raw/order`、返回改 `/sales/raw/order`。
+- 新增 `ROUTE_PATH` 常量并替换工作台/双向跳转字面量；`check-route-paths` 通过。
+- 回归：旧路径 302 到新路径；销售订单 ↔ 原始单双向跳转正常；业务账号 linjing 侧栏无这三项（无授权），未做授权变更。
+
+### 10.4 基线对账与收尾
+
+- vue-tsc：**30 条 / 23 组**，无新增身份；eslint：**8 文件 / 10 error / 3 warning**，与基线一致。
+- `node scripts/check-route-paths.mjs`：通过。
+- 未完成/说明：库存预警无聚合接口未展示；原始订单详情为隐藏静态路由（详情非菜单）；AI/后端本批事项不在前端范围。
