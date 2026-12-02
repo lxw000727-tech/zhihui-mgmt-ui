@@ -499,3 +499,57 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
   后端日志 `finance-invoice/page` 两次请求参数均为 `{counterpartyId=6056, pageNo=1/2, pageSize=2}`。
 - 清空筛选：total 恢复 5，参数不再带 `counterpartyId`。
 - vue-tsc 21 条 / eslint 同上，无新增。
+
+---
+
+## 超长批（2026-12-02 09:5x 起）
+
+接管：HEAD `404aa6b` = origin/main，工作区干净；基线 vue-tsc 21 条/16 组、eslint 8 文件/10 error/3 warning。
+
+### 超长 1 · 第⑩项全量视觉巡检
+
+范围覆盖 18 页（截图均存 `docs/assets/marathon/`）：
+
+| 页面 | 发现 | 处理 | 截图 |
+|---|---|---|---|
+| 工作台 | 正常（四卡/趋势/待办/预警） | — | workbench.png |
+| 销售订单 | 正常，表格细线/浅底标签 | — | sale-order.png |
+| 销售出库 | 正常（宽表横向滚动） | — | sale-out.png |
+| 销售退货 | 正常 | — | sale-return.png |
+| 退款单 | 正常 | — | sale-refund.png |
+| 采购订单 | 正常 | — | purchase-order.png |
+| 采购入库 | 正常 | — | purchase-in.png |
+| 产品库存 | 正常 | — | stock.png |
+| 发票管理 | 标签入场动画截图时未完成（复拍正常）；按钮/细线/圆角符合令牌 | — | invoice.png / invoice-after.png |
+| 原始订单列表 | 正常 | — | raw-order-list.png |
+| 原始订单详情 | 「作废」实心按钮白字白底不可见（全局 `.el-button--default` 覆盖了 danger 底色） | 修全局语义按钮样式，危险/成功/警告实心按钮按令牌着色 | raw-order-detail.png → raw-order-detail-after.png |
+| MRP 运算 | 运算时间显示 epoch 数字 | 改 `formatDate` 展示 | mrp-run.png → mrp-run-after.png |
+| MRP 建议 | 正常 | — | mrp-suggestion.png |
+| 发运单 | 正常（「运单号」label 换行，记录不修） | — | shipment.png |
+| MES 库存现有量 | 正常 | — | mes-material-stock.png |
+| MES 仓库设置 | 正常；加载时弹 4 个上游「取消默认仓」确认框（既有逻辑，未改，记录） | — | mes-warehouse.png |
+| 小普智询 | 会话列表滚动条粗灰，风格不一致 | 全局细滚动条样式 | ai-chat.png → ai-chat-after.png |
+| 登录页 | 正常 | — | login.png |
+
+**打印预览**：销售订单页无打印入口（源码仅 `TODO 支持打印`），无法抽查；按口径只记录、不新增打印功能。
+
+### 超长 2 · eslint 自研存量清理
+
+- 自研修复（5 处）：`mes/home/HomeKpiCards.vue` 自闭合标签×2、`mes/home/index.vue`×2、`erp/purchase/order/index.vue` 属性换行×1。
+- 结果：eslint **8 文件/10 error/3 warning → 5 文件/6 error/2 warning**；自研部分 **清零**。
+- 剩余均为上游/生成文件：layout/AiFloatBall 3、ai/chat ConversationList 1、ai/chat ConversationOutline 2（error）；auto-imports.d.ts、MessageList（warning）。
+- commit `e960821`。
+
+### 超长 3 · 工作台库存预警接线（门禁通过）
+
+- 后端契约（progress-backend「超长批 · 阶段二」，commit `dd07ebb6`）：`GET /admin-api/mes/wm/material-stock/alert-list`，权限 `mes:wm-material-stock:query`，无参数，返回 `{total, items:[{itemId,itemCode,itemName,stockQuantity,safetyStock,shortage}]}`。
+- 实现：`WmMaterialStockApi.getMaterialStockAlertList`（silentError）；工作台按权限渲染预警块（总数 + 清单 + 缺口标签 + 跳转），无权限不调用不渲染。
+- 验收：admin 工作台可见 **5 项**（M-R-005/006/007、M-F-005/006，库存 0/安全 100/缺 100），与接口一致；linjing 无该权限且无法进入工作台（落 `/index`），全程 0 notification/0 message。
+- commit `a0f0411`。
+
+### 超长 4 · 小普智询无模型状态收口
+
+- 现状：点击「新建对话」后端返回「聊天角色不存在」，全局 toast 直接弹后端原文。
+- 收口：`createChatConversationMy` 加 `silentError`；`ConversationList.createConversation` 捕获后提示「小普智询尚未完成初始化（未配置聊天角色/模型），请先在「AI 控制台」接入模型后再试。」；无会话发送文案改为同口径提示；不改聊天逻辑与接口。
+- 验收：无模型状态页面可打开、新建对话给友好提示、无后端原文/无异常风暴；截图 `docs/assets/marathon/ai-chat-no-model.png`。
+- commit `c6bdfe8`。
