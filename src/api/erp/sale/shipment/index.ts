@@ -11,6 +11,7 @@ export interface SaleShipmentPageReqVO extends PageParam {
   deliveryMethod?: number
   status?: number
   waybillNo?: string
+  createTime?: string[]
 }
 
 export interface SaleShipmentCreateItemReqVO {

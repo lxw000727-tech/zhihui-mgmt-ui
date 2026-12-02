@@ -51,3 +51,13 @@
 - B4：发货通知详情未发现手写格式化；同型手写 `formatDeliveryDate` 位于原始订单表单（数组/slice 手工拼接），已改用 `formatRawOrderDate` 既有工具。
 - B6：全仓未找到出/入库详情可门控的「打印」按钮；ERP stock in/out/check/move 仅 TODO 注释，MES PrinterLabel 为前端占位且后端无打印接口，未自造权限串。
 - 门禁复跑：tsc 21/16、eslint 5/6/2。
+
+## 微批：发运创建时间筛选（L186 收尾）
+
+- 基线 HEAD `9c568e3`；后端源码 HEAD `a1c24ad5`（L196）。
+- 用户 48082 进程启动于 19:32，早于新 jar 21:42，仍为旧包；未重启用户进程，改用同 jar local profile 的临时实例 48083 验证，验后已停止。
+- 前端：`SaleShipmentPageReqVO` 增 `createTime?: string[]`；查询区补「创建时间」daterange（`YYYY-MM-DD HH:mm:ss`，`!w-240px`）；`queryParams.createTime` 初始 undefined；重置清空、分页复用 queryParams。
+- 联调（临时 48083，UI 请求经 XHR 重定向）：
+  - 范围内 `2026-12-02 00:00:00 ~ 2026-12-02 23:59:59` → total 1（FY20261202000001）。
+  - 范围外 `2020-01-01 ~ 2020-01-02` → total 0。
+- 门禁：tsc 21/16、eslint 5/6/2。
