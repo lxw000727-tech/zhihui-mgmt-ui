@@ -449,7 +449,7 @@ section[class*='app-content-padding'] > *:first-child {
   background: var(--el-color-primary);
 }
 
-/* 展开态选中项：浅蓝底 + 圆角（Apple 侧栏观感） */
+/* 展开态：仅当前叶子给填充胶囊；当前页祖先去整行填充，改由组件内 accent + 左条表达 */
 .ap-sidebar .el-menu--vertical:not(.el-menu--collapse) {
   .el-menu-item,
   .el-sub-menu__title {
@@ -457,11 +457,16 @@ section[class*='app-content-padding'] > *:first-child {
     border-radius: var(--ap-radius-control);
   }
 
-  .el-menu-item.is-active,
-  .el-sub-menu.is-active > .el-sub-menu__title {
-    background-color: var(--ap-color-primary-weak) !important;
+  .el-menu-item.is-active {
+    background-color: var(--left-menu-bg-active-color) !important;
     color: var(--ap-color-primary);
-    font-weight: 500;
+    font-weight: 600;
+  }
+
+  .el-sub-menu.is-active > .el-sub-menu__title {
+    background-color: transparent !important;
+    color: var(--ap-color-primary);
+    font-weight: 600;
   }
 }
 

@@ -626,54 +626,174 @@ $prefix-cls: #{$namespace}-menu;
       }
     }
 
-    // 设置选中时子标题的颜色
-    .is-active {
-      & > .#{$elNamespace}-sub-menu__title {
-        color: var(--left-menu-text-active-color) !important;
+    /* ---- 侧栏菜单三态：叶子 active > 当前页祖先 > opened > hover ---- */
+    // 当前页祖先：去整行填充，accent + 加粗 + 行首 3px 左条
+    .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title {
+      position: relative;
+      color: var(--left-menu-text-active-color) !important;
+      font-weight: 600 !important;
+      background-color: transparent !important;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 3px;
+        height: 16px;
+        border-radius: 2px;
+        background: var(--left-menu-text-active-color);
+        transform: translateY(-50%);
       }
     }
 
-    // 设置子菜单悬停的高亮和背景色（用文字色 8% 混色，深/浅主题都自然）
-    .#{$elNamespace}-sub-menu__title,
-    .#{$elNamespace}-menu-item {
-      &:hover {
-        color: var(--left-menu-text-active-color) !important;
-        background-color: color-mix(in srgb, var(--left-menu-text-color) 9%, transparent) !important;
+    // 已展开父级（非当前页祖先）：加粗、保持中性文字色、无整行填充
+    .#{$elNamespace}-sub-menu.is-opened:not(.is-active)
+      > .#{$elNamespace}-sub-menu__title {
+      color: var(--left-menu-text-color) !important;
+      font-weight: 600 !important;
+      background-color: transparent !important;
+    }
+
+    // 展开箭头：随 is-opened 朝上，尺寸/对比度提升，不影响行高
+    .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
+      .#{$elNamespace}-sub-menu__icon-arrow {
+        width: 14px;
+        height: 14px;
+        color: color-mix(in srgb, var(--left-menu-text-color) 72%, transparent);
+        opacity: 1;
+        transition:
+          transform 0.2s ease,
+          color 0.2s ease;
       }
     }
 
-    // 设置选中时的高亮背景和高亮颜色
+    .#{$elNamespace}-sub-menu.is-opened
+      > .#{$elNamespace}-sub-menu__title
+      .#{$elNamespace}-sub-menu__icon-arrow {
+      color: var(--left-menu-text-color);
+      transform: rotate(180deg);
+    }
+
+    .#{$elNamespace}-sub-menu.is-active
+      > .#{$elNamespace}-sub-menu__title
+      .#{$elNamespace}-sub-menu__icon-arrow {
+      color: var(--left-menu-text-active-color);
+    }
+
+    // 已展开组的子菜单容器：仅根层给淡背景 + 左侧竖线，嵌套层不叠加
+    &.el-menu--vertical > .#{$elNamespace}-sub-menu.is-opened > .#{$elNamespace}-menu {
+      position: relative;
+      margin: 0 8px 4px;
+      padding: 2px 0;
+      border-radius: 10px;
+      background-color: color-mix(in srgb, var(--left-menu-text-color) 3%, transparent) !important;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 4px;
+        bottom: 4px;
+        width: 1px;
+        background: color-mix(in srgb, var(--left-menu-text-color) 14%, transparent);
+      }
+
+      > .#{$elNamespace}-menu-item,
+      > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
+        margin-right: 4px;
+        margin-left: 4px;
+      }
+    }
+
+    // 子项缩进已由层级 padding 拉开，字号再略小一档
+    .#{$elNamespace}-menu--inline {
+      .#{$elNamespace}-menu-item {
+        font-size: 13px;
+      }
+
+      > .#{$elNamespace}-sub-menu > .#{$elNamespace}-sub-menu__title {
+        font-size: 13px;
+      }
+    }
+
+    // 当前叶子：唯一持久填充胶囊；其 hover 保持 active，不降级
     .#{$elNamespace}-menu-item.is-active {
+      position: relative;
       color: var(--left-menu-text-active-color) !important;
       background-color: var(--left-menu-bg-active-color) !important;
-      font-weight: 500;
+      font-weight: 600 !important;
 
       &:hover {
+        color: var(--left-menu-text-active-color) !important;
         background-color: var(--left-menu-bg-active-color) !important;
       }
     }
 
-    .#{$elNamespace}-menu-item.is-active {
-      position: relative;
+    // 非选中项默认透明；悬停只给最淡一档填充，不改文字色
+    .#{$elNamespace}-sub-menu__title,
+    .#{$elNamespace}-menu-item:not(.is-active) {
+      background-color: transparent;
     }
 
-    // 子菜单背景：去掉分层色块，改为透明（更通透）
-    .#{$elNamespace}-menu {
-      .#{$elNamespace}-sub-menu__title,
-      .#{$elNamespace}-menu-item:not(.is-active) {
+    @media (hover: hover) {
+      .#{$elNamespace}-menu-item:not(.is-active):hover {
+        color: var(--left-menu-text-color) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--left-menu-text-color) 5%,
+          transparent
+        ) !important;
+      }
+
+      .#{$elNamespace}-sub-menu:not(.is-opened):not(.is-active)
+        > .#{$elNamespace}-sub-menu__title:hover {
+        color: var(--left-menu-text-color) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--left-menu-text-color) 5%,
+          transparent
+        ) !important;
+      }
+
+      // 当前页祖先 / 已展开父级悬停不叠整行填充
+      .#{$elNamespace}-sub-menu.is-opened
+        > .#{$elNamespace}-sub-menu__title:hover,
+      .#{$elNamespace}-sub-menu.is-active
+        > .#{$elNamespace}-sub-menu__title:hover {
         background-color: transparent !important;
       }
+
+      .#{$elNamespace}-sub-menu.is-active
+        > .#{$elNamespace}-sub-menu__title:hover {
+        color: var(--left-menu-text-active-color) !important;
+      }
+    }
+
+    // 键盘焦点：菜单项与父级标题保留可见外圈
+    .#{$elNamespace}-menu-item:focus-visible,
+    .#{$elNamespace}-sub-menu__title:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent) !important;
+      outline-offset: 2px;
     }
   }
 
-  // 折叠时的最小宽度
+  // 折叠图标条：active 图标用 accent 色，不铺整块色底
   :deep(.#{$elNamespace}-menu--collapse) {
     width: var(--left-menu-min-width);
 
-    & > .is-active,
-    & > .is-active > .#{$elNamespace}-sub-menu__title {
+    & > .#{$elNamespace}-menu-item.is-active,
+    & > .#{$elNamespace}-sub-menu.is-active > .#{$elNamespace}-sub-menu__title {
       position: relative;
-      background-color: var(--left-menu-collapse-bg-active-color) !important;
+      color: var(--left-menu-text-active-color) !important;
+      background-color: transparent !important;
+    }
+
+    & > .#{$elNamespace}-menu-item.is-active .#{$elNamespace}-icon,
+    & > .#{$elNamespace}-sub-menu.is-active
+      > .#{$elNamespace}-sub-menu__title
+      .#{$elNamespace}-icon {
+      color: var(--left-menu-text-active-color) !important;
     }
   }
 
@@ -789,7 +909,55 @@ $prefix-cls: #{$namespace}-menu;
 <style lang="scss">
 $prefix-cls: #{$namespace}-menu-popper;
 
-.#{$prefix-cls}--vertical,
+/* 折叠态弹层：teleport 到 body，单独写全局段；只做胶囊高亮，不带引导线/淡背景 */
+.#{$prefix-cls}--vertical {
+  .el-menu--popup {
+    padding: 6px;
+    border-radius: 12px;
+
+    .el-menu-item,
+    .el-sub-menu__title {
+      margin: 2px 0;
+      border-radius: 8px;
+      background-color: transparent;
+    }
+
+    .el-menu-item.is-active {
+      color: var(--left-menu-text-active-color) !important;
+      background-color: var(--left-menu-bg-active-color) !important;
+      font-weight: 600 !important;
+
+      &:hover {
+        color: var(--left-menu-text-active-color) !important;
+        background-color: var(--left-menu-bg-active-color) !important;
+      }
+    }
+
+    @media (hover: hover) {
+      .el-menu-item:not(.is-active):hover,
+      .el-sub-menu__title:hover {
+        color: var(--left-menu-text-color) !important;
+        background-color: color-mix(
+          in srgb,
+          var(--left-menu-text-color) 5%,
+          transparent
+        ) !important;
+      }
+
+      .el-sub-menu.is-active > .el-sub-menu__title:hover {
+        color: var(--left-menu-text-active-color) !important;
+        background-color: transparent !important;
+      }
+    }
+
+    .el-menu-item:focus-visible,
+    .el-sub-menu__title:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent) !important;
+      outline-offset: 2px;
+    }
+  }
+}
+
 .#{$prefix-cls}--horizontal {
   // 设置选中时子标题的颜色
   .is-active {
