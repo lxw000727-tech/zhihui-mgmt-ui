@@ -1,6 +1,6 @@
 <!-- 拓普定制 · 第⑤项 开票管理：发票列表页
-  契约：GET /erp/finance-invoice/page（invoiceType / bizType / invoiceNo / isRed / status / issueDate 区间）
-  说明：后端分页接口暂无「往来方」筛选参数，往来方输入框仅对当前页数据做前端过滤（页面已提示）。
+  契约：GET /erp/finance-invoice/page（invoiceType / bizType / invoiceNo / isRed / status / issueDate 区间 / counterpartyId）
+  counterpartyId：销项=客户编号，进项=供应商编号（对应后端 party_id）
 -->
 <template>
   <ContentWrap>
@@ -11,6 +11,7 @@
           clearable
           placeholder="请选择发票类型"
           class="!w-160px"
+          @change="handleInvoiceTypeChange"
         >
           <el-option
             v-for="(label, value) in FINANCE_INVOICE_TYPE_LABELS"
@@ -44,7 +45,8 @@
           v-model="queryParams.counterpartyId"
           clearable
           filterable
-          placeholder="请选择往来方"
+          :disabled="queryParams.invoiceType == null"
+          :placeholder="queryParams.invoiceType == null ? '请先选择发票类型' : '请选择往来方'"
           class="!w-220px"
         >
           <el-option
@@ -174,6 +176,7 @@ import {
   FinanceInvoiceVO,
   FINANCE_INVOICE_BIZ_TYPE_LABELS,
   FINANCE_INVOICE_STATUS_LABELS,
+  FINANCE_INVOICE_TYPE,
   FINANCE_INVOICE_TYPE_LABELS,
   formatInvoiceDate
 } from '@/api/erp/finance/invoice'
@@ -186,11 +189,21 @@ const list = ref<FinanceInvoiceVO[]>([])
 const total = ref(0)
 const customerList = ref<CustomerVO[]>([])
 const supplierList = ref<SupplierVO[]>([])
-/** 往来方选项：销项为客户端，进项为供应商端；value 传 partyId */
-const counterpartyOptions = computed(() => [
-  ...customerList.value.map((item) => ({ id: item.id, label: `${item.name}（客户）` })),
-  ...supplierList.value.map((item) => ({ id: item.id, label: `${item.name}（供应商）` }))
-])
+/** 往来方选项：按发票类型联动，销项=客户、进项=供应商；value 传 partyId */
+const counterpartyOptions = computed(() => {
+  if (queryParams.invoiceType === FINANCE_INVOICE_TYPE.OUTPUT) {
+    return customerList.value.map((item) => ({ id: item.id, label: `${item.name}（客户）` }))
+  }
+  if (queryParams.invoiceType === FINANCE_INVOICE_TYPE.INPUT) {
+    return supplierList.value.map((item) => ({ id: item.id, label: `${item.name}（供应商）` }))
+  }
+  return []
+})
+
+/** 切换发票类型时清空往来方，避免客户/供应商 id 串域 */
+const handleInvoiceTypeChange = () => {
+  queryParams.counterpartyId = undefined
+}
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,

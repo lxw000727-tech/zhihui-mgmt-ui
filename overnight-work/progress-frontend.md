@@ -34,3 +34,12 @@
 - vue-tsc：21 条 / 16 组（无新增）。
 - eslint：5 文件 / 6 error / 2 warning（无新增）。
 - 待办：报告、提交、推送。
+
+## 小修批 2（L189/L187/L186/L188）
+
+- 基线 HEAD `b55229a`（按键批）；门禁沿用 21/16、5/6/2。
+- L189：工作台 `loadData` 改 `Promise.allSettled`，逐源错误标记；模拟采购接口失败验证：采购卡「—/数据加载失败」，待发运/待签收/应收卡正常，console.warn 记录；截图 `docs/assets/polish2/l189-partial-failure.png`。
+- L187：销售/采购退货明细数量补 `:max=已出库/入库-已退货`、`:rules` 校验、输入超限提示；销售实测输入 9（可退 6）提示并 blur 钳制 6；采购 max=6；截图 `l187-sale-return*.png`、`l187-purchase-return.png`。
+- L186：MES 采购入库 status 筛选后端支持，已落地并联调 `status=4`；发运 createTime 后端 VO 有字段但运行时 400（LocalDateTime[] 转换失败，既有 purchase-order orderTime 同样），未上线半成品，待后端修日期数组绑定。
+- L188：发票往来方按 invoiceType 联动（销项客户/进项供应商），未选类型禁用；请求 `invoiceType=1&counterpartyId=6056` 联调通过。
+- 门禁：tsc 21 条 / 16 组；eslint 5 文件 / 6 error / 2 warning；改动文件 0/0。

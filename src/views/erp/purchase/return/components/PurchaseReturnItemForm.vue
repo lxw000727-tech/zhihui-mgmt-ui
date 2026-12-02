@@ -88,13 +88,15 @@
       </el-table-column>
       <el-table-column label="数量" prop="count" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
+          <el-form-item :prop="`${$index}.count`" :rules="getCountRules(row)" class="mb-0px!">
             <el-input-number
               v-model="row.count"
               controls-position="right"
               :min="0.001"
+              :max="getReturnableCount(row)"
               :precision="3"
               class="!w-100%"
+              @input="(val) => handleCountInput(row, val)"
             />
           </el-form-item>
         </template>
@@ -191,6 +193,38 @@ const formRules = reactive({
   count: [{ required: true, message: '产品数量不能为空', trigger: 'blur' }]
 })
 const formRef = ref() // 表单 Ref
+const message = useMessage()
+let lastCountWarnAt = 0
+
+/** 当前行可退量 = 已入库 - 已退货 */
+const getReturnableCount = (row: any) =>
+  Math.max(0, Number(row.inCount ?? 0) - Number(row.returnCount ?? 0))
+
+/** 数量超可退量时即时提示；:max 负责最终钳制 */
+const handleCountInput = (row: any, value: number | null | undefined) => {
+  if (value == null) return
+  const max = getReturnableCount(row)
+  if (Number(value) > max && Date.now() - lastCountWarnAt > 1000) {
+    lastCountWarnAt = Date.now()
+    message.warning(`数量不能超过可退量 ${max}`)
+  }
+}
+
+/** 保存前再校验一次，口径与后端一致 */
+const getCountRules = (row: any) => [
+  ...formRules.count,
+  {
+    validator: (_rule: any, value: any, callback: (error?: Error) => void) => {
+      const max = getReturnableCount(row)
+      if (value != null && Number(value) > max) {
+        callback(new Error(`数量不能超过可退量 ${max}`))
+      } else {
+        callback()
+      }
+    },
+    trigger: 'change'
+  }
+]
 const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
 const defaultWarehouse = ref<WarehouseVO>() // 默认仓库
 

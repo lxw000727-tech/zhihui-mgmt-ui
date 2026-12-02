@@ -39,11 +39,17 @@
             <span class="wb-kpi__label">{{ card.label }}</span>
             <Icon :icon="card.icon" :size="18" class="wb-kpi__icon" />
           </div>
-          <div class="wb-kpi__value" :class="{ 'wb-kpi__value--money': card.key === 'receivable' }">
-            {{ card.value }}
-            <span class="wb-kpi__unit">{{ card.unit }}</span>
+          <div
+            class="wb-kpi__value"
+            :class="{
+              'wb-kpi__value--money': card.key === 'receivable',
+              'is-error': card.failed
+            }"
+          >
+            {{ card.failed ? '—' : card.value }}
+            <span v-if="!card.failed" class="wb-kpi__unit">{{ card.unit }}</span>
           </div>
-          <div class="wb-kpi__sub">{{ card.sub }}</div>
+          <div class="wb-kpi__sub">{{ card.failed ? '数据加载失败' : card.sub }}</div>
         </div>
       </el-col>
     </el-row>
@@ -58,7 +64,12 @@
               <div class="wb-card__sub">近 14 天已审核出库金额</div>
             </div>
           </div>
-          <Echart :options="trendOptions" :height="300" />
+          <el-empty
+            v-if="loadErrors.saleOut"
+            description="出货趋势加载失败"
+            :image-size="60"
+          />
+          <Echart v-else :options="trendOptions" :height="300" />
         </section>
       </el-col>
       <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="wb__col">
@@ -112,7 +123,11 @@
               </div>
             </div>
           </div>
-          <el-empty v-else description="暂无发运节点记录" :image-size="60" />
+          <el-empty
+            v-else
+            :description="loadErrors.shipments ? '出货追踪加载失败' : '暂无发运节点记录'"
+            :image-size="60"
+          />
         </section>
       </el-col>
 
@@ -145,7 +160,11 @@
               <span class="wb-alert-item__badge">缺 {{ item.shortage }}</span>
             </div>
           </div>
-          <el-empty v-else description="暂无库存预警" :image-size="60" />
+          <el-empty
+            v-else
+            :description="loadErrors.stock ? '库存预警加载失败' : '暂无库存预警'"
+            :image-size="60"
+          />
           <div class="wb-alert__foot">
             <el-button link type="primary" @click="go(ROUTE_PATH.MES_MATERIAL_STOCK)">
               查看全部
@@ -212,6 +231,13 @@ const saleOuts = ref<WorkbenchSaleOutVO[]>([])
 const shipments = ref<WorkbenchShipmentVO[]>([])
 const purchaseOrders = ref<WorkbenchPurchaseOrderVO[]>([])
 const stockAlert = ref<{ total: number; items: WmMaterialStockAlertVO[] }>({ total: 0, items: [] })
+/** 各数据源独立失败标记：单源失败只影响对应卡片 */
+const loadErrors = reactive({
+  saleOut: false,
+  shipments: false,
+  purchase: false,
+  stock: false
+})
 
 const nz = (v: any) => Number(v || 0)
 const formatMoney = (v: number) =>
@@ -279,6 +305,7 @@ const visibleCards = computed(() =>
       icon: 'ep:van',
       path: ROUTE_PATH.SALE_OUT_LIST,
       visible: canSaleOut && canShipment,
+      failed: loadErrors.saleOut || loadErrors.shipments,
       value: pendingShipment.value.count,
       unit: '单',
       sub: `待发运数量 ${formatCount(pendingShipment.value.quantity)} 件`
@@ -289,6 +316,7 @@ const visibleCards = computed(() =>
       icon: 'ep:edit-pen',
       path: ROUTE_PATH.SALE_SHIPMENT_LIST,
       visible: canShipment,
+      failed: loadErrors.shipments,
       value: pendingSign.value.count,
       unit: '单',
       sub: `在途数量 ${formatCount(pendingSign.value.quantity)} 件`
@@ -299,6 +327,7 @@ const visibleCards = computed(() =>
       icon: 'ep:box',
       path: ROUTE_PATH.PURCHASE_ORDER_LIST,
       visible: canPurchase,
+      failed: loadErrors.purchase,
       value: formatCount(purchaseTransit.value),
       unit: '件',
       sub: '已审核采购订单未入库量'
@@ -309,6 +338,7 @@ const visibleCards = computed(() =>
       icon: 'ep:wallet',
       path: ROUTE_PATH.FINANCE_RECEIPT_LIST,
       visible: canSaleOut,
+      failed: loadErrors.saleOut,
       value: `¥${formatMoney(receivable.value)}`,
       unit: '',
       sub: '已审核出库单未收金额'
@@ -469,38 +499,63 @@ const loadTimeline = async () => {
 
 const loadData = async () => {
   loading.value = true
+  Object.assign(loadErrors, { saleOut: false, shipments: false, purchase: false, stock: false })
+  const labels: Record<keyof typeof loadErrors, string> = {
+    saleOut: '销售出库',
+    shipments: '发运单',
+    purchase: '采购订单',
+    stock: '库存预警'
+  }
   try {
-    const tasks: Promise<any>[] = []
+    const tasks: { key: keyof typeof loadErrors; run: () => Promise<void> }[] = []
     if (canSaleOut) {
-      tasks.push(
-        WorkbenchApi.getAllSaleOuts().then((rows) => {
-          saleOuts.value = rows
-        })
-      )
+      tasks.push({
+        key: 'saleOut',
+        run: () =>
+          WorkbenchApi.getAllSaleOuts().then((rows) => {
+            saleOuts.value = rows
+          })
+      })
     }
     if (canShipment) {
-      tasks.push(
-        WorkbenchApi.getAllShipments().then((rows) => {
-          shipments.value = rows
-        })
-      )
+      tasks.push({
+        key: 'shipments',
+        run: () =>
+          WorkbenchApi.getAllShipments().then((rows) => {
+            shipments.value = rows
+          })
+      })
     }
     if (canPurchase) {
-      tasks.push(
-        WorkbenchApi.getAllPurchaseOrders().then((rows) => {
-          purchaseOrders.value = rows
-        })
-      )
+      tasks.push({
+        key: 'purchase',
+        run: () =>
+          WorkbenchApi.getAllPurchaseOrders().then((rows) => {
+            purchaseOrders.value = rows
+          })
+      })
     }
     if (canStockAlert) {
-      tasks.push(
-        WmMaterialStockApi.getMaterialStockAlertList().then((data) => {
-          stockAlert.value = { total: Number(data?.total || 0), items: data?.items || [] }
-        })
-      )
+      tasks.push({
+        key: 'stock',
+        run: () =>
+          WmMaterialStockApi.getMaterialStockAlertList().then((data) => {
+            stockAlert.value = { total: Number(data?.total || 0), items: data?.items || [] }
+          })
+      })
     }
-    await Promise.all(tasks)
-    await loadTimeline()
+    // 逐源 settled：单源失败只标记对应卡片，不拖垮整页
+    const results = await Promise.allSettled(tasks.map((task) => task.run()))
+    results.forEach((result, index) => {
+      const key = tasks[index].key
+      if (result.status === 'rejected') {
+        loadErrors[key] = true
+        console.warn(`[工作台] ${labels[key]}数据加载失败`, result.reason)
+      }
+    })
+    if (canShipment && !loadErrors.shipments) {
+      await loadTimeline()
+    }
   } finally {
     loading.value = false
   }
@@ -602,6 +657,10 @@ onMounted(loadData)
     &--money {
       font-size: 28px;
       white-space: nowrap;
+    }
+
+    &.is-error {
+      color: var(--el-color-danger);
     }
   }
 

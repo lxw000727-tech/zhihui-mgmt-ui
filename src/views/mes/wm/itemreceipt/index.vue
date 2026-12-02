@@ -33,6 +33,21 @@
       <el-form-item label="供应商" prop="vendorId">
         <MdVendorSelect v-model="queryParams.vendorId" class="!w-240px" />
       </el-form-item>
+      <el-form-item label="单据状态" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择单据状态"
+          clearable
+          class="!w-240px"
+        >
+          <el-option
+            v-for="option in getIntDictOptions(DICT_TYPE.MES_WM_ITEM_RECEIPT_STATUS)"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="入库日期" prop="receiptDate">
         <el-date-picker
           v-model="queryParams.receiptDate"
@@ -162,7 +177,7 @@
 
 <script setup lang="ts">
 import { dateFormatter2 } from '@/utils/formatTime'
-import { DICT_TYPE } from '@/utils/dict'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import download from '@/utils/download'
 import { WmItemReceiptApi, WmItemReceiptVO } from '@/api/mes/wm/itemreceipt'
 import MdVendorSelect from '@/views/mes/md/vendor/components/MdVendorSelect.vue'
@@ -184,6 +199,7 @@ const queryParams = reactive({
   code: undefined,
   name: undefined,
   vendorId: undefined,
+  status: undefined,
   receiptDate: undefined
 })
 const queryFormRef = ref() // 搜索的表单
