@@ -87,7 +87,17 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="运单号" prop="waybillNo" min-width="130" />
+      <el-table-column
+        label="运单号"
+        width="160"
+        header-class-name="waybill-head"
+        class-name="waybill-cell"
+        show-overflow-tooltip
+      >
+        <template #default="{ row }">
+          <span class="waybill-text" :title="row.waybillNo || ''">{{ row.waybillNo || '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="发运数量"
         prop="totalCount"
@@ -506,3 +516,18 @@ const openDetail = async (id: ShipmentId) => {
 
 onMounted(getList)
 </script>
+
+<style lang="scss" scoped>
+/* 运单号列：表头与内容都不换行，超长省略；悬停由 el-table show-overflow-tooltip + title 展示全量 */
+:deep(.waybill-head .cell),
+:deep(.waybill-cell .cell) {
+  white-space: nowrap;
+}
+
+.waybill-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
