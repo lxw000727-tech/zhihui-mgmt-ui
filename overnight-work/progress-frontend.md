@@ -72,3 +72,16 @@
 - 搜索：Logo 下方搜索框，纯前端过滤菜单树，命中项+祖先链；搜索态 `v-menu--searching` 强制展开过滤树（规避 ElMenu 注册时序），无匹配「无匹配菜单」；清空恢复搜索前展开/选中；折叠时退出搜索。
 - 验收：办公→流程中心→待办任务（截图 office-3level）、搜索发票（search-invoice）、手风琴（accordion，仅采购管理展开）、刷新祖先链（refresh-ancestors）、折叠图标栏（collapsed）；均无横向滚动。
 - 门禁：tsc 21/16、eslint 5/6/2。
+
+## 侧栏响应式尺寸阶梯（F++ 样式不变）
+
+- 基线 HEAD `143d056`。
+- 尺寸全部收为 `.ap-sidebar` CSS 变量 + clamp：
+  - 宽 `clamp(264px, calc(144px + 7.5vw), 360px)`
+  - L1 字号/行高 `clamp(15px, calc(11px + .21vw), 17.5px)` / `clamp(36px, calc(24px + .75vw), 46px)`
+  - L2 字号/行高/缩进 `clamp(13.5px, calc(10.5px + .16vw), 15.5px)` / `clamp(32px, calc(23px + .55vw), 38px)` / `clamp(36px, calc(20px + .85vw), 48px)`
+  - L3 字号/行高 `clamp(13px, calc(10px + .16vw), 15px)` / `clamp(31px, calc(22px + .5vw), 36px)`；缩进 = L2 缩进 + 14，引导线 = L2 缩进
+  - icon `clamp(17px, calc(13px + .18vw), 19px)`；搜索字号 `clamp(13px, calc(9px + .2vw), 15px)`；Logo 标题 `clamp(15px, calc(11px + .22vw), 18px)`
+- 右边框改 inset box-shadow，宽度精确；实测 1500/2000/2800 offsetWidth = 264/294/354，冻结尺寸见报告。
+- 2800 搜索「发票」仍只显示财务管理→发票管理；折叠 2800 offsetWidth 64。
+- 门禁：tsc 21/16、eslint 5/6/2。

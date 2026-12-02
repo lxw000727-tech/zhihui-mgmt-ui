@@ -731,7 +731,7 @@ $prefix-cls: #{$namespace}-menu;
   }
 
   &__search :deep(.#{$elNamespace}-input__inner) {
-    font-size: 13px;
+    font-size: var(--nav-search-font);
   }
 
   &__search-empty {
@@ -797,49 +797,49 @@ $prefix-cls: #{$namespace}-menu;
       }
     }
 
-    /* ===== F++ 展开态层级：一级 36 / 二级 32 / 三级 31 ===== */
-    // 一级：大字留白、深色粗体；行高 36
+    /* ===== F++ 响应式层级：尺寸变量随窗口宽度连续变化 ===== */
+    // 一级：大字留白、深色粗体
     > .v-menu__item--level-1 > .#{$elNamespace}-sub-menu__title,
     > .el-menu-item.v-menu__item--level-1 {
-      height: 36px !important;
-      line-height: 36px !important;
+      height: var(--nav-l1-height) !important;
+      line-height: var(--nav-l1-height) !important;
       margin: 1px 8px;
       padding-left: 10px !important;
       color: #1d1d1f !important;
-      font-size: 15px !important;
+      font-size: var(--nav-l1-font) !important;
       font-weight: 700 !important;
       border-radius: 8px;
     }
 
     .v-menu__item--level-1 .v-icon {
-      width: 17px;
-      height: 17px;
-      font-size: 17px;
+      width: var(--nav-icon-size);
+      height: var(--nav-icon-size);
+      font-size: var(--nav-icon-size);
       margin-right: 8px;
     }
 
-    // 二级：深色 600、缩进 36；行高 32
+    // 二级：深色 600、缩进随动
     .#{$elNamespace}-menu--inline > .v-menu__item--level-2 > .#{$elNamespace}-sub-menu__title,
     .#{$elNamespace}-menu--inline > .el-menu-item.v-menu__item--level-2 {
-      height: 32px !important;
-      line-height: 32px !important;
+      height: var(--nav-l2-height) !important;
+      line-height: var(--nav-l2-height) !important;
       margin: 1px 8px;
-      padding-left: 36px !important;
+      padding-left: var(--nav-l2-indent) !important;
       color: #1d1d1f !important;
-      font-size: 13.5px !important;
+      font-size: var(--nav-l2-font) !important;
       font-weight: 600 !important;
       border-radius: 8px;
     }
 
-    // 三级：次深色常规字重；行高 31，引导线在容器左侧，文字距线约 14px
+    // 三级：次深色常规字重；引导线在容器左侧，文字距线约 14px
     .#{$elNamespace}-menu--inline > .el-menu-item.v-menu__item--level-3,
     .#{$elNamespace}-menu--inline > .v-menu__item--level-3 > .#{$elNamespace}-sub-menu__title {
-      height: 31px !important;
-      line-height: 31px !important;
+      height: var(--nav-l3-height) !important;
+      line-height: var(--nav-l3-height) !important;
       margin: 1px 8px;
-      padding-left: 50px !important;
+      padding-left: var(--nav-l3-indent) !important;
       color: #3a3a3c !important;
-      font-size: 13px !important;
+      font-size: var(--nav-l3-font) !important;
       font-weight: 400 !important;
       border-radius: 8px;
     }
@@ -855,7 +855,7 @@ $prefix-cls: #{$namespace}-menu;
       &::before {
         content: '';
         position: absolute;
-        left: 36px;
+        left: var(--nav-guide-left);
         top: 4px;
         bottom: 4px;
         width: 1px;

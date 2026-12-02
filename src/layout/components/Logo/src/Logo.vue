@@ -79,7 +79,7 @@ watch(
       <div
         v-if="show"
         :class="[
-          'ml-10px text-16px font-700',
+          'v-logo__title ml-10px text-16px font-700',
           {
             'text-[var(--logo-title-text-color)]': getLayoutRenderMode(layout) === 'classic',
             'text-[var(--top-header-text-color)]':
@@ -94,3 +94,9 @@ watch(
     </router-link>
   </div>
 </template>
+
+<style lang="scss" scoped>
+.v-logo__title {
+  font-size: var(--nav-logo-font, 16px);
+}
+</style>

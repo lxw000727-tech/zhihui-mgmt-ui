@@ -1,7 +1,7 @@
 :root {
   --login-bg-color: #293146;
 
-  --left-menu-max-width: 264px;
+  --left-menu-max-width: clamp(264px, calc(144px + 7.5vw), 360px);
 
   --left-menu-min-width: 64px;
 
