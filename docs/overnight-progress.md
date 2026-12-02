@@ -364,3 +364,41 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 - 点击 `MRP建议` → `/production/mrp/suggestion`，3 条建议及状态（待确认/已转正式单 CGDD20261202000001/已作废）正常 ✅
 
 **阶段 2 门禁闭合**：算例批次 + 四列期望 + admin 侧栏菜单三项全部满足；数据验收见 §9.9。
+
+---
+
+## ⑩ 批次 · 苹果式极简改造 / 风险验证码 / 路由收口（2026-12-02 09:0x 起）
+
+接管核对：本地/远端 HEAD `7ea2e63` 一致，工作区干净；基线 vue-tsc 30 条 / 23 组、eslint 8 文件 / 10 error / 3 warning。
+
+### 10.1 第⑩项 · 苹果式极简视觉改造（主项）
+
+**设计令牌（集中定义）**：`src/styles/apple-theme.scss` 新增 `--ap-*` 令牌（主色 #0071e3、状态四档低饱和色、`--ap-bg-page #f5f5f7`、`--ap-border #e5e5ea`、`--ap-radius-card 12px`、字体栈、标题 28px/正文 14px/行高 1.65、24px 间距刻度），页面样式只引用令牌，不写色值。
+
+**全局主题层**：
+- `var.css` 内容区背景改 `#f5f5f7`。
+- 表格：1px `--ap-border` 横线、取消竖线、表头浅灰、去粗底边。
+- 标签：统一 22px 低饱和浅底胶囊（绿/蓝/橙/灰）。
+- 卡片 12px 圆角 + 发丝边框；侧栏保留毛玻璃，展开态选中项浅蓝圆角；顶栏弱化。
+- 新增 `.ap-page-title`（28px）/`.ap-page-sub`。
+
+**工作台重做**（`src/views/erp/home/index.vue`，原销售/采购统计页整体替换）：
+- 四卡：待发运（单/件）、待签收（单/件）、采购在途（件）、应收账款（元）；
+- 出货趋势：近 14 天已审核出库金额细线图（ECharts 颜色运行时读令牌）；
+- 今日待办：由已拉取的待发运/待签收/在途派生（不调用额外接口）；
+- 出货追踪：最近 6 张发运单的节点时间线（`/erp/sale-shipment/timeline`）；
+- **库存预警**：后端无现成聚合接口，按口径隐藏，未造数据。
+- 数据层 `src/api/erp/home/index.ts`：分页拉全量（上限 30 页），所有请求带 `silentError`。
+
+**L132 权限收口**：
+- 工作台每块先 `checkPermi`：`erp:sale-out:query` / `erp:sale-shipment:query` / `erp:purchase-order:query`；无权限不调接口、不渲染。
+- `/index`（`src/views/mes/home/index.vue`）：无 `mes:home:query` 时不调 summary、不渲染统计区，只留欢迎条与快捷入口；其局部样式同步改用全局令牌（去掉 17 处页面级色值与渐变）。
+
+**登录页**：去掉背景图与遮罩，纯 `#f5f5f7` 背景、白色卡片、32px 大标题、单色主按钮（覆盖渐变）。
+
+**验收证据**：
+- 四卡数字与接口重算一致：待发运 3 单/26 件、待签收 1 单/80 件、采购在途 330 件、应收 17,083.30 元（重算脚本输出完全一致）。
+- 全站抽查：工作台、销售订单、采购订单、产品库存、MES 库存现有量、系统用户管理（分页、筛选、弹窗校验）正常；截图见 `docs/assets/next-batch/`。
+- linjing（业务账号）落地 `/index`：0 个 `.el-notification`、0 个 `.el-message`，统计区隐藏、快捷入口可见。
+- `node scripts/check-route-paths.mjs`：通过。
+- `pnpm build:local`：命中已知 rolldown panic（`compute_cross_chunk_links.rs:584`，`Symbol "easeInOutCubic" ... should belong to a chunk`）——按约定记录签名，不修工具链，验收以 dev 模式完成。

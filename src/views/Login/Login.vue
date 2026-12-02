@@ -1,7 +1,5 @@
 <template>
   <div :class="prefixCls" class="login-shell">
-    <div class="login-shell__mask"></div>
-
     <div class="login-shell__content">
       <div class="login-card">
         <div class="login-card__brand">
@@ -44,81 +42,64 @@ $prefix-cls: #{$namespace}-login;
 .login-shell {
   position: relative;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   overflow: auto;
-  background-image: url('@/assets/imgs/login-bg.jpg');
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-
-.login-shell__mask {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      115deg,
-      rgba(9, 24, 43, 0.9) 0%,
-      rgba(9, 24, 43, 0.66) 42%,
-      rgba(9, 24, 43, 0.42) 100%
-    ),
-    radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 62%);
+  background: var(--ap-bg-page);
 }
 
 .login-shell__content {
   position: relative;
   z-index: 1;
-  min-height: 100%;
+  min-height: 100vh;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px 20px 22px;
+  padding: 56px 20px 28px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 424px;
+  max-width: 408px;
   margin: auto;
-  padding: 44px 40px 30px;
-  background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.34),
-    0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 48px 40px 36px;
+  background-color: var(--ap-bg-card);
+  border: 1px solid var(--ap-border);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px -24px rgba(0, 0, 0, 0.18);
 
   &__brand {
     text-align: center;
   }
 
   &__logo {
-    width: 52px;
-    height: 52px;
-    margin: 0 auto 16px;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 18px;
     display: block;
   }
 
   &__title {
     margin: 0;
-    font-size: 22px;
+    font-family: var(--ap-font-family);
+    font-size: 32px;
     font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 1px;
-    color: #16233a;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--el-text-color-primary);
   }
 
   &__subtitle {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    letter-spacing: 0.5px;
-    color: #7c8a9e;
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--el-text-color-secondary);
   }
 
   &__divider {
     height: 1px;
-    margin: 26px 0 22px;
-    background-color: #edf0f5;
+    margin: 32px 0 26px;
+    background-color: var(--ap-border-soft);
   }
 
   &__form {
@@ -126,75 +107,74 @@ $prefix-cls: #{$namespace}-login;
   }
 
   &__tip {
-    margin: 20px 0 0;
+    margin: 22px 0 0;
     font-size: 12px;
     line-height: 1.6;
     text-align: center;
-    color: #a2adbd;
+    color: var(--el-text-color-secondary);
   }
 }
 
 .login-card__form {
   :deep(.el-form-item) {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   :deep(.el-input__wrapper) {
-    height: 44px;
-    border-radius: 8px;
-    background-color: #f7f9fc;
-    box-shadow: 0 0 0 1px #e3e8f0 inset;
+    height: 46px;
+    border-radius: var(--ap-radius-control);
+    background-color: var(--ap-bg-card);
+    box-shadow: 0 0 0 1px var(--ap-border) inset;
 
     &:hover {
-      box-shadow: 0 0 0 1px #c8d3e2 inset;
+      box-shadow: 0 0 0 1px var(--el-border-color-hover) inset;
     }
 
     &.is-focus {
-      background-color: #ffffff;
-      box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+      box-shadow: 0 0 0 1px var(--ap-color-primary) inset;
     }
   }
 
   :deep(.el-input__inner) {
     font-size: 14px;
-    color: #16233a;
+    color: var(--el-text-color-primary);
   }
 
   :deep(.el-checkbox__label) {
     font-size: 13px;
-    color: #6b7a90;
+    color: var(--el-text-color-secondary);
   }
 
   :deep(.el-button) {
     height: 46px;
-    margin-top: 4px;
-    border-radius: 8px;
+    margin-top: 6px;
+    border-radius: var(--ap-radius-control);
     font-size: 15px;
-    letter-spacing: 4px;
+    letter-spacing: 2px;
+  }
+
+  /* 单色主按钮：登录页不用渐变 */
+  :deep(.el-button--primary) {
+    background-image: none;
+    background-color: var(--ap-color-primary);
+    border-color: var(--ap-color-primary);
+    box-shadow: none;
+
+    &:hover,
+    &:focus {
+      background-image: none;
+      background-color: var(--ap-color-primary-hover);
+      border-color: var(--ap-color-primary-hover);
+    }
   }
 }
 
 .login-footer {
-  margin-top: 24px;
+  margin-top: 28px;
   padding: 0 20px;
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-@media (max-width: 640px) {
-  .login-shell__content {
-    padding: 28px 16px 18px;
-  }
-
-  .login-card {
-    padding: 34px 24px 24px;
-    border-radius: 14px;
-  }
-
-  .login-card__title {
-    font-size: 20px;
-  }
+  color: var(--el-text-color-secondary);
 }
 </style>

@@ -9,6 +9,36 @@
  */
 
 :root {
+  /* ===== ⑩ 设计令牌（全站唯一来源，禁止逐页硬编码） ===== */
+  --ap-color-primary: #0071e3;
+  --ap-color-primary-hover: #0a84ff;
+  --ap-color-primary-weak: #e8f2fd;
+  --ap-color-success: #2f7d4f;
+  --ap-color-success-bg: #eafbef;
+  --ap-color-warning: #9a6a1b;
+  --ap-color-warning-bg: #fff7e6;
+  --ap-color-danger: #b3261e;
+  --ap-color-danger-bg: #fdecea;
+  --ap-color-info: #6e6e73;
+  --ap-color-info-bg: #f2f2f5;
+
+  --ap-bg-page: #f5f5f7;
+  --ap-bg-card: #ffffff;
+  --ap-bg-elevated: #ffffff;
+  --ap-border: #e5e5ea;
+  --ap-border-soft: #ececf0;
+
+  --ap-radius-card: 12px;
+  --ap-radius-control: 10px;
+  --ap-radius-pill: 999px;
+
+  --ap-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  --ap-title-size: 28px;
+  --ap-body-size: 14px;
+  --ap-body-line-height: 1.65;
+  --ap-gap: 24px;
+
   /* ===== 主色：Apple 蓝 ===== */
   --el-color-primary: #0071e3;
   --el-color-primary-light-3: #3d92ea;
@@ -37,61 +67,83 @@
   --el-fill-color-light: #f5f5f7;
   --el-fill-color-lighter: #fafafc;
   --el-fill-color-blank: #ffffff;
-  --el-bg-color-page: #fbfbfd;
+  --el-bg-color-page: var(--ap-bg-page);
 
   /* ===== 圆角与字体 ===== */
-  --el-border-radius-base: 10px;
+  --el-border-radius-base: var(--ap-radius-control);
   --el-border-radius-small: 8px;
   --el-box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 26px -18px rgba(0, 0, 0, 0.2);
 
-  --el-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
-    'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  --el-font-family: var(--ap-font-family);
 
   /* 内容区背景 */
-  --app-content-bg-color: #fbfbfd;
+  --app-content-bg-color: var(--ap-bg-page);
+}
+
+/* ================= 页面标题（28px+） ================= */
+.ap-page-title {
+  margin: 0;
+  font-family: var(--ap-font-family);
+  font-size: var(--ap-title-size);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--el-text-color-primary);
+}
+
+.ap-page-sub {
+  margin-top: 8px;
+  font-size: var(--ap-body-size);
+  line-height: var(--ap-body-line-height);
+  color: var(--el-text-color-secondary);
 }
 
 /* ================= 卡片 ================= */
 .el-card {
-  border-color: rgba(0, 0, 0, 0.05);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -22px rgba(0, 0, 0, 0.25);
+  border-color: var(--ap-border);
+  border-radius: var(--ap-radius-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -22px rgba(0, 0, 0, 0.18);
   transition:
     box-shadow 0.28s ease,
     transform 0.28s ease;
 
   &.is-hover-shadow:hover {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 40px -22px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 40px -22px rgba(0, 0, 0, 0.22);
     transform: translateY(-2px);
   }
 
   .el-card__header {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+    border-bottom: 1px solid var(--ap-border-soft);
     padding: 14px 18px;
   }
 }
 
-/* ================= 表格：去硬线，留空气 ================= */
+/* ================= 表格：1px 发丝线、无竖线 ================= */
 .el-table {
-  --el-table-border-color: rgba(0, 0, 0, 0.045);
-  --el-table-header-bg-color: #fbfbfd;
-  --el-table-row-hover-bg-color: #f5f5f7;
-  --el-table-tr-bg-color: #ffffff;
+  --el-table-border-color: var(--ap-border);
+  --el-table-header-bg-color: #fafafa;
+  --el-table-row-hover-bg-color: var(--ap-bg-page);
+  --el-table-tr-bg-color: var(--ap-bg-card);
   font-variant-numeric: tabular-nums;
-  background: #ffffff;
+  background: var(--ap-bg-card);
 
   th.el-table__cell {
-    background: #fbfbfd !important;
+    background: #fafafa !important;
     color: var(--el-text-color-secondary);
     font-weight: 500;
     font-size: 12.5px;
     letter-spacing: 0.2px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    border-bottom: 1px solid var(--ap-border) !important;
   }
 
   td.el-table__cell {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+    border-bottom: 1px solid var(--ap-border-soft) !important;
     color: var(--el-text-color-regular);
+  }
+
+  /* 取消竖线（含 border 模式） */
+  .el-table__cell {
+    border-right: none !important;
   }
 
   .el-table__row {
@@ -107,6 +159,11 @@
   .el-table__header-wrapper {
     box-shadow: none;
   }
+}
+
+/* 表格外框统一 1px 发丝线 */
+.el-table--border {
+  border: 1px solid var(--ap-border);
 }
 
 /* ================= 按钮：胶囊感 + 渐变 ================= */
@@ -218,10 +275,47 @@
 }
 
 /* ================= 标签 / 分页 / 开关 ================= */
+/* 状态标签：低饱和浅底小标签（绿/蓝/橙/灰），全站统一 */
 .el-tag {
-  border-radius: 999px;
-  border-color: rgba(0, 0, 0, 0.06);
+  height: 22px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--ap-radius-pill);
+  font-size: 12px;
   font-weight: 500;
+  background-color: var(--ap-color-info-bg);
+  color: var(--ap-color-info);
+}
+
+.el-tag--primary {
+  background-color: var(--ap-color-primary-weak);
+  color: var(--ap-color-primary);
+}
+
+.el-tag--success {
+  background-color: var(--ap-color-success-bg);
+  color: var(--ap-color-success);
+}
+
+.el-tag--warning {
+  background-color: var(--ap-color-warning-bg);
+  color: var(--ap-color-warning);
+}
+
+.el-tag--danger {
+  background-color: var(--ap-color-danger-bg);
+  color: var(--ap-color-danger);
+}
+
+.el-tag--info {
+  background-color: var(--ap-color-info-bg);
+  color: var(--ap-color-info);
+}
+
+/* 无类型标签沿用灰档 */
+.el-tag:not([class*='el-tag--']) {
+  background-color: var(--ap-color-info-bg);
+  color: var(--ap-color-info);
 }
 
 .el-pagination {
@@ -312,6 +406,22 @@ section[class*='app-content-padding'] > *:first-child {
   height: 18px;
   border-radius: 2px;
   background: var(--el-color-primary);
+}
+
+/* 展开态选中项：浅蓝底 + 圆角（Apple 侧栏观感） */
+.ap-sidebar .el-menu--vertical:not(.el-menu--collapse) {
+  .el-menu-item,
+  .el-sub-menu__title {
+    margin: 2px 8px;
+    border-radius: var(--ap-radius-control);
+  }
+
+  .el-menu-item.is-active,
+  .el-sub-menu.is-active > .el-sub-menu__title {
+    background-color: var(--ap-color-primary-weak) !important;
+    color: var(--ap-color-primary);
+    font-weight: 500;
+  }
 }
 
 /* ================= C3 间距体系（03 §C3） ================= */

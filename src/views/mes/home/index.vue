@@ -13,7 +13,7 @@
           <div class="hero__sub">{{ today }} · 嘉兴拓普特种织物 · 汽车内饰织物事业部</div>
         </div>
       </div>
-      <div class="hero__side">
+      <div v-if="canMesHome" class="hero__side">
         <div class="hero__pill">
           <span class="dot dot--blue" />在制工单
           <b>{{ summary.workOrderActiveCount }}</b> 张
@@ -25,18 +25,20 @@
       </div>
     </div>
 
-    <!-- Row 1: 核心 KPI -->
-    <HomeKpiCards :summary="summary" @navigate="handleNavigate" />
+    <!-- L132：无 mes:home:query 权限时，不调用统计接口、不渲染统计区块 -->
+    <template v-if="canMesHome">
+      <!-- Row 1: 核心 KPI -->
+      <HomeKpiCards :summary="summary" @navigate="handleNavigate" />
 
-    <!-- Row 2: 生产趋势 + 待办异常 -->
-    <el-row :gutter="16">
-      <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-16px">
-        <HomeProductionTrend />
-      </el-col>
-      <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-16px">
-        <HomeAlertPanel :summary="summary" @navigate="handleNavigate" />
-      </el-col>
-    </el-row>
+      <!-- Row 2: 生产趋势 + 待办异常 -->
+      <el-row :gutter="16">
+        <el-col :xl="16" :lg="16" :md="24" :sm="24" :xs="24" class="mb-16px">
+          <HomeProductionTrend />
+        </el-col>
+        <el-col :xl="8" :lg="8" :md="24" :sm="24" :xs="24" class="mb-16px">
+          <HomeAlertPanel :summary="summary" @navigate="handleNavigate" />
+        </el-col>
+      </el-row>
 
     <!-- Row 3: 车间工单分布 + 质量检验汇总 -->
     <el-row :gutter="16">
@@ -49,21 +51,30 @@
     </el-row>
 
     <!-- Row 4: 出入库趋势 + 库存Top10 -->
-    <el-row :gutter="16">
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
-        <HomeIoTrendChart />
-      </el-col>
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
-        <HomeStockTopChart />
-      </el-col>
-    </el-row>
+      <el-row :gutter="16">
+        <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+          <HomeIoTrendChart />
+        </el-col>
+        <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+          <HomeStockTopChart />
+        </el-col>
+      </el-row>
+    </template>
 
-    <!-- Row 5: 工单状态环形 + 快捷入口 -->
+    <!-- Row 5: 工单状态环形（需权限） + 快捷入口（始终可用） -->
     <el-row :gutter="16">
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <el-col
+        v-if="canMesHome"
+        :xl="12"
+        :lg="12"
+        :md="24"
+        :sm="24"
+        :xs="24"
+        class="mb-16px"
+      >
         <HomeWorkOrderChart />
       </el-col>
-      <el-col :xl="12" :lg="12" :md="24" :sm="24" :xs="24" class="mb-16px">
+      <el-col :xl="canMesHome ? 12 : 24" :lg="canMesHome ? 12 : 24" :md="24" :sm="24" :xs="24" class="mb-16px">
         <HomeShortcuts @navigate="handleNavigate" />
       </el-col>
     </el-row>
@@ -73,6 +84,7 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router'
 import { formatTime } from '@/utils'
+import { checkPermi } from '@/utils/permission'
 import { useUserStore } from '@/store/modules/user'
 import { MesHomeStatisticsApi, MesHomeSummaryVO } from '@/api/mes/home'
 import HomeKpiCards from './HomeKpiCards.vue'
@@ -124,30 +136,34 @@ const handleNavigate = (name: string) => {
   router.push({ name })
 }
 
+// L132：统计接口需要 mes:home:query；无权限时不调用（避免业务账号落地 /index 时弹 403）
+const canMesHome = checkPermi(['mes:home:query'])
+
 onMounted(async () => {
+  if (!canMesHome) {
+    return
+  }
   summary.value = await MesHomeStatisticsApi.getHomeSummary()
 })
 </script>
 
 <style lang="scss">
-/* ===== MES 首页统一设计变量（子组件继承） ===== */
+/* ===== MES 首页：沿用全站 Apple 设计令牌（⑩），不再定义页面级色值 ===== */
 .mes-home {
-  --mes-bg: #f4f6fb;
-  --mes-card: #ffffff;
-  --mes-border: #eef1f7;
-  --mes-radius: 16px;
-  --mes-text: #1f2733;
-  --mes-muted: #7b8794;
-  --mes-faint: #9aa5b1;
-  --mes-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px -16px rgba(16, 24, 40, 0.16);
-  --mes-shadow-hover: 0 2px 8px rgba(16, 24, 40, 0.06), 0 18px 36px -16px rgba(16, 24, 40, 0.22);
+  --mes-bg: var(--ap-bg-page);
+  --mes-card: var(--ap-bg-card);
+  --mes-border: var(--ap-border);
+  --mes-radius: var(--ap-radius-card);
+  --mes-text: var(--el-text-color-primary);
+  --mes-muted: var(--el-text-color-secondary);
+  --mes-faint: var(--el-text-color-secondary);
+  --mes-shadow: var(--el-box-shadow-light);
+  --mes-shadow-hover: var(--el-box-shadow-light);
 
   min-height: calc(100% + var(--app-content-padding, 20px) * 2);
   margin: calc(-1 * var(--app-content-padding, 20px));
   padding: var(--app-content-padding, 20px) var(--app-content-padding, 20px) 24px;
-  background:
-    radial-gradient(1200px 420px at 8% -10%, #eaf2ff 0%, rgba(234, 242, 255, 0) 60%),
-    radial-gradient(900px 380px at 100% 0%, #eafaf3 0%, rgba(234, 250, 243, 0) 55%), var(--mes-bg);
+  background: var(--ap-bg-page);
   color: var(--mes-text);
 
   /* 统一卡片外观 */
@@ -171,7 +187,7 @@ onMounted(async () => {
     }
   }
 
-  /* 卡片标题 */
+  /* 卡片标题：单色短线替代渐变 */
   .mes-card__title {
     display: flex;
     align-items: center;
@@ -185,7 +201,7 @@ onMounted(async () => {
       width: 3px;
       height: 14px;
       border-radius: 2px;
-      background: linear-gradient(180deg, #5b9dff, #3b82f6);
+      background: var(--ap-color-primary);
     }
   }
 
@@ -196,7 +212,7 @@ onMounted(async () => {
     font-weight: 400;
   }
 
-  /* 顶部欢迎条 */
+  /* 顶部欢迎条：白色卡片 + 发丝线，无渐变背景 */
   .hero {
     position: relative;
     display: flex;
@@ -206,13 +222,10 @@ onMounted(async () => {
     flex-wrap: wrap;
     margin-bottom: 16px;
     padding: 20px 24px;
-    border: 1px solid #e8eeff;
-    border-radius: 20px;
-    background:
-      radial-gradient(520px 180px at 12% 0%, rgba(96, 165, 250, 0.16), rgba(96, 165, 250, 0) 70%),
-      radial-gradient(420px 200px at 92% 110%, rgba(45, 212, 191, 0.16), rgba(45, 212, 191, 0) 70%),
-      linear-gradient(120deg, #ffffff 0%, #f7faff 55%, #f6fffb 100%);
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03), 0 14px 32px -22px rgba(59, 130, 246, 0.5);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-card);
+    background: var(--ap-bg-card);
+    box-shadow: var(--el-box-shadow-light);
   }
 
   .hero__main {
@@ -222,7 +235,7 @@ onMounted(async () => {
   }
 
   .hero__avatar {
-    box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e2ecff;
+    box-shadow: 0 0 0 1px var(--ap-border);
   }
 
   .hero__title {
@@ -232,7 +245,7 @@ onMounted(async () => {
   }
 
   .hero__name {
-    color: #2563eb;
+    color: var(--ap-color-primary);
   }
 
   .hero__sub {
@@ -253,11 +266,10 @@ onMounted(async () => {
     gap: 6px;
     padding: 7px 14px;
     font-size: 12.5px;
-    color: #4b5563;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #e6ecf5;
-    border-radius: 999px;
-    backdrop-filter: blur(4px);
+    color: var(--el-text-color-secondary);
+    background: var(--ap-bg-card);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-pill);
 
     b {
       font-size: 14px;
@@ -273,13 +285,11 @@ onMounted(async () => {
     display: inline-block;
 
     &--blue {
-      background: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+      background: var(--ap-color-primary);
     }
 
     &--green {
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      background: var(--ap-color-success);
     }
   }
 }
