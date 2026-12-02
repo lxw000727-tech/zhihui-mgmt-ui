@@ -163,10 +163,18 @@
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
       </el-button>
+      <el-button
+        v-if="formType === 'detail' && formData.id"
+        v-hasPermi="['erp:purchase-in:query']"
+        @click="handlePrint"
+      >
+        打 印
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 
+  <ErpDocumentPrintDialog ref="printRef" />
   <!-- 可入库的订单列表 -->
   <PurchaseOrderInEnableList
     ref="purchaseOrderInEnableListRef"
@@ -180,6 +188,9 @@ import { AccountApi, AccountVO } from '@/api/erp/finance/account'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 import PurchaseOrderInEnableList from '@/views/erp/purchase/order/components/PurchaseOrderInEnableList.vue'
 import { PurchaseOrderItemVO, PurchaseOrderVO } from '@/api/erp/purchase/order'
+import ErpDocumentPrintDialog from '@/views/erp/components/print/ErpDocumentPrintDialog.vue'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
 import * as UserApi from '@/api/system/user'
 import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
 import InvoiceProgressPanel from '@/views/erp/finance/invoice/components/InvoiceProgressPanel.vue'
@@ -274,6 +285,42 @@ const open = async (type: string, id?: number) => {
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+const printRef = ref()
+const handlePrint = () => {
+  const supplierName =
+    supplierList.value.find((item) => item.id === formData.value.supplierId)?.name || '-'
+  const statusLabel =
+    getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS).find(
+      (item) => item.value === (formData.value as any).status
+    )?.label || '-'
+  const items = (formData.value.items || []) as any[]
+  printRef.value?.open({
+    title: '采购入库单',
+    meta: [
+      { label: '入库单号', value: formData.value.no },
+      {
+        label: '入库时间',
+        value: formData.value.inTime ? formatDate(formData.value.inTime, 'YYYY-MM-DD') : '-'
+      },
+      { label: '供应商', value: supplierName },
+      { label: '状态', value: statusLabel }
+    ],
+    items: items.map((item) => ({
+      name: item.productName || item.productBarCode,
+      count: item.count,
+      price: item.productPrice,
+      amount:
+        Number(item.totalPrice || 0) > 0
+          ? item.totalPrice
+          : Number(item.count || 0) * Number(item.productPrice || 0)
+    })),
+    totalCount: (formData.value as any).totalCount,
+    totalAmount: formData.value.totalPrice,
+    remark: formData.value.remark,
+    creator: (formData.value as any).creatorName || (formData.value as any).creator
+  })
+}
 
 /** 打开【可入库的订单列表】弹窗 */
 const purchaseOrderInEnableListRef = ref() // 可入库的订单列表 Ref

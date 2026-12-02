@@ -130,9 +130,17 @@
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
       </el-button>
+      <el-button
+        v-if="formType === 'detail' && formData.id"
+        v-hasPermi="['erp:purchase-order:query']"
+        @click="handlePrint"
+      >
+        打 印
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
+  <ErpDocumentPrintDialog ref="printRef" />
 </template>
 <script setup lang="ts">
 import { PurchaseOrderApi, PurchaseOrderItemVO, PurchaseOrderVO } from '@/api/erp/purchase/order'
@@ -141,6 +149,9 @@ import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
 import { erpPriceInputFormatter, erpPriceMultiply } from '@/utils'
 import * as UserApi from '@/api/system/user'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
+import ErpDocumentPrintDialog from '@/views/erp/components/print/ErpDocumentPrintDialog.vue'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
 
 /** ERP 销售订单表单 */
 defineOptions({ name: 'PurchaseOrderForm' })
@@ -225,6 +236,42 @@ const open = async (type: string, id?: number) => {
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+const printRef = ref()
+/** 打印详情：字段取当前详情页 */
+const handlePrint = () => {
+  const supplierName =
+    supplierList.value.find((item) => item.id === formData.value.supplierId)?.name || '-'
+  const statusLabel =
+    getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS).find(
+      (item) => item.value === formData.value.status
+    )?.label || '-'
+  printRef.value?.open({
+    title: '采购订单',
+    meta: [
+      { label: '采购订单号', value: formData.value.no },
+      {
+        label: '订单时间',
+        value: formData.value.orderTime ? formatDate(formData.value.orderTime, 'YYYY-MM-DD') : '-'
+      },
+      { label: '供应商', value: supplierName },
+      { label: '状态', value: statusLabel }
+    ],
+    items: (formData.value.items || []).map((item) => ({
+      name: item.productName || item.productBarCode,
+      count: item.count,
+      price: item.productPrice,
+      amount:
+        Number(item.totalPrice || 0) > 0
+          ? item.totalPrice
+          : Number(item.count || 0) * Number(item.productPrice || 0)
+    })),
+    totalCount: formData.value.totalCount,
+    totalAmount: formData.value.totalPrice,
+    remark: formData.value.remark,
+    creator: (formData.value as any).creatorName || (formData.value as any).creator
+  })
+}
 
 /** 提交表单 */
 const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调

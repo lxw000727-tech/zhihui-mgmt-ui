@@ -22,7 +22,13 @@
           <el-option
             v-for="item in productList"
             :key="item.id"
-            :label="item.standard ? item.name + ' · ' + item.standard : (item.barCode ? item.name + ' · ' + item.barCode : item.name)"
+            :label="
+              item.standard
+                ? item.name + ' · ' + item.standard
+                : item.barCode
+                  ? item.name + ' · ' + item.barCode
+                  : item.name
+            "
             :value="item.id"
           />
         </el-select>
@@ -98,6 +104,13 @@
         </template>
       </el-table-column>
       <el-table-column label="仓库" align="center" prop="warehouseName" />
+      <el-table-column label="操作" align="center" width="90">
+        <template #default="{ row }">
+          <el-button link type="primary" v-hasPermi="['erp:stock:query']" @click="openLabel(row)">
+            标签
+          </el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <!-- 分页 -->
     <Pagination
@@ -121,6 +134,7 @@
       />
     </el-table>
   </el-drawer>
+  <ErpStockLabelDialog ref="labelRef" />
 </template>
 
 <script setup lang="ts">
@@ -129,6 +143,7 @@ import { StockApi, StockVO } from '@/api/erp/stock/stock'
 import { ProductApi, ProductVO } from '@/api/erp/product/product'
 import { WarehouseApi, WarehouseVO } from '@/api/erp/stock/warehouse'
 import { erpCountTableColumnFormatter } from '@/utils'
+import ErpStockLabelDialog from '@/views/erp/components/print/ErpStockLabelDialog.vue'
 
 /** ERP 产品库存列表 */
 defineOptions({ name: 'ErpStock' })
@@ -152,11 +167,13 @@ const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
 const transitDetailOpen = ref(false)
 const transitDetailLoading = ref(false)
 const transitDetailTitle = ref('')
-const transitDetailList = ref<{
-  orderNo: string
-  supplierName: string
-  notInCount: number
-}[]>([])
+const transitDetailList = ref<
+  {
+    orderNo: string
+    supplierName: string
+    notInCount: number
+  }[]
+>([])
 
 const openTransitDetail = async (row: StockVO) => {
   transitDetailOpen.value = true
@@ -215,4 +232,18 @@ onMounted(async () => {
   productList.value = await ProductApi.getProductSimpleList()
   warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
 })
+
+const labelRef = ref()
+/** 库存行 → 100×60mm 标签 */
+const openLabel = async (row: any) => {
+  const product = await ProductApi.getProduct(row.productId)
+  labelRef.value?.open({
+    name: row.productName || product?.name || row.productId,
+    spec: product?.standard || row.categoryName,
+    warehouse: row.warehouseName,
+    quantity: row.count,
+    unit: row.unitName,
+    code: product?.barCode || String(row.productId)
+  })
+}
 </script>

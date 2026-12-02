@@ -181,10 +181,18 @@
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
       </el-button>
+      <el-button
+        v-if="formType === 'detail' && formData.id"
+        v-hasPermi="['erp:sale-out:query']"
+        @click="handlePrint"
+      >
+        打 印
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
 
+  <ErpDocumentPrintDialog ref="printRef" />
   <!-- 可出库的订单列表 -->
   <SaleOrderOutEnableList ref="saleOrderOutEnableListRef" @success="handleSaleOrderChange" />
 </template>
@@ -198,6 +206,9 @@ import SaleOrderOutEnableList from '@/views/erp/sale/order/components/SaleOrderO
 import InvoiceProgressPanel from '@/views/erp/finance/invoice/components/InvoiceProgressPanel.vue'
 import { SaleOrderItemVO, SaleOrderVO } from '@/api/erp/sale/order'
 import * as UserApi from '@/api/system/user'
+import ErpDocumentPrintDialog from '@/views/erp/components/print/ErpDocumentPrintDialog.vue'
+import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
+import { formatDate } from '@/utils/formatTime'
 
 /** ERP 销售出库表单 */
 defineOptions({ name: 'SaleOutForm' })
@@ -290,6 +301,42 @@ const open = async (type: string, id?: number) => {
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+
+const printRef = ref()
+const handlePrint = () => {
+  const customerName =
+    customerList.value.find((item) => item.id === formData.value.customerId)?.name || '-'
+  const statusLabel =
+    getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS).find(
+      (item) => item.value === (formData.value as any).status
+    )?.label || '-'
+  const items = (formData.value.items || []) as any[]
+  printRef.value?.open({
+    title: '销售出库单',
+    meta: [
+      { label: '出库单号', value: formData.value.no },
+      {
+        label: '出库时间',
+        value: formData.value.outTime ? formatDate(formData.value.outTime, 'YYYY-MM-DD') : '-'
+      },
+      { label: '客户', value: customerName },
+      { label: '状态', value: statusLabel }
+    ],
+    items: items.map((item) => ({
+      name: item.productName || item.productBarCode,
+      count: item.count,
+      price: item.productPrice,
+      amount:
+        Number(item.totalPrice || 0) > 0
+          ? item.totalPrice
+          : Number(item.count || 0) * Number(item.productPrice || 0)
+    })),
+    totalCount: (formData.value as any).totalCount,
+    totalAmount: formData.value.totalPrice,
+    remark: formData.value.remark,
+    creator: (formData.value as any).creatorName || (formData.value as any).creator
+  })
+}
 
 /** 打开【可出库的订单列表】弹窗 */
 const saleOrderOutEnableListRef = ref() // 可出库的订单列表 Ref

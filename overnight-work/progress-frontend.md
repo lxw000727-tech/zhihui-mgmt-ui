@@ -85,3 +85,21 @@
 - 右边框改 inset box-shadow，宽度精确；实测 1500/2000/2800 offsetWidth = 264/294/354，冻结尺寸见报告。
 - 2800 搜索「发票」仍只显示财务管理→发票管理；折叠 2800 offsetWidth 64。
 - 门禁：tsc 21/16、eslint 5/6/2。
+
+## 打印中心补齐批（采购/出库/入库/发运 + 库存标签）
+
+- 基线 HEAD `ae7e180`；后端未改，沿用 48082 旧包（本批为纯前端打印）；未触碰租户 100、未改任何账号密码。
+- 新增通用打印 `src/views/erp/components/print/ErpDocumentPrintDialog.vue`：复用 L148 销售订单打印口径（thead `table-header-group` 跨页重复、tfoot `table-row-group` 仅末页、`tr` 不跨页、A4 12mm、body 打印隔离）。
+- 新增库存标签 `src/views/erp/components/print/ErpStockLabelDialog.vue`：`@page 100mm×60mm margin 4mm`，打印 sheet 90×50mm（加 `!important` 覆盖 scoped 屏幕尺寸），一页一签。
+- 接入：采购订单 `PurchaseOrderForm`、销售出库 `SaleOutForm`、采购入库 `PurchaseInForm`、销售发运 `shipment/index`；库存列表 `stock/stock/index` 增「标签」操作（`erp:stock:query`）。详情页打印按钮均带 query 权限。
+- 采购订单打印 meta/明细取当前详情字段；发运单隐藏单价/金额列（`showAmount:false`），显示状态/配送方式字典标签。
+- 证据 `docs/assets/print-center/`：
+  - 四单据预览截图 + PDF：`purchase-order-*`、`sale-out-*`、`purchase-in-*`、`shipment-*`。
+  - 采购订单 40 行 → PDF 2 页；第 2 页重复公司头/单据信息/表头，行 30 起连续无半行截断，合计/备注/制单/打印时间仅在末页。
+  - 标签 `label-preview.png` + `label-100x60.pdf`；PDF 1 页，282.96×169.92pt（≈99.8×59.9mm），名称 2 行完整、条码占位框与编码不溢出。
+- 长名数据：产品 7233，名称 39 个中文字符「超长物料名称阻燃复合涤纶无纺布宽幅卷材专用测试物料高温耐腐蚀工业滤材定制加厚型」，条码 `TEST-PRINT-LONG`，规格「宽幅 3200mm 阻燃复合」，备注 TEST-PRINT。
+  - 销售订单 15089（XSDD20261202000035）与采购订单 11065（CGDD20261202000004）打印均为 2 行换行、完整无省略、名称列未撑爆。
+- 测试数据（DB 造数，仅测试环境）：采购订单 11065、销售订单 15089、销售出库 15608、采购入库 13042、发运单 19、库存行 product 7233/原料仓；均非租户 100。
+- 门禁：vue-tsc 21 条 / 16 组（与基线一致，改动文件 0）；eslint 5 文件 / 6 error / 2 warning（与基线一致，改动文件 0）；新增打印组件 stylelint 0。
+- 证据与提交待推送。
+

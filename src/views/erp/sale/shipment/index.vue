@@ -270,9 +270,17 @@
     <el-empty v-else :description="detailError" :image-size="80" />
     <template #footer>
       <ShipmentActionButtons :row="detail" @action="onAction" />
+      <el-button
+        v-if="detail"
+        v-hasPermi="['erp:sale-shipment:query']"
+        @click="handleShipmentPrint"
+      >
+        打 印
+      </el-button>
       <el-button @click="detailVisible = false">关 闭</el-button>
     </template>
   </Dialog>
+  <ErpDocumentPrintDialog ref="shipmentPrintRef" />
 </template>
 
 <script setup lang="ts">
@@ -294,6 +302,7 @@ import ShipmentForm from './ShipmentForm.vue'
 import ShipmentSignForm from './ShipmentSignForm.vue'
 import ShipmentNodeForm from './ShipmentNodeForm.vue'
 import ShipmentActionButtons from './ShipmentActionButtons.vue'
+import ErpDocumentPrintDialog from '@/views/erp/components/print/ErpDocumentPrintDialog.vue'
 import {
   DeliveryMethod,
   SHIPMENT_DICT_TYPE,
@@ -474,6 +483,40 @@ const getProductName = (productId?: ShipmentId | null) => {
     productList.value.find((item) => String(item.id) === String(productId))?.name ??
     String(productId)
   )
+}
+
+const shipmentPrintRef = ref()
+/** 打印发运单详情（字段取当前详情） */
+const handleShipmentPrint = () => {
+  if (!detail.value) {
+    return
+  }
+  const getLabel = (type: string, value?: number | null) =>
+    getIntDictOptions(type).find((item) => item.value === value)?.label || '-'
+  shipmentPrintRef.value?.open({
+    title: '销售发运单',
+    meta: [
+      { label: '发运单号', value: detail.value.no },
+      { label: '发运状态', value: getLabel(SHIPMENT_DICT_TYPE.STATUS, detail.value.status) },
+      { label: '出库单号', value: detail.value.outNo },
+      { label: '销售订单号', value: detail.value.orderNo },
+      { label: '客户', value: detail.value.customerName },
+      {
+        label: '配送方式',
+        value: getLabel(SHIPMENT_DICT_TYPE.DELIVERY_METHOD, detail.value.deliveryMethod)
+      },
+      { label: '运单号', value: detail.value.waybillNo },
+      { label: '发运时间', value: formatNullableDate(detail.value.shipTime) }
+    ],
+    items: (detail.value.items || []).map((item) => ({
+      name: getProductName(item.productId),
+      count: item.count
+    })),
+    totalCount: detail.value.totalCount,
+    showAmount: false,
+    remark: detail.value.remark,
+    creator: (detail.value as any).creatorName || (detail.value as any).creator
+  })
 }
 
 let detailRequestId = 0 // 请求序号：快速切换不同发运单详情时，丢弃先发后至的旧响应
