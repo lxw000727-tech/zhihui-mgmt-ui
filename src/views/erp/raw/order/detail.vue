@@ -8,7 +8,8 @@
         <div class="flex items-center gap-10px">
           <el-button link @click="goBack"><Icon icon="ep:arrow-left" /> 返回</el-button>
           <span class="text-16px font-600">
-            {{ detail?.customerNo }} <span class="text-gray-500">v{{ detail?.version }}</span>
+            {{ detail?.customerNo }}
+            <span class="text-14px font-400 text-gray-500">v{{ detail?.version }}</span>
           </span>
           <el-tag v-if="detail" :type="statusTagType(detail.status)" size="small">
             {{ RAW_ORDER_STATUS_LABELS[detail.status] ?? detail.status }}

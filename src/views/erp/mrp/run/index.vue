@@ -64,7 +64,11 @@
         </template>
       </el-table-column>
       <el-table-column label="需求范围" align="center" prop="demandScope" min-width="220" />
-      <el-table-column label="运算时间" align="center" prop="runTime" width="170" />
+      <el-table-column label="运算时间" align="center" width="170">
+        <template #default="scope">
+          {{ scope.row.runTime ? formatDate(scope.row.runTime) : '-' }}
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="160" />
     </el-table>
     <Pagination
@@ -183,6 +187,7 @@ import {
   MrpGenerateRespVO,
   MrpRunVO
 } from '@/api/erp/mrp'
+import { formatDate } from '@/utils/formatTime'
 import MrpSuggestionConvertDialog from '@/views/erp/mrp/components/MrpSuggestionConvertDialog.vue'
 
 defineOptions({ name: 'ErpMrpRun' })
