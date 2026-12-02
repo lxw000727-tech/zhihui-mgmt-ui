@@ -38,12 +38,12 @@
 
         <div class="kpi__foot">
           <span v-for="chip in card.chips" :key="chip.text" class="kpi__chip">
-            <i v-if="chip.dot" class="kpi__chip-dot" :style="{ background: chip.dot }" />
+            <i v-if="chip.dot" class="kpi__chip-dot" :style="{ background: chip.dot }"></i>
             {{ chip.text }}
           </span>
         </div>
 
-        <span class="kpi__accent" />
+        <span class="kpi__accent"></span>
       </div>
     </el-col>
   </el-row>

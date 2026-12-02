@@ -15,11 +15,11 @@
       </div>
       <div v-if="canMesHome" class="hero__side">
         <div class="hero__pill">
-          <span class="dot dot--blue" />在制工单
+          <span class="dot dot--blue"></span>在制工单
           <b>{{ summary.workOrderActiveCount }}</b> 张
         </div>
         <div class="hero__pill">
-          <span class="dot dot--green" />今日产出
+          <span class="dot dot--green"></span>今日产出
           <b>{{ summary.todayOutput }}</b> 件
         </div>
       </div>
