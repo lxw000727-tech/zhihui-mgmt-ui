@@ -69,7 +69,12 @@
         </el-select>
       </el-form-item>
       <el-form-item label="模型排序" prop="sort">
-        <el-input-number v-model="formData.sort" placeholder="请输入模型排序" class="!w-1/1" />
+        <el-input-number
+          v-model="formData.sort"
+          placeholder="请输入模型排序"
+          :min="1"
+          class="!w-1/1"
+        />
       </el-form-item>
       <el-form-item label="开启状态" prop="status">
         <el-radio-group v-model="formData.status">
@@ -92,6 +97,7 @@
           placeholder="请输入温度参数"
           :min="0"
           :max="2"
+          :step="0.05"
           :precision="2"
           class="!w-1/1"
         />
@@ -104,7 +110,7 @@
         <el-input-number
           v-model="formData.maxTokens"
           placeholder="请输入回复数 Token 数"
-          :min="0"
+          :min="1"
           :max="8192"
           class="!w-1/1"
         />
@@ -117,7 +123,7 @@
         <el-input-number
           v-model="formData.maxContexts"
           placeholder="请输入上下文数量"
-          :min="0"
+          :min="1"
           :max="20"
           class="!w-1/1"
         />
@@ -154,7 +160,7 @@ const formData = ref({
   model: undefined,
   platform: undefined,
   type: undefined,
-  sort: undefined,
+  sort: 1,
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
   maxTokens: undefined,
@@ -248,7 +254,7 @@ const resetForm = () => {
     model: undefined,
     platform: undefined,
     type: undefined,
-    sort: undefined,
+    sort: 1,
     status: CommonStatusEnum.ENABLE,
     temperature: undefined,
     maxTokens: undefined,
