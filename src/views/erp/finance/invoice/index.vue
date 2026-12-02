@@ -39,13 +39,21 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="往来方" prop="partyKeyword">
-        <el-input
-          v-model="partyKeyword"
+      <el-form-item label="往来方" prop="counterpartyId">
+        <el-select
+          v-model="queryParams.counterpartyId"
           clearable
-          placeholder="当前页内过滤"
-          class="!w-200px"
-        />
+          filterable
+          placeholder="请选择往来方"
+          class="!w-220px"
+        >
+          <el-option
+            v-for="item in counterpartyOptions"
+            :key="item.id"
+            :label="item.label"
+            :value="item.id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="开票日期" prop="issueDate">
         <el-date-picker
@@ -78,18 +86,10 @@
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
       </el-form-item>
     </el-form>
-    <el-alert
-      v-if="partyKeyword"
-      type="info"
-      :closable="false"
-      show-icon
-      title="「往来方」为当前页内的前端过滤：后端发票分页接口暂未提供往来方查询参数"
-      class="mt-10px"
-    />
   </ContentWrap>
 
   <ContentWrap>
-    <el-table v-loading="loading" :data="displayList" :stripe="true" :show-overflow-tooltip="true">
+    <el-table v-loading="loading" :data="list" :stripe="true" :show-overflow-tooltip="true">
       <el-table-column label="发票号码" prop="invoiceNo" min-width="160" />
       <el-table-column label="发票代码" prop="invoiceCode" min-width="120">
         <template #default="scope">{{ scope.row.invoiceCode || '-' }}</template>
@@ -166,6 +166,8 @@
 
 <script setup lang="ts">
 import { erpPriceInputFormatter } from '@/utils'
+import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
+import { SupplierApi, SupplierVO } from '@/api/erp/purchase/supplier'
 import {
   FinanceInvoiceApi,
   FinanceInvoiceVO,
@@ -181,27 +183,24 @@ const message = useMessage()
 const loading = ref(false)
 const list = ref<FinanceInvoiceVO[]>([])
 const total = ref(0)
-const partyKeyword = ref('')
+const customerList = ref<CustomerVO[]>([])
+const supplierList = ref<SupplierVO[]>([])
+/** 往来方选项：销项为客户端，进项为供应商端；value 传 partyId */
+const counterpartyOptions = computed(() => [
+  ...customerList.value.map((item) => ({ id: item.id, label: `${item.name}（客户）` })),
+  ...supplierList.value.map((item) => ({ id: item.id, label: `${item.name}（供应商）` }))
+])
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   invoiceType: undefined as number | undefined,
   bizType: undefined as number | undefined,
   invoiceNo: undefined as string | undefined,
+  /** 后端契约：party_id 等值匹配 */
+  counterpartyId: undefined as number | undefined,
   isRed: undefined as number | undefined,
   status: undefined as number | undefined,
   issueDate: [] as string[]
-})
-
-/** 往来方为当前页内过滤（后端接口无该参数） */
-const displayList = computed(() => {
-  const keyword = partyKeyword.value.trim()
-  if (!keyword) {
-    return list.value
-  }
-  return list.value.filter(
-    (item) => (item.partyName || '').includes(keyword) || String(item.partyId ?? '').includes(keyword)
-  )
 })
 
 const getList = async () => {
@@ -224,10 +223,10 @@ const resetQuery = () => {
   queryParams.invoiceType = undefined
   queryParams.bizType = undefined
   queryParams.invoiceNo = undefined
+  queryParams.counterpartyId = undefined
   queryParams.isRed = undefined
   queryParams.status = undefined
   queryParams.issueDate = []
-  partyKeyword.value = ''
   handleQuery()
 }
 
@@ -238,5 +237,13 @@ const handleVoid = async (row: FinanceInvoiceVO) => {
   await getList()
 }
 
-onMounted(getList)
+onMounted(async () => {
+  const [customers, suppliers] = await Promise.all([
+    CustomerApi.getCustomerSimpleList(),
+    SupplierApi.getSupplierSimpleList()
+  ])
+  customerList.value = customers
+  supplierList.value = suppliers
+  await getList()
+})
 </script>
