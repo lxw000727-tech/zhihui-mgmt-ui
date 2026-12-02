@@ -27,6 +27,11 @@ export const ApiKeyApi = {
     return await request.get({ url: `/ai/api-key/get?id=` + id })
   },
 
+  // 查询 API 密钥明文（仅超管；用于编辑弹窗眼睛显隐）
+  getApiKeyPlaintext: async (id: number): Promise<string> => {
+    return await request.get({ url: `/ai/api-key/get-plaintext?id=` + id })
+  },
+
   // 新增 API 密钥
   createApiKey: async (data: ApiKeyVO) => {
     return await request.post({ url: `/ai/api-key/create`, data })
