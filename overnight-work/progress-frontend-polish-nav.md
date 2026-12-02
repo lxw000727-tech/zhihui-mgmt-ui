@@ -37,3 +37,16 @@
 - before-c / after-c：当前页所在组展开（叶子胶囊 + 两层祖先 + 组块叠加）。
 - before-d / after-d：折叠图标条 + 二级弹层（发运单 active 胶囊）。
 - 悬停态以源码为准（静态截图不强求）；`@media (hover:hover)` 内规则已覆盖。
+
+## 阶段 2 · L147 发运单查询区 label 窄屏换行
+
+改动：`src/views/erp/sale/shipment/index.vue`
+- 查询表单加页面级类 `shipment-query-form`，`label-width` 80px → 92px（5 字标签留出 padding）。
+- `label` 固定 `flex: 0 0 92px` + `white-space: nowrap`。
+- 配套防溢出：`.el-form-item` 与 `.el-form-item__content` 均 `min-width:0`；≤480px 时 item 改 `display:flex; width:100%; margin-right:0`，内容 `flex:1 1 auto`，输入/选择器 `width:100%; max-width:100%`。
+- 未改查询字段、接口、表格列。
+
+验收（375px）：
+- `docs/assets/nav-polish/l147-before-375.png`：销售订单号/运单号 label 换行。
+- `docs/assets/nav-polish/l147-after-375.png`：全部 label 单行（label 高度 32px、nowrap），`document.documentElement.scrollWidth = 375`，无横向滚动条。
+- 桌面 1600px 下 `scrollWidth = 1600`，其余列未受影响。

@@ -4,8 +4,8 @@
       ref="queryFormRef"
       :model="queryParams"
       :inline="true"
-      class="-mb-15px"
-      label-width="80px"
+      class="shipment-query-form -mb-15px"
+      label-width="92px"
       @submit.prevent="handleQuery"
     >
       <el-form-item
@@ -529,5 +529,43 @@ onMounted(getList)
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 查询区：label 不换行，并用 min-width:0 + 内容自适应避免窄屏横向溢出 */
+.shipment-query-form {
+  :deep(.el-form-item) {
+    min-width: 0;
+    margin-right: 12px;
+  }
+
+  :deep(.el-form-item__label) {
+    flex: 0 0 92px;
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+
+  :deep(.el-form-item__content) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 480px) {
+    :deep(.el-form-item) {
+      display: flex;
+      width: 100%;
+      margin-right: 0;
+    }
+
+    :deep(.el-form-item__content) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    :deep(.el-input),
+    :deep(.el-select) {
+      width: 100% !important;
+      max-width: 100%;
+    }
+  }
 }
 </style>
