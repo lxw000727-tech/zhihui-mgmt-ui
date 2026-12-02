@@ -408,7 +408,7 @@ const doSendMessage = async (content: string) => {
     return
   }
   if (activeConversationId.value == null) {
-    message.error('还没创建对话，不能发送!')
+    message.warning('尚未创建对话；若未配置聊天角色/模型，请先在「AI 控制台」接入后再试。')
     return
   }
 

@@ -30,7 +30,8 @@ export const ChatConversationApi = {
 
   // 新增【我的】聊天对话
   createChatConversationMy: async (data?: ChatConversationVO) => {
-    return await request.post({ url: `/ai/chat/conversation/create-my`, data })
+    // silentError：无聊天角色/模型时由页面给出友好空状态提示，避免全局 toast 弹后端原文
+    return await request.post({ url: `/ai/chat/conversation/create-my`, data, silentError: true })
   },
 
   // 更新【我的】聊天对话

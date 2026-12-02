@@ -376,9 +376,16 @@ const createConversation = async () => {
     return
   }
   // 1. 新建对话（默认绑定「小普」角色，以启用知识库检索与业务答复约束）
-  const conversationId = await ChatConversationApi.createChatConversationMy({
-    roleId: AI_DEFAULT_ROLE_ID
-  } as unknown as ChatConversationVO)
+  let conversationId: number
+  try {
+    conversationId = await ChatConversationApi.createChatConversationMy({
+      roleId: AI_DEFAULT_ROLE_ID
+    } as unknown as ChatConversationVO)
+  } catch {
+    // 无聊天角色/模型时不弹后端原文，给出明确空状态提示
+    message.warning('小普智询尚未完成初始化（未配置聊天角色/模型），请先在「AI 控制台」接入模型后再试。')
+    return
+  }
   // 2. 获取对话内容
   await getChatConversationList()
   // 3. 选中对话
