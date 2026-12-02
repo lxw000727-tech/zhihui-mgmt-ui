@@ -104,6 +104,7 @@
       </el-button>
       <el-button
         v-if="isEditable && formData.status === MesWmArrivalNoticeStatusEnum.PREPARE"
+        v-hasPermi="['mes:wm-arrival-notice:update']"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"

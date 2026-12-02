@@ -88,6 +88,7 @@
         <template #default="scope">
           <el-switch
             v-model="scope.row.defaultStatus"
+            v-hasPermi="['erp:warehouse:update']"
             :active-value="true"
             :inactive-value="false"
             @change="handleDefaultStatusChange(scope.row)"

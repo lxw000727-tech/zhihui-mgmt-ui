@@ -18,25 +18,29 @@
         <div class="flex items-center gap-8px">
           <el-button
             type="primary"
-           
+            v-hasPermi="['erp:raw-order:convert']"
             :disabled="!canConvert"
             @click="convertRef.open(detail!)"
           >
             转换生成销售订单
           </el-button>
-          <el-button :disabled="detail?.status !== 0" @click="openRevise">
+          <el-button
+            :disabled="detail?.status !== 0"
+            v-hasPermi="['erp:raw-order:update']"
+            @click="openRevise"
+          >
             修正
           </el-button>
           <el-button @click="versionRef.open(detail!)">版本快照</el-button>
           <el-button
-           
+            v-hasPermi="['erp:raw-order:close']"
             :disabled="detail?.status === 3 || detail?.status === 4"
             @click="handleClose"
           >
             关闭
           </el-button>
           <el-button
-           
+            v-hasPermi="['erp:raw-order:void']"
             type="danger"
             :disabled="detail?.status === 4"
             @click="handleVoid"
@@ -45,7 +49,7 @@
           </el-button>
           <el-button
             v-if="detail?.status === 3"
-           
+            v-hasPermi="['erp:raw-order:open']"
             type="warning"
             @click="handleReopen"
           >

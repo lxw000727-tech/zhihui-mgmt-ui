@@ -18,7 +18,8 @@
  * - 删除（官方页面已不再列出）：qwen-max、qwen-plus、qwen-turbo、deepseek-v3、deepseek-r1、
  *   deepseek-chat、deepseek-reasoner。
  * - 保留：text-embedding-v3（官方向量页仍在列）。
- * - 增补（官方当前在供，替代已下线 ID）：qwen4-max、qwen3.7-plus、qwen3.8-flash、deepseek-v4-pro。
+ * - 增补（官方当前在供，替代已下线 ID）：qwen4-max、qwen3.7-plus、deepseek-v4-pro。
+ * - AI-12 对齐：qwen3.8-flash 归 OpenAI 平台预置；通义聊天组不再列该 ID（多模态端点问题）。
  * - deepseek-flash 按口径只允许手输，不进入清单。
  */
 import { AiModelTypeEnum, AiPlatformEnum } from '@/views/ai/utils/constants'
@@ -34,8 +35,7 @@ export const AI_MODEL_PRESETS: Record<string, Record<number, AiModelPreset[]>> =
   [AiPlatformEnum.TONG_YI]: {
     [AiModelTypeEnum.CHAT]: [
       { value: 'qwen4-max', label: 'qwen4-max' },
-      { value: 'qwen3.7-plus', label: 'qwen3.7-plus（推荐）' },
-      { value: 'qwen3.8-flash', label: 'qwen3.8-flash' }
+      { value: 'qwen3.7-plus', label: 'qwen3.7-plus（推荐）' }
     ],
     [AiModelTypeEnum.EMBEDDING]: [
       { value: 'text-embedding-v4', label: 'text-embedding-v4（推荐）' },
@@ -48,6 +48,12 @@ export const AI_MODEL_PRESETS: Record<string, Record<number, AiModelPreset[]>> =
   },
   [AiPlatformEnum.DEEP_SEEK]: {
     [AiModelTypeEnum.CHAT]: [{ value: 'deepseek-v4-pro', label: 'deepseek-v4-pro' }]
+  },
+  [AiPlatformEnum.OPENAI]: {
+    [AiModelTypeEnum.CHAT]: [
+      { value: 'deepseek-v4.1-flash', label: 'deepseek-v4.1-flash' },
+      { value: 'qwen3.8-flash', label: 'qwen3.8-flash' }
+    ]
   }
 }
 

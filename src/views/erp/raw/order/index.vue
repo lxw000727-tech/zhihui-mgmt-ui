@@ -84,7 +84,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" @click="openCreate">
+        <el-button type="primary" @click="openCreate" v-hasPermi="['erp:raw-order:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 录入原始单
         </el-button>
       </el-form-item>
@@ -134,7 +134,7 @@
           <el-button
             link
             type="primary"
-           
+            v-hasPermi="['erp:raw-order:update']"
             :disabled="scope.row.status !== 0"
             @click="openRevise(scope.row)"
           >
@@ -143,7 +143,7 @@
           <el-button
             link
             type="warning"
-           
+            v-hasPermi="['erp:raw-order:close']"
             :disabled="scope.row.status === 3 || scope.row.status === 4"
             @click="handleClose(scope.row)"
           >
@@ -152,7 +152,7 @@
           <el-button
             link
             type="danger"
-           
+            v-hasPermi="['erp:raw-order:void']"
             :disabled="scope.row.status === 4"
             @click="handleVoid(scope.row)"
           >

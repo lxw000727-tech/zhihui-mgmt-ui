@@ -29,7 +29,7 @@
         <el-input v-model="generateForm.remark" placeholder="选填" class="!w-480px" />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" :loading="generating" @click="handleGenerate">
+        <el-button type="primary" :loading="generating" @click="handleGenerate" v-hasPermi="['erp:mrp:generate']">
           <Icon icon="ep:video-play" class="mr-5px" /> 执行运算
         </el-button>
         <el-button @click="loadRuns">
@@ -149,18 +149,19 @@
       </el-table-column>
       <el-table-column label="操作" align="center" width="250">
         <template #default="scope">
-          <el-button link type="primary" :disabled="scope.row.status !== 0" @click="handleSaveCount(scope.row)">
+          <el-button link type="primary" :disabled="scope.row.status !== 0" @click="handleSaveCount(scope.row)" v-hasPermi="['erp:mrp:update']">
             保存建议量
           </el-button>
           <el-button
             link
             type="success"
+            v-hasPermi="['erp:mrp:convert']"
             :disabled="scope.row.status !== 0"
             @click="convertRef.open(scope.row)"
           >
             转正式单
           </el-button>
-          <el-button link type="danger" :disabled="scope.row.status === 2" @click="handleVoid(scope.row)">
+          <el-button link type="danger" :disabled="scope.row.status === 2" @click="handleVoid(scope.row)" v-hasPermi="['erp:mrp:update']">
             作废
           </el-button>
         </template>

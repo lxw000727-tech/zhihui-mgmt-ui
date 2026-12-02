@@ -10,7 +10,7 @@
         <el-button :loading="loading" @click="loadInvoices">
           <Icon icon="ep:refresh" class="mr-5px" /> 刷新
         </el-button>
-        <el-button type="primary" @click="openRegister">
+        <el-button type="primary" @click="openRegister" v-hasPermi="['erp:finance-invoice:create']">
           <Icon icon="ep:plus" class="mr-5px" /> 登记发票
         </el-button>
       </div>
@@ -71,6 +71,7 @@
           <el-button
             link
             type="danger"
+            v-hasPermi="['erp:finance-invoice:update']"
             :disabled="scope.row.status === 1"
             @click="handleVoid(scope.row)"
           >

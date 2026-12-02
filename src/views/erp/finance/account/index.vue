@@ -80,6 +80,7 @@
         <template #default="scope">
           <el-switch
             v-model="scope.row.defaultStatus"
+            v-hasPermi="['erp:account:update']"
             :active-value="true"
             :inactive-value="false"
             @change="handleDefaultStatusChange(scope.row)"

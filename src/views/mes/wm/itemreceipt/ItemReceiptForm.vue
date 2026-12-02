@@ -98,6 +98,7 @@
       </el-button>
       <el-button
         v-if="isEditable && formData.status === MesWmItemReceiptStatusEnum.PREPARE"
+        v-hasPermi="['mes:wm-item-receipt:update']"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"

@@ -147,6 +147,7 @@
           <el-button
             link
             type="danger"
+            v-hasPermi="['erp:finance-invoice:update']"
             :disabled="scope.row.status === 1"
             @click="handleVoid(scope.row)"
           >

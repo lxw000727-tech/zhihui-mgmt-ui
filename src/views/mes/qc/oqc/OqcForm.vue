@@ -237,6 +237,7 @@
       <el-button
         @click="handleFinish"
         type="success"
+        v-hasPermi="['mes:qc-oqc:finish']"
         :disabled="formLoading"
         v-if="formType === 'update' && formData.status === MesQcStatusEnum.DRAFT"
       >

@@ -82,7 +82,7 @@
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" :loading="formLoading" @click="submitForm">确 定</el-button>
+      <el-button type="primary" :loading="formLoading" @click="submitForm" v-hasPermi="['erp:finance-invoice:create']">确 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>

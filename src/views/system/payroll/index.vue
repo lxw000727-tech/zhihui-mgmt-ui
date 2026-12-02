@@ -53,7 +53,7 @@
         </el-button>
         <el-button
           v-if="hasStatus(2)"
-          v-hasPermi="['system:hr-payroll:review']"
+          v-hasPermi="['system:hr-payroll:pay']"
           type="success"
           @click="handlePay"
         >

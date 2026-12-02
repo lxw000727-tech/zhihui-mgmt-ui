@@ -86,6 +86,7 @@
       </el-button>
       <el-button
         v-if="isEditable && formData.status === MesWmOutsourceIssueStatusEnum.PREPARE"
+        v-hasPermi="['mes:wm-outsource-issue:update']"
         @click="handleSubmit"
         type="warning"
         :disabled="formLoading"
