@@ -444,3 +444,58 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
 - 双向跳转回归：销售订单 15071 详情「来源原始单」→ `/erp/raw/order/detail/15`；原始单详情「返回」→ `/sales/raw/order`，均正常。
 - 业务账号 linjing：侧栏无 MRP/发票/原始订单（无对应授权），未强行访问；菜单可见性与授权一致，未做任何授权变更。
 - 基线：vue-tsc 30/23、eslint 8/10/3，无新增。
+
+---
+
+## ⑪ 批次 · 工程三件 / tsc 存量清理 / 附件接口验证 / 发票往来方（2026-12-02 09:4x 起）
+
+接管核对：HEAD `5abb250` = origin/main，工作区干净；基线 vue-tsc 30 条 / 23 组、eslint 8 文件 / 10 error / 3 warning。
+
+### 11.1 第一项 · ⑧二期工程三件
+
+1. **.bak 清理**：全仓 `find -iname "*.bak"` 与 `git ls-files '*.bak'` 均为 0。4 个文件
+   `src/api/mes/cal/plan/team.ts.bak`、`src/api/mes/cal/shift/index.ts.bak`、
+   `src/api/mes/dv/checkplan/machinery.ts.bak`、`src/api/mes/dv/checkplan/subject.ts.bak`
+   已在既有 commit `a56e267`（清理 .bak 残留）删除，本轮无需重复删除，也未发现引用。
+2. **README**：技术栈版本已是实际值（Vue 3.5.34 / Vite 8.1.4 / Element Plus 2.13.7 / TS 6.0.3）；
+   新增「本项目说明（拓普 ERP）」：定位、配套后端、本地启动（pnpm dev / 48082 / 租户 1 与本地关验证码）、
+   生产构建密钥门禁、无密钥口令声明。commit `32c27ca`。
+3. **生产构建默认值门禁**：新增 `scripts/check-prod-encrypt-env.mjs`，只读跟踪的 `.env` + `.env.prod`，
+   支持命令行 `VITE_*` 覆盖；`VITE_APP_API_ENCRYPT_ENABLE=true` 时若
+   `REQUEST_KEY=..._000` / `RESPONSE_KEY=..._111` 或为空则构建前失败（不打印密钥）。仅 `build:prod` 前置，其他模式不变。commit `8ab4c57`。
+   - 默认值实测：`pnpm build:prod` 在打包前被拦截，明确列出两个键。
+   - 覆盖实测：`VITE_APP_API_ENCRYPT_REQUEST_KEY=test-build-key-0001 VITE_APP_API_ENCRYPT_RESPONSE_KEY=test-build-key-0002 pnpm build:prod`
+     门禁放行，随后命中已知 rolldown panic（`compute_cross_chunk_links.rs:584`，`easeInOutCubic`），按约定记录。
+
+### 11.2 第二项 · 自研目录 vue-tsc 存量清理
+
+范围：`src/views/erp`、`src/api/erp`、`src/views/mes`、`src/api/mes` 的自研文件（AI 目录按上游处理未动）。
+修复 **9 条 / 5 文件**（全部仅类型，无运行时行为变化）：
+- `src/api/erp/stock/stock/index.ts`：`StockVO` 补可选 `productName`（列表已有返回，详情标题使用）。
+- `src/views/erp/stock/stock/index.vue`：随 VO 修复 TS2339。
+- `src/views/mes/home/HomeKpiCards.vue`：为卡片/芯片定义 `KpiCard/KpiChip` 类型，消除 union 上 `dot` 访问错误（2 条）。
+- `src/views/mes/home/index.vue`：user 类型断言取 `username`；summary 初始值补齐 5 个 VO 字段（2 条）。
+- `src/views/mes/qc/ipqc/index.vue`：`queryParams.code` 显式 `string | undefined`。
+- `src/views/mes/wm/returnsales/ReturnSalesForm.vue`：表单类型补 `erpReturnNo/erpOutNo` 可选字段（3 条）。
+结果：vue-tsc **30 → 21 条**，文件 17 → 12，身份组 23 → 16，无新增；剩余 21 条均为范围外（layout 3、ai 10、oa 3、system 5）。
+eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订单、原始订单均正常（0 错误提示）。
+
+### 11.3 第三项 · 原始订单附件接口级验证
+
+- 上传：`POST /admin-api/infra/file/upload?directory=test-next`（multipart `file`），测试文件 `TEST-NEXT-ATTACH.txt`；
+  返回 URL `http://127.0.0.1:48080/admin-api/infra/file/4/get/test-next/20261202/TEST-NEXT-ATTACH.txt`。
+- 绑定：`POST /erp/raw-order/receive` 创建 `TEST-NEXT-20261202-ATTACH`（id=22，客户 6056，行 TEST-CUST-A×1，`fileUrl=上述 URL`）。
+- 回显：`GET /erp/raw-order/get?id=22` 返回同一 `fileUrl`，行数据完整。
+- 前端一致性：`RawOrderSaveReqVO/RawOrderVO` 字段名均为 `fileUrl`；`UploadFile` 默认走 `VITE_BASE_URL+VITE_API_URL+/infra/file/upload`（server 模式），与接口一致，**零代码改动**。
+- 结论：附件字段「接口级已验」；浏览器文件选择器点选仍未验（IAB 不支持 file chooser），如实区分。
+
+### 11.4 第四项 · 发票「往来方」改后端参数（门禁通过）
+
+门禁：后端进度专节已落契约 **`counterpartyId`（Long，party_id 等值匹配）**。
+实现：发票列表「往来方」改为可搜索下拉（客户/供应商合并，value=partyId），参数 `counterpartyId` 传入分页接口；
+删除页内过滤逻辑与提示；其余筛选/分页不变。commit `ecd9636`。
+验收：
+- 选特斯拉（6056），测试用 pageSize=2：第 1 页 2 条均为特斯拉（total 4）；翻到第 2 页仍 2 条特斯拉；
+  后端日志 `finance-invoice/page` 两次请求参数均为 `{counterpartyId=6056, pageNo=1/2, pageSize=2}`。
+- 清空筛选：total 恢复 5，参数不再带 `counterpartyId`。
+- vue-tsc 21 条 / eslint 同上，无新增。

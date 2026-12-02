@@ -231,3 +231,33 @@ MRP 菜单落库后已复验：侧栏「生产制造 → MRP运算 / MRP建议�
 - vue-tsc：**30 条 / 23 组**，无新增身份；eslint：**8 文件 / 10 error / 3 warning**，与基线一致。
 - `node scripts/check-route-paths.mjs`：通过。
 - 未完成/说明：库存预警无聚合接口未展示；原始订单详情为隐藏静态路由（详情非菜单）；AI/后端本批事项不在前端范围。
+
+---
+
+## 11. 下一批（2026-12-02 09:4x）· 工程三件 / tsc 清理 / 附件验证 / 发票往来方
+
+- 接手 HEAD `5abb250`；基线 vue-tsc 30 条/23 组、eslint 8 文件/10 error/3 warning。
+- commits：`32c27ca`（README）、`8ab4c57`（生产构建门禁）、`9bbfbfe`（tsc 清理）、`ecd9636`（发票往来方）。
+
+### 11.1 ⑧二期工程三件（完成）
+- `.bak`：4 个已在既有 `a56e267` 删除，本轮复核全仓 0 个、无引用。
+- README：版本口径已与 package.json 一致；补充拓普项目说明、后端/启动/构建口径（无密钥口令）。
+- 生产构建门禁：`scripts/check-prod-encrypt-env.mjs` 仅 `build:prod` 前置，默认占位密钥直接拦截（实测失败原因明确）；命令行覆盖非默认值后放行，随后遇已知 rolldown panic（记录签名，不修工具链）。
+
+### 11.2 自研目录 vue-tsc 清理（完成）
+- 修复 9 条 / 5 文件（仅类型）：`StockVO.productName`、HomeKpiCards 芯片类型、mes 首页 username/summary 初始值、IPQC queryParams.code、ReturnSalesForm `erpReturnNo/erpOutNo`。
+- 结果：**30 → 21 条**（文件 17→12、身份组 23→16），无新增；剩余全部为范围外（layout 3、ai 10、oa 3、system 5）。
+- eslint 8/10/3 不变；dev 冒烟工作台/销售订单/原始订单正常。
+
+### 11.3 原始订单附件接口级验证（完成，零代码）
+- 实体文件上传成功并返回 URL；`receive` 新建 `TEST-NEXT-20261202-ATTACH`（id=22）绑定 `fileUrl`；`get` 回显一致。
+- 前端字段与上传地址一致，无代码改动。
+- 边界如实区分：**接口级已验；UI 文件选择器点选仍未验**（IAB 不支持 file chooser）。
+
+### 11.4 发票往来方改后端参数（完成）
+- 后端契约 `counterpartyId`（party_id 等值）；前端改下拉选择并传参，删除页内过滤与提示。
+- 验收：filter 特斯拉 6056，page1/page2 均只显示 6056（后端日志两次请求均带 `counterpartyId=6056`）；清空恢复全量 5 条。
+
+### 11.5 收尾
+- vue-tsc 21 条/16 组（无新增、只降）；eslint 8 文件/10 error/3 warning（不变）；`check-route-paths` 通过。
+- 未完成/说明：附件 UI 点选未验；剩余 tsc 均为上游目录。
