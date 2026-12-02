@@ -168,6 +168,13 @@
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
         确 定
       </el-button>
+      <el-button
+        v-if="formType === 'detail' && formData.id"
+        v-hasPermi="['erp:sale-order:query']"
+        @click="handlePrint"
+      >
+        打 印
+      </el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -293,7 +300,13 @@ const open = async (type: string, id?: number) => {
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
 
 /** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits(['success', 'print']) // success：保存成功；print：打印预览
+/** 打印预览：交由列表页的打印组件渲染，不改变详情页展示 */
+const handlePrint = () => {
+  if (formData.value.id) {
+    emit('print', formData.value.id)
+  }
+}
 const submitForm = async () => {
   // 校验表单
   await formRef.value.validate()

@@ -308,7 +308,9 @@
   </ContentWrap>
 
   <!-- 表单弹窗：添加/修改 -->
-  <SaleOrderForm ref="formRef" @success="getList" />
+  <SaleOrderForm ref="formRef" @success="getList" @print="handlePrint" />
+  <!-- 打印预览：独立视图，复用详情接口 -->
+  <SaleOrderPrintDialog ref="printRef" />
 </template>
 
 <script setup lang="ts">
@@ -317,6 +319,7 @@ import { dateFormatter2 } from '@/utils/formatTime'
 import download from '@/utils/download'
 import { SaleOrderApi, SaleOrderVO } from '@/api/erp/sale/order'
 import SaleOrderForm from './SaleOrderForm.vue'
+import SaleOrderPrintDialog from './components/SaleOrderPrintDialog.vue'
 import { ProductApi, ProductVO } from '@/api/erp/product/product'
 import { UserVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
@@ -383,6 +386,12 @@ const resetQuery = () => {
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
+}
+
+/** 打印预览（详情底部「打印」触发，复用详情接口） */
+const printRef = ref()
+const handlePrint = (id: number) => {
+  printRef.value.open(id)
 }
 
 /** 删除按钮操作 */
