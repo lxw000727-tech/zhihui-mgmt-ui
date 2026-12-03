@@ -26,9 +26,13 @@ const getList = async () => {
 
 // 获得未读消息数
 const getUnreadCount = async () => {
-  NotifyMessageApi.getUnreadNotifyMessageCount().then((data) => {
+  try {
+    const data = await NotifyMessageApi.getUnreadNotifyMessageCount()
     unreadCount.value = data
-  })
+  } catch (e) {
+    // L131：轮询失败静默，不重复弹 toast
+    console.warn('[Message] 未读消息数拉取失败，已静默:', e)
+  }
 }
 
 // 跳转我的站内信

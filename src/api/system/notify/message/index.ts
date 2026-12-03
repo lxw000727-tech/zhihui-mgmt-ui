@@ -45,5 +45,6 @@ export const getUnreadNotifyMessageList = async () => {
 
 // 获得当前用户的未读站内信数量
 export const getUnreadNotifyMessageCount = async () => {
-  return await request.get({ url: '/system/notify-message/get-unread-count' })
+  // L131：顶栏角标属后台静默轮询，失败不弹 toast
+  return await request.get({ url: '/system/notify-message/get-unread-count', silentError: true })
 }

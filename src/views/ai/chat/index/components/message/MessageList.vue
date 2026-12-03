@@ -7,99 +7,106 @@
         :key="index"
         :id="Number(item.id) > 0 ? `ai-msg-${item.id}` : undefined"
       >
-      <!-- 靠左 message：system、assistant 类型 -->
-      <div class="flex flex-row mt-50px" v-if="item.type !== 'user'">
-        <div class="avatar">
-          <el-avatar :src="roleAvatar" />
-        </div>
-        <div class="flex flex-col text-left mx-15px">
-          <div>
-            <el-text class="text-left leading-30px">{{ formatDate(item.createTime) }}</el-text>
+        <!-- 靠左 message：system、assistant 类型 -->
+        <div class="flex flex-row mt-50px" v-if="item.type !== 'user'">
+          <div class="avatar">
+            <el-avatar :src="roleAvatar" />
           </div>
-          <div
-            class="relative flex flex-col break-words bg-[var(--el-fill-color-light)] shadow-[0_0_0_1px_var(--el-border-color-light)] rounded-10px pt-10px px-10px pb-5px"
-            ref="markdownViewRef"
-          >
-            <MessageReasoning
-              :reasoning-content="item.reasoningContent || ''"
-              :content="item.content || ''"
-            />
-            <MarkdownView
-              class="text-[var(--el-text-color-primary)] text-[0.95rem]"
-              :content="item.content"
-            />
-            <MessageUserCreateCard v-if="item.card" :message="item" @onConfirmed="emits('onCardConfirmed')" />
-            <MessageFiles :attachment-urls="item.attachmentUrls" />
-            <!-- 知识引用来源不再展示（业务要求：避免无关引用干扰回答） -->
-            <!-- <MessageKnowledge v-if="item.segments" :segments="item.segments" /> -->
-            <MessageWebSearch v-if="item.webSearchPages" :web-search-pages="item.webSearchPages" />
-          </div>
-          <div class="flex flex-row mt-8px">
-            <el-tooltip content="复制回答内容" placement="bottom" :show-after="200">
-              <el-button
-                class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
-                link
-                @click="copyContent(item.content)"
-              >
-                <img class="h-20px" src="@/assets/ai/copy.svg" />
-              </el-button>
-            </el-tooltip>
-            <!-- 按业务要求：不提供单条消息删除入口，防止会话被篡改 -->
-          </div>
-        </div>
-      </div>
-      <!-- 靠右 message：user 类型 -->
-      <div class="flex flex-row-reverse justify-start mt-50px" v-if="item.type === 'user'">
-        <div class="avatar">
-          <el-avatar :src="userAvatar" />
-        </div>
-        <div class="flex flex-col text-left mx-15px">
-          <div>
-            <el-text class="text-left leading-30px">{{ formatDate(item.createTime) }}</el-text>
-          </div>
-          <!-- 附件显示行 -->
-          <div
-            v-if="item.attachmentUrls && item.attachmentUrls.length > 0"
-            class="flex flex-row-reverse mb-8px"
-          >
-            <MessageFiles :attachment-urls="item.attachmentUrls" />
-          </div>
-          <!-- 文本内容行 -->
-          <div class="flex flex-row-reverse">
+          <div class="flex flex-col text-left mx-15px">
+            <div>
+              <el-text class="text-left leading-30px">{{ formatDate(item.createTime) }}</el-text>
+            </div>
             <div
-              v-if="item.content && item.content.trim()"
-              class="text-[0.95rem] text-[var(--el-color-white)] inline bg-[var(--el-color-primary)] shadow-[0_0_0_1px_var(--el-color-primary)] rounded-10px p-10px w-auto break-words whitespace-pre-wrap"
+              class="relative flex flex-col break-words bg-[var(--el-fill-color-light)] shadow-[0_0_0_1px_var(--el-border-color-light)] rounded-10px pt-10px px-10px pb-5px"
+              ref="markdownViewRef"
             >
-              {{ item.content }}
+              <MessageReasoning
+                :reasoning-content="item.reasoningContent || ''"
+                :content="item.content || ''"
+              />
+              <MarkdownView
+                class="text-[var(--el-text-color-primary)] text-[0.95rem]"
+                :content="item.content"
+              />
+              <MessageUserCreateCard
+                v-if="item.card"
+                :message="item"
+                @onConfirmed="emits('onCardConfirmed')"
+              />
+              <MessageFiles :attachment-urls="item.attachmentUrls" />
+              <!-- 知识引用来源不再展示（业务要求：避免无关引用干扰回答） -->
+              <!-- <MessageKnowledge v-if="item.segments" :segments="item.segments" /> -->
+              <MessageWebSearch
+                v-if="item.webSearchPages"
+                :web-search-pages="item.webSearchPages"
+              />
+            </div>
+            <div class="flex flex-row mt-8px">
+              <el-tooltip content="复制回答内容" placement="bottom" :show-after="200">
+                <el-button
+                  class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
+                  link
+                  @click="copyContent(item.content)"
+                >
+                  <img class="h-20px" src="@/assets/ai/copy.svg" />
+                </el-button>
+              </el-tooltip>
+              <!-- 按业务要求：不提供单条消息删除入口，防止会话被篡改 -->
             </div>
           </div>
-          <div class="flex flex-row-reverse mt-8px">
-            <el-tooltip content="复制提问内容" placement="bottom" :show-after="200">
+        </div>
+        <!-- 靠右 message：user 类型 -->
+        <div class="flex flex-row-reverse justify-start mt-50px" v-if="item.type === 'user'">
+          <div class="avatar">
+            <el-avatar :src="userAvatar" />
+          </div>
+          <div class="flex flex-col text-left mx-15px">
+            <div>
+              <el-text class="text-left leading-30px">{{ formatDate(item.createTime) }}</el-text>
+            </div>
+            <!-- 附件显示行 -->
+            <div
+              v-if="item.attachmentUrls && item.attachmentUrls.length > 0"
+              class="flex flex-row-reverse mb-8px"
+            >
+              <MessageFiles :attachment-urls="item.attachmentUrls" />
+            </div>
+            <!-- 文本内容行 -->
+            <div class="flex flex-row-reverse">
+              <div
+                v-if="item.content && item.content.trim()"
+                class="text-[0.95rem] text-[var(--el-color-white)] inline bg-[var(--el-color-primary)] shadow-[0_0_0_1px_var(--el-color-primary)] rounded-10px p-10px w-auto break-words whitespace-pre-wrap"
+              >
+                {{ item.content }}
+              </div>
+            </div>
+            <div class="flex flex-row-reverse mt-8px">
+              <el-tooltip content="复制提问内容" placement="bottom" :show-after="200">
+                <el-button
+                  class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
+                  link
+                  @click="copyContent(item.content)"
+                >
+                  <img class="h-20px" src="@/assets/ai/copy.svg" />
+                </el-button>
+              </el-tooltip>
               <el-button
                 class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
                 link
-                @click="copyContent(item.content)"
+                @click="onRefresh(item)"
               >
-                <img class="h-20px" src="@/assets/ai/copy.svg" />
+                <el-icon size="17"><RefreshRight /></el-icon>
               </el-button>
-            </el-tooltip>
-            <el-button
-              class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
-              link
-              @click="onRefresh(item)"
-            >
-              <el-icon size="17"><RefreshRight /></el-icon>
-            </el-button>
-            <el-button
-              class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
-              link
-              @click="onEdit(item)"
-            >
-              <el-icon size="17"><Edit /></el-icon>
-            </el-button>
+              <el-button
+                class="flex bg-transparent items-center hover:cursor-pointer hover:bg-[var(--el-fill-color-lighter)]"
+                link
+                @click="onEdit(item)"
+              >
+                <el-icon size="17"><Edit /></el-icon>
+              </el-button>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
     <!-- 右侧：提问导航（对话大纲） -->
@@ -209,6 +216,7 @@ const copyContent = async (content: string) => {
 /** 删除 */
 const onDelete = async (id) => {
   // 删除 message
+  await message.delConfirm('确认删除该消息吗？')
   await ChatMessageApi.deleteChatMessage(id)
   message.success('删除成功！')
   // 回调

@@ -125,7 +125,13 @@ const refreshWatchImages = async () => {
   if (imageIds.length == 0) {
     return
   }
-  const list = (await ImageApi.getImageListMyByIds(imageIds)) as ImageVO[]
+  let list: ImageVO[]
+  try {
+    list = (await ImageApi.getImageListMyByIds(imageIds)) as ImageVO[]
+  } catch (e) {
+    console.warn('[ImageList] 轮询生成状态失败，已静默:', e)
+    return
+  }
   const newWatchImages = {}
   list.forEach((image) => {
     if (image.status === AiImageStatusEnum.IN_PROGRESS) {

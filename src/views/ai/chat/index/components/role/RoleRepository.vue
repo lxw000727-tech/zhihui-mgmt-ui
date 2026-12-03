@@ -67,6 +67,8 @@ import RoleList from './RoleList.vue'
 import ChatRoleForm from '@/views/ai/model/chatRole/ChatRoleForm.vue'
 import RoleCategoryList from './RoleCategoryList.vue'
 import { ChatRoleApi, ChatRolePageReqVO, ChatRoleVO } from '@/api/ai/model/chatRole'
+
+const message = useMessage() // 消息弹窗
 import { ChatConversationApi, ChatConversationVO } from '@/api/ai/chat/conversation'
 import { Search } from '@element-plus/icons-vue'
 import { TabsPaneContext } from 'element-plus'
@@ -174,7 +176,9 @@ const handlerAddRoleSuccess = async (_e) => {
 
 /** 删除角色 */
 const handlerCardDelete = async (role) => {
+  await message.delConfirm(`确认删除角色「${role.name || role.id}」吗？`)
   await ChatRoleApi.deleteMy(role.id)
+  message.success('删除成功')
   // 刷新数据
   await getActiveTabsRole()
 }

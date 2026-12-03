@@ -174,3 +174,20 @@
 - 门禁：改动仅 `src/views/bpm/model/index.vue`，eslint/stylelint 该文件 0；全量门禁阶段 10 复测。
 - 阶段 1 完成（1 处小修，其余记录/保留）。
 
+## 阶段 2 · 交互一致性巡检与修复（开始/结束 2026-12-03 10:09）
+
+- 加载态：对 8 个核心列表（销售订单/采购订单/产品库存/生产工单/用户管理/发票管理/采购入库/发运单）用 Playwright 延迟列表接口 2.5s 验证，表格均出现 `.el-loading-mask` 且行数 0；销售订单详情弹窗延迟 `get` 接口 2.5s，弹窗内 loading 可见。证据 `interaction-list-loading.png`。
+- 空态：销售订单搜不存在单号，`.el-table__empty-text` 显示「暂无数据」且可见；全站表格沿用 Element Plus 统一空文案，无空白无说明表格。证据 `interaction-list-empty.png`。
+- 错误提示纪律：
+  - 顶栏站内信未读数轮询：接口加 `silentError`，组件 try/catch + `console.warn`，失败不弹 toast；模拟 403 后 3s 内 toast 为 0。
+  - 顶栏邮件未读数（L131）保持静默；同样模拟 403，无 toast。
+  - AI 图片生成中列表 3s 轮询：接口加 `silentError`，轮询函数 try/catch，失败静默。
+  - 知识文档菜单直开（无 knowledgeId）原来 `message.error` 后跳转；改为页面内空态「请从知识库列表进入文档管理」，不弹错、不发无意义请求（`interaction-knowledge-empty.png`）。
+- 表单校验：销售订单新增空提交，订单时间/客户错误提示均在字段下方，文案「XX不能为空」，与全站 Element 表单口径一致。证据 `interaction-form-validation.png`。
+- 危险操作二次确认：
+  - 全量静态扫描 228 个含删除入口的文件、全部 `delete/remove/cancel/close/invalid/void` API 调用；508 处已有 confirm/delConfirm/prompt。
+  - 补齐 2 处缺失：AI 聊天单条消息删除、AI 角色仓库删除（后者补成功提示）。注：单条消息删除入口当前按业务要求隐藏，角色仓库组件当前未被路由引用，均属防御性修复。
+  - 发票作废、MRP 作废、原始单作废、收付款反审批、BPM 取消流程均已 confirm/prompt，无需补。
+- 门禁：改动文件 eslint 0 error（MessageList 仅既有 warning）；vue-tsc 21 条 / 16 组不变。
+- 阶段 2 完成。
+
