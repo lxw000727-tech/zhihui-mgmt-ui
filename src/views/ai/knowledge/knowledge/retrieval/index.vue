@@ -1,5 +1,8 @@
 <template>
-  <div class="flex gap-20px w-full">
+  <ContentWrap v-if="missingKnowledgeId">
+    <el-empty description="请从知识库列表进入召回测试" />
+  </ContentWrap>
+  <div v-else class="flex gap-20px w-full">
     <!-- 左侧输入区域 -->
     <ContentWrap class="flex-1 min-w-300px">
       <div class="mb-15px">
@@ -94,9 +97,9 @@ defineOptions({ name: 'KnowledgeDocumentRetrieval' })
 
 const message = useMessage() // 消息弹窗
 const route = useRoute() // 路由
-const router = useRouter() // 路由
 
 const loading = ref(false) // 加载状态
+const missingKnowledgeId = ref(false) // 菜单直开缺 id 时展示引导空态
 const segments = ref<any[]>([]) // 召回结果
 const queryParams = reactive({
   id: undefined,
@@ -149,10 +152,9 @@ const getKnowledgeInfo = async (id: number) => {
 
 /** 初始化 **/
 onMounted(() => {
-  // 如果知识库 ID 不存在，显示错误提示并关闭页面
+  // 知识库 ID 不存在：停留在本页展示引导空态，不弹错、不自动回退
   if (!route.query.id) {
-    message.error('知识库 ID 不存在，无法进行召回测试')
-    router.back()
+    missingKnowledgeId.value = true
     return
   }
   queryParams.id = route.query.id as any
