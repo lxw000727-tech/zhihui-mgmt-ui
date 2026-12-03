@@ -107,3 +107,10 @@
 - 复测：tsc 0 / eslint 0；build 成功；smoke 27 passed。
 - 提交：本阶段提交（package.json + lock + 进度）。
 
+## 阶段 5 · 收尾复测与总报告（2026-12-03 11:23）
+
+- 复测：`pnpm ts:check` **0 error**；`pnpm lint:eslint:check` **0 error / 0 warning**；`pnpm build:local` **成功（19.18s）**；`pnpm test:smoke` **27 passed / 0 failed（1.4m）**。
+- 抑制统计：`@ts-ignore` 0、`eslint-disable` 0、新增 any 0；生成文件 ignore 1（`src/types/auto-imports.d.ts`）。
+- 总报告：`overnight-work/final-report-frontend-gatezero.md`，含阶段结论、提交号、抑制登记、删除/升级清单、遗留与大版本待定项。
+- 阶段 5 完成。
+
