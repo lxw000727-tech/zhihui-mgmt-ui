@@ -234,3 +234,9 @@
   - 前后截图：`longlist-登录日志.png`（前）、`longlist-登录日志-after.png`（后）；另存 `longlist-操作日志.png`、`longlist-销售订单.png`。
 - 阶段 5 完成（1 处列宽/省略优化）。
 
+## 阶段 6 · AI 起草办单预填页（2026-12-03 10:31，门禁未过，跳过）
+
+- 门禁检查：`E:/xm/yudao-vue-pro/out/overnight-work/final-report-draftorder.md` **不存在**；同目录仅 platfix/recon 等报告，后端马拉松进度明确「AI 起草办单批未交付」。
+- 结论：契约缺失，按任务口径**跳过本阶段**，不凭猜接口、不新建占位页；阶段 9 不补起草链路用例。
+- 状态：未完成（缺后端最终报告与请求/响应契约；补齐后才可验收）。
+
