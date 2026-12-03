@@ -1,0 +1,51 @@
+# 前端门禁清零批 进度
+
+## 阶段 0 · 基线确认与施工图
+
+- 开工 HEAD：`218d8b7`（与任务一致）；工作区干净。
+- 实例：前端 8081（vite dev，接口指向临时 48083）；后端 48083 同 jar；用户 48082/80 未操作。
+- 基线实测：
+  - `pnpm ts:check`：**21 error / 16 组**
+  - `pnpm lint:eslint:check`：**5 文件 / 6 error / 2 warning**
+  - `pnpm test:smoke`：**27 passed / 0 failed（1.4m）**
+
+### tsc 21 条施工图
+
+| # | 文件:行 | 错误码 | 根因分类 | 处理 |
+| --- | --- | --- | --- | --- |
+| 1 | `src/layout/components/UserInfo/src/components/LockDialog.vue:25` | TS2339 username | 本地 store 用户类型缺字段（真类型错误） | 补 `username` |
+| 2 | `src/layout/components/UserInfo/src/components/LockPage.vue:26` | TS2339 username | 同上 | 同上 |
+| 3 | `src/layout/components/UserInfo/src/UserInfo.vue:29` | TS2339 username | 同上 | 同上 |
+| 4 | `src/views/ai/chat/index/components/message/ConversationOutline.vue:60` | TS6133 listRef | 历史遗留未用变量 | 删除 ref/属性 |
+| 5 | `src/views/ai/chat/index/components/message/MessageList.vue:124` | TS6133 MessageKnowledge | 功能已隐藏后的未用导入 | 删除导入 |
+| 6 | `src/views/ai/chat/index/components/message/MessageList.vue:217` | TS6133 onDelete | 删除入口已按业务隐藏，函数残留 | 删除函数与 API 导入 |
+| 7 | `src/views/ai/knowledge/knowledge/index.vue:159` | TS2339 status | 前端 VO 缺后端字段 | VO 补 `status` |
+| 8 | `src/views/ai/knowledge/knowledge/index.vue:160` | TS2339 status | 同上 | 同上 |
+| 9 | `src/views/ai/knowledge/knowledge/index.vue:168` | TS2551 embeddingModel | 前端 VO 缺后端字段 | VO 补 `embeddingModel?` |
+| 10 | `src/views/ai/knowledge/knowledge/index.vue:188` | TS2345 number\|undefined | 模板对可选预览对象取 id | handler 接受可选并 guard |
+| 11 | `src/views/ai/knowledge/knowledge/index.vue:191` | TS2345 number\|undefined | 同上 | 同上 |
+| 12 | `src/views/ai/knowledge/knowledge/index.vue:310` | TS2339 status | VO 缺字段 | VO 补 `status` |
+| 13 | `src/views/oa/attendance/record/index.vue:41` | TS2322 tag type string | 映射对象被推断为 string | `as const` 收窄 |
+| 14 | `src/views/oa/attendance/record/index.vue:59` | TS6133 getMyAttendancePage | 未用导入 | 删除 |
+| 15 | `src/views/oa/attendance/record/index.vue:63` | TS6133 message | 未用变量 | 删除 |
+| 16 | `src/views/system/mail/center/index.vue:131` | TS2353 props.value | Element Plus TreeOptionProps 无 value（本地用法过时） | 移除 value，保留 node-key |
+| 17 | `src/views/system/mail/center/index.vue:184` | TS2365 string\|number + number | v-for 索引类型宽 | `Number(i)+1` |
+| 18 | `src/views/system/payroll/index.vue:84` | TS2322 tag type string | 映射对象被推断为 string | `as const` 收窄 |
+| 19 | `src/views/system/role/index.vue:218` | TS6133 openDataPermissionForm | 未用函数（无入口） | 删除函数 |
+| 20 | `src/views/system/user/index.vue:298` | TS6133 handleDeptNodeClick | 未用函数（树选择已 change） | 删除函数 |
+| 21 | `src/views/system/user/UserForm.vue:24` | TS2322 any[]→never[] | ref 初始空数组推断 never[] | 显式 `number[]` |
+
+### eslint 8 条施工图
+
+| # | 文件:行 | 规则 | 根因 | 处理 |
+| --- | --- | --- | --- | --- |
+| 1 | `src/layout/components/AiFloatBall/index.vue:47` | vue/html-self-closing | 普通 div 自闭合 | 改显式闭合 |
+| 2 | 同上:51 | 同上 | 同上 | 同上 |
+| 3 | 同上:55 | 同上 | 同上 | 同上 |
+| 4 | `src/types/auto-imports.d.ts:1` | unused eslint-disable | unplugin 生成文件头 | 生成文件纳入 ignore（非源码） |
+| 5 | `src/views/ai/chat/index/components/conversation/ConversationList.vue:131` | vue/html-self-closing | span 自闭合 | 改显式闭合 |
+| 6 | `src/views/ai/chat/index/components/message/ConversationOutline.vue:18` | 同上 | 同上 | 同上 |
+| 7 | 同上:31 | 同上 | 同上 | 同上 |
+| 8 | `src/views/ai/chat/index/components/message/MessageList.vue:34` | vue/v-on-event-hyphenation | 组件事件驼峰 | 改 `@on-confirmed` |
+
+- 抑制登记清单：初始为空；any 新增：0；`@ts-ignore`/`eslint-disable` 新增：0。
