@@ -38,10 +38,18 @@
       </el-table-column>
       <el-table-column label="打卡状态" align="center" prop="status" width="100">
         <template #default="scope">
-          <el-tag :type="statusTagType(scope.row.status)">{{ statusText(scope.row.status) }}</el-tag>
+          <el-tag :type="statusTagType(scope.row.status)">{{
+            statusText(scope.row.status)
+          }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="打卡时间" align="center" prop="attendanceTime" :formatter="dateFormatter" width="180" />
+      <el-table-column
+        label="打卡时间"
+        align="center"
+        prop="attendanceTime"
+        :formatter="dateFormatter"
+        width="180"
+      />
       <el-table-column label="备注" align="center" prop="remark" />
     </el-table>
     <!-- 分页 -->
@@ -56,11 +64,9 @@
 
 <script setup lang="ts">
 import { dateFormatter } from '@/utils/formatTime'
-import { getAttendancePage, getMyAttendancePage, OaAttendanceVO } from '@/api/oa/attendance'
+import { getAttendancePage, OaAttendanceVO } from '@/api/oa/attendance'
 
 defineOptions({ name: 'OaAttendanceRecord' })
-
-const message = useMessage()
 
 const loading = ref(true)
 const list = ref<OaAttendanceVO[]>([])
@@ -100,8 +106,8 @@ const resetQuery = () => {
 const statusText = (status: number) =>
   ({ 1: '正常', 2: '迟到', 3: '早退', 4: '请假', 5: '出差' })[status] ?? '未知'
 
-const statusTagType = (status: number) =>
-  ({ 1: 'success', 2: 'warning', 3: 'warning', 4: 'info', 5: 'info' })[status] ?? 'info'
+const statusTagType = (status: number): 'success' | 'warning' | 'info' =>
+  (({ 1: 'success', 2: 'warning', 3: 'warning', 4: 'info', 5: 'info' }) as const)[status] ?? 'info'
 
 onMounted(() => {
   getList()

@@ -8,6 +8,8 @@ export interface KnowledgeVO {
   embeddingModelId: number // 嵌入模型编号，高质量模式时维护
   topK: number // topK
   similarityThreshold: number // 相似度阈值
+  embeddingModel?: string // 向量化模型名称
+  status: number // 是否启用：0 启用 1 停用
 }
 
 // AI 知识库 API

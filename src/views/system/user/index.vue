@@ -133,7 +133,12 @@
             min-width="90"
             :show-overflow-tooltip="true"
           />
-          <el-table-column label="职务" align="center" min-width="110" :show-overflow-tooltip="true">
+          <el-table-column
+            label="职务"
+            align="center"
+            min-width="110"
+            :show-overflow-tooltip="true"
+          >
             <template #default="scope">{{ formatPostNames(scope.row.postIds) }}</template>
           </el-table-column>
           <el-table-column label="状态" key="status">
@@ -294,12 +299,6 @@ const resetQuery = () => {
   handleQuery()
 }
 
-/** 处理部门被点击 */
-const handleDeptNodeClick = async (deptId: number | undefined) => {
-  queryParams.deptId = deptId
-  await getList()
-}
-
 // 部门树（用于筛选下拉）
 const deptList = ref<Tree[]>([])
 const loadDeptList = async () => {
@@ -437,4 +436,3 @@ onMounted(async () => {
   getList()
 })
 </script>
-

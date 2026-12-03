@@ -267,7 +267,8 @@ const handleDelete = async (id: number) => {
 
 /** 文档按钮操作 */
 const router = useRouter()
-const handleDocument = (id: number) => {
+const handleDocument = (id?: number) => {
+  if (!id) return
   router.push({
     name: 'AiKnowledgeDocument',
     query: { knowledgeId: id }
@@ -275,7 +276,8 @@ const handleDocument = (id: number) => {
 }
 
 /** 跳转到文档召回测试页面 */
-const handleRetrieval = (id: number) => {
+const handleRetrieval = (id?: number) => {
+  if (!id) return
   router.push({
     name: 'AiKnowledgeRetrieval',
     query: { id }

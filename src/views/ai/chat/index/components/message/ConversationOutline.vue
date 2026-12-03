@@ -15,11 +15,11 @@
         :class="{ 'is-active': item.id === activeId }"
         :title="item.text"
         @click="scrollToItem(item)"
-      />
+      ></span>
     </div>
 
     <!-- 展开态：显示完整提问列表，当前条目加粗 + 右侧短横线 -->
-    <div v-show="hovered" class="ai-outline__list" ref="listRef">
+    <div v-show="hovered" class="ai-outline__list">
       <div
         v-for="item in items"
         :key="item.id"
@@ -28,7 +28,7 @@
         @click="scrollToItem(item)"
       >
         <span class="ai-outline__text">{{ item.text }}</span>
-        <span class="ai-outline__dash" />
+        <span class="ai-outline__dash"></span>
       </div>
     </div>
   </div>
@@ -57,7 +57,6 @@ const props = defineProps({
 
 /** 鼠标悬停时展开完整列表 */
 const hovered = ref(false)
-const listRef = ref<HTMLElement>()
 const activeId = ref<number>(-1)
 
 /** 只取「我」的提问，作为大纲条目 */
@@ -98,8 +97,7 @@ const scrollToItem = (item: { id: number; text: string }) => {
   if (!el || !c) {
     return
   }
-  const offset =
-    el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 16
+  const offset = el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 16
   c.scrollTo({ top: Math.max(offset, 0), behavior: 'smooth' })
   activeId.value = item.id
   // 短暂高亮该条消息，方便定位

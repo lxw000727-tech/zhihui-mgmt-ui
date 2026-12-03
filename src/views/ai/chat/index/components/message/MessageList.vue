@@ -31,7 +31,7 @@
               <MessageUserCreateCard
                 v-if="item.card"
                 :message="item"
-                @onConfirmed="emits('onCardConfirmed')"
+                @on-confirmed="emits('onCardConfirmed')"
               />
               <MessageFiles :attachment-urls="item.attachmentUrls" />
               <!-- 知识引用来源不再展示（业务要求：避免无关引用干扰回答） -->
@@ -121,7 +121,6 @@
 import { PropType } from 'vue'
 import { formatDate } from '@/utils/formatTime'
 import MarkdownView from '@/components/MarkdownView/index.vue'
-import MessageKnowledge from './MessageKnowledge.vue'
 import MessageReasoning from './MessageReasoning.vue'
 import MessageFiles from './MessageFiles.vue'
 import MessageWebSearch from './MessageWebSearch.vue'
@@ -129,7 +128,7 @@ import MessageUserCreateCard from './MessageUserCreateCard.vue'
 import ConversationOutline from './ConversationOutline.vue'
 import { useClipboard } from '@vueuse/core'
 import { ArrowDownBold, Edit, RefreshRight } from '@element-plus/icons-vue'
-import { ChatMessageApi, ChatMessageVO } from '@/api/ai/chat/message'
+import { ChatMessageVO } from '@/api/ai/chat/message'
 import { ChatConversationVO } from '@/api/ai/chat/conversation'
 import { useUserStore } from '@/store/modules/user'
 import userAvatarDefaultImg from '@/assets/imgs/avatar.gif'
@@ -211,16 +210,6 @@ defineExpose({ scrollToBottom, handlerGoTop }) // 提供方法给 parent 调用
 const copyContent = async (content: string) => {
   await copy(content)
   message.success('复制成功！')
-}
-
-/** 删除 */
-const onDelete = async (id) => {
-  // 删除 message
-  await message.delConfirm('确认删除该消息吗？')
-  await ChatMessageApi.deleteChatMessage(id)
-  message.success('删除成功！')
-  // 回调
-  emits('onDeleteSuccess')
 }
 
 /** 刷新 */

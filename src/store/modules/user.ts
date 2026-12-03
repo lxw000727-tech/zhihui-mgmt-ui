@@ -11,6 +11,7 @@ interface UserVO {
   id: number
   avatar: string
   nickname: string
+  username: string
   deptId: number
 }
 
@@ -31,6 +32,7 @@ export const useUserStore = defineStore('admin-user', {
       id: 0,
       avatar: '',
       nickname: '',
+      username: '',
       deptId: 0
     }
   }),
@@ -99,6 +101,7 @@ export const useUserStore = defineStore('admin-user', {
         id: 0,
         avatar: '',
         nickname: '',
+        username: '',
         deptId: 0
       }
     }

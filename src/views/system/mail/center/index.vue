@@ -7,12 +7,7 @@
         <el-radio-button value="sent">已发送</el-radio-button>
         <el-radio-button value="draft">草稿箱</el-radio-button>
       </el-radio-group>
-      <el-button
-        v-hasPermi="['system:mail:create']"
-        type="primary"
-        plain
-        @click="openCompose()"
-      >
+      <el-button v-hasPermi="['system:mail:create']" type="primary" plain @click="openCompose()">
         <Icon icon="ep:plus" class="mr-3px" /> 写邮件
       </el-button>
     </div>
@@ -71,7 +66,12 @@
           >
             转发
           </el-button>
-          <el-button link type="danger" v-hasPermi="['system:mail:delete']" @click="handleDelete(row)">
+          <el-button
+            link
+            type="danger"
+            v-hasPermi="['system:mail:delete']"
+            @click="handleDelete(row)"
+          >
             删除
           </el-button>
         </template>
@@ -110,7 +110,9 @@
           :file-list="fileList"
           multiple
         >
-          <el-button type="primary" plain><Icon icon="ep:upload" class="mr-3px" /> 上传附件</el-button>
+          <el-button type="primary" plain
+            ><Icon icon="ep:upload" class="mr-3px" /> 上传附件</el-button
+          >
           <template #tip>
             <div class="el-upload__tip">文档 / 材料 / 报表均可，单个文件不超过 16MB</div>
           </template>
@@ -128,7 +130,7 @@
             <el-tree-select
               v-model="formData.deptIds"
               :data="deptTree"
-              :props="{ label: 'name', value: 'id', children: 'children' }"
+              :props="{ label: 'name', children: 'children' }"
               node-key="id"
               multiple
               check-strictly
@@ -181,7 +183,7 @@
         <div class="mb-4px font-bold">附件：</div>
         <div v-for="(a, i) in detail.attachments" :key="i">
           <el-link type="primary" :href="a" target="_blank">
-            <Icon icon="ep:paperclip" class="mr-2px" />附件{{ i + 1 }}
+            <Icon icon="ep:paperclip" class="mr-2px" />附件{{ Number(i) + 1 }}
           </el-link>
         </div>
       </div>
@@ -263,22 +265,35 @@ const rules = {
   subject: [{ required: true, message: '主题不能为空', trigger: 'blur' }]
 }
 
-const typeTag = (type: number) => (type === 2 ? 'warning' : type === 3 ? 'success' : type === 4 ? 'danger' : 'primary')
+const typeTag = (type: number) =>
+  type === 2 ? 'warning' : type === 3 ? 'success' : type === 4 ? 'danger' : 'primary'
 
 const getList = async () => {
   loading.value = true
   try {
     if (activeTab.value === 'inbox') {
-      const data = await MailApi.getInboxPage({ pageNo: pageNo.value, pageSize: pageSize.value, type: queryType.value })
+      const data = await MailApi.getInboxPage({
+        pageNo: pageNo.value,
+        pageSize: pageSize.value,
+        type: queryType.value
+      })
       list.value = data.list
       total.value = data.total
     } else if (activeTab.value === 'sent') {
-      const data = await MailApi.getSentPage({ pageNo: pageNo.value, pageSize: pageSize.value, type: queryType.value })
+      const data = await MailApi.getSentPage({
+        pageNo: pageNo.value,
+        pageSize: pageSize.value,
+        type: queryType.value
+      })
       list.value = data.list
       total.value = data.total
     } else {
       // 草稿箱：从已发送里筛 status=0
-      const data = await MailApi.getSentPage({ pageNo: pageNo.value, pageSize: pageSize.value, type: queryType.value })
+      const data = await MailApi.getSentPage({
+        pageNo: pageNo.value,
+        pageSize: pageSize.value,
+        type: queryType.value
+      })
       list.value = data.list.filter((r: any) => r.status === 0)
       total.value = list.value.length
     }
@@ -326,10 +341,17 @@ const openCompose = async (row?: any) => {
     formData.value.type = d.type
     formData.value.subject = 'FWD：' + d.subject
     formData.value.content =
-      '<p>---------- 原邮件 ----------</p><p>发件人：' + d.senderName + ' · ' +
-      formatDate(d.sendTime) + '</p>' + (d.content || '')
+      '<p>---------- 原邮件 ----------</p><p>发件人：' +
+      d.senderName +
+      ' · ' +
+      formatDate(d.sendTime) +
+      '</p>' +
+      (d.content || '')
     formData.value.attachments = d.attachments || []
-    fileList.value = (d.attachments || []).map((a: string, i: number) => ({ name: '附件' + (i + 1), url: a }))
+    fileList.value = (d.attachments || []).map((a: string, i: number) => ({
+      name: '附件' + (i + 1),
+      url: a
+    }))
     attachmentUrls.value = d.attachments || []
   }
   composeVisible.value = true
@@ -357,7 +379,11 @@ const handleSaveDraft = async () => {
 /** 发送 */
 const handleSend = async () => {
   await formRef.value?.validate()
-  if (!formData.value.userIds?.length && !formData.value.deptIds?.length && !formData.value.sendAll) {
+  if (
+    !formData.value.userIds?.length &&
+    !formData.value.deptIds?.length &&
+    !formData.value.sendAll
+  ) {
     message.error('请至少选择一种收件范围（人员 / 部门 / 全员）')
     return
   }

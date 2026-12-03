@@ -23,7 +23,12 @@
               clearable
               @update:model-value="(val) => (formData.postIds = val ? [val] : [])"
             >
-              <el-option v-for="item in postList" :key="item.id" :label="item.name" :value="item.id!" />
+              <el-option
+                v-for="item in postList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id!"
+              />
             </el-select>
           </el-form-item>
         </el-col>
@@ -65,7 +70,12 @@
         <el-col :span="12">
           <el-form-item label="用户角色" prop="roleIds">
             <el-select v-model="formData.roleIds" multiple placeholder="请选择角色">
-              <el-option v-for="item in roleList" :key="item.id" :label="item.name" :value="item.id!" />
+              <el-option
+                v-for="item in roleList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id!"
+              />
             </el-select>
           </el-form-item>
         </el-col>
@@ -88,7 +98,6 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { CommonStatusEnum } from '@/utils/constants'
 import { defaultProps, handleTree } from '@/utils/tree'
 import * as RoleApi from '@/api/system/role'
@@ -113,8 +122,8 @@ const formData = ref({
   username: '',
   password: '',
   status: CommonStatusEnum.ENABLE,
-  roleIds: [],
-  postIds: []
+  roleIds: [] as number[],
+  postIds: [] as number[]
 })
 const formRules = reactive<FormRules>({
   username: [{ required: true, message: '登录账号不能为空', trigger: 'blur' }],
@@ -186,8 +195,8 @@ const resetForm = () => {
     username: '',
     password: '',
     status: CommonStatusEnum.ENABLE,
-    roleIds: [],
-    postIds: []
+    roleIds: [] as number[],
+    postIds: [] as number[]
   }
   formRef.value?.resetFields()
 }

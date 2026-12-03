@@ -152,8 +152,8 @@ const hasStatus = (status: number) => {
 
 const statusName = (s: number) =>
   ({ 0: '草稿', 1: '待财务复核', 2: '待发放', 3: '已发放' })[s] || '未知'
-const statusTagType = (s: number) =>
-  ({ 0: 'info', 1: 'warning', 2: 'primary', 3: 'success' })[s] || 'info'
+const statusTagType = (s: number): 'info' | 'warning' | 'primary' | 'success' =>
+  (({ 0: 'info', 1: 'warning', 2: 'primary', 3: 'success' }) as const)[s] || 'info'
 
 /** 加载当月工资表与状态汇总 */
 const reload = async () => {
@@ -184,7 +184,9 @@ const handleSubmit = async () => {
 
 /** 财务复核 */
 const handleReview = async (pass: boolean) => {
-  await message.confirm(pass ? `确认复核通过 ${month.value} 工资表？` : `确认驳回 ${month.value} 工资表回草稿？`)
+  await message.confirm(
+    pass ? `确认复核通过 ${month.value} 工资表？` : `确认驳回 ${month.value} 工资表回草稿？`
+  )
   await HrPayrollApi.reviewMonth(month.value, pass)
   message.success(pass ? '复核通过，待发放' : '已驳回至草稿')
   await reload()
