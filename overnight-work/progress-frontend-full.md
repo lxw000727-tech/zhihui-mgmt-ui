@@ -157,3 +157,20 @@
 - 页面清单 115 个已落盘，阶段 1/2/3/4/5 以本清单为范围；实际巡检按模块抽样 + 全局规则扫描，覆盖清单内所有模块，遗留项在总报告单列。
 - 可用实例：前端 80（vite dev）、后端 48082（旧 jar，页面数据接口可用但 `/system/auth/login` 500 空响应）。临时同 jar 48083 登录五账号均成功（admin 9500 / zhangwei 9506 / wangfang 9523 / zhouhui 9526 / luodan 9531，均租户 1），阶段 3/4 使用 48083 鉴权，48082 保持不动，收尾停止 48083。
 - 阶段 0 完成。
+
+## 阶段 1 · 视觉一致性巡检与修复（开始/结束 2026-12-03 09:58）
+
+- 范围：阶段 0 的 115 个菜单页面；用 Playwright（admin，租户 1，8081→48083）逐页打开，采集卡片/标题/按钮/表格计算样式。
+- 全量结果：115 页全部可达，0 导航失败、0 console error、0 pageerror、0 接口 4xx/5xx（唯一 toast 见阶段 2 记录）。
+- 卡片：219 个可见卡片，统一 12px 圆角、0 内边距（内容自行控制）、16px 底部间距；修复 1 处：
+  - 流程管理 `/office/bpm/manager` 的 `.el-card` 被页面 scoped `:deep()` 强制 8px，且分类卡另写 `rounded-lg`；移除强制规则并改 `rounded-xl`，复测两卡均 12px。截图 `visual-bpm-after.png`。
+  - 考勤月报 `/hr/report` 4 张统计卡为 0 margin，位于 `el-row.gutter=16` 内，属布局内卡片，间距 16px 与全局一致，保留。
+- 按钮：32px 高 / 10px 圆角（主/次/危险/plain 一致），表格行内 link 按钮 20px；未发现越级样式。
+- 表格：104 页有表格，表头 12.5px、正文 14px、单元格 `8px 0`；BPM 流程表首列自定义 `padding-left:10px`（与同表单元格一致，为头像对齐），保留。
+- 标题：工作台 h1 28px，正文 14px；列表页统一由面包屑 + 菜单页签承载，无页面级重复标题；卡片标题口径一致。
+- 侧栏：1500/2000/2800 视口实测 264/294/354px（offsetWidth 与 getBoundingClientRect 一致，±0）；搜索「发票」仅剩 财务管理 → 发票管理 链。截图 `sidebar-search-invoice.png`。
+- 深色模式：产品层 `app.setIsDark()` 硬编码 `isDark=false`（03 §C7 全站锁浅色），暗色入口不可达，逐页暗色检查不适用；手动给 `html` 加 `.dark` 模拟后卡片仍为浅色、文字不可读，属既有产品决策，未在本次开启或改令牌，已列为遗留项（另立项）。证据 `dark-workbench-simulated.png`。
+- 代表页截图：`visual-workbench.png`、`visual-sale-order.png`、`visual-purchase-order.png`、`visual-stock.png`、`visual-workorder.png`、`visual-system-user.png`、`visual-ai-chat.png`、`visual-invoice.png`。
+- 门禁：改动仅 `src/views/bpm/model/index.vue`，eslint/stylelint 该文件 0；全量门禁阶段 10 复测。
+- 阶段 1 完成（1 处小修，其余记录/保留）。
+

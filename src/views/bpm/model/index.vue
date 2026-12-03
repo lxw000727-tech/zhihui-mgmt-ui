@@ -74,7 +74,7 @@
       >
         <template #item="{ element }">
           <ContentWrap
-            class="rounded-lg transition-all duration-300 ease-in-out hover:shadow-xl"
+            class="rounded-xl transition-all duration-300 ease-in-out hover:shadow-xl"
             v-loading="loading"
             :body-style="{ padding: 0 }"
             :key="element.id"
@@ -218,10 +218,6 @@ onActivated(() => {
 :deep() {
   .el-table--fit .el-table__inner-wrapper::before {
     height: 0;
-  }
-
-  .el-card {
-    border-radius: 8px;
   }
 
   .el-form--inline .el-form-item {
