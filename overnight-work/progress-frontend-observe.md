@@ -25,3 +25,20 @@
   - zhangwei 直达：403 空态，无 notification、无 console error。
 - 截图：`ai-audit-admin.png`、`ai-audit-zhangwei.png`、`ai-audit-range-change.png`。
 - 冒烟：`tests/smoke/ai-audit.spec.ts` 2 条，专项 3 passed（含 setup）；全量待阶段收尾。
+
+## 阶段 2 · 对账处置按钮（写操作）
+
+- 契约：`PUT /erp/stock-recon/disposition`，body `{id,status(1确认/2忽略),remark}`，权限 `erp:stock-recon:dispose`；错误码 1030606001。
+- 前端：
+  - `recon.ts` 补 status/handlerId/handleTime/handleRemark 字段与 `disposeStockRecon`（silentError + rejectWithCode）。
+  - 对账页补状态列、处置信息列（处置人/时间/备注），待处理行显示「确认」「忽略」；`canDispose` 按权限隐藏整列。
+  - 确认弹窗展示批次、产品/仓库、台账/计算/差额、目标状态，可填备注；确认按钮 loading、防重复。
+  - 成功刷新；捕获 1030606001 → message.warning「该差异已被处置」并刷新；其他错误显示后端 message。
+  - 处置人字段接口只给 handlerId，页面用用户简单列表解析昵称，取不到时显示「用户#id」，不编造姓名。
+- 实测（hejun/wh_manager，48086/8084）：
+  - 插入 3 条租户1待处理测试差异 5/6/7/8；B(id6) 确认 → 已确认 + 何俊 + 备注；C(id7) 忽略 → 已忽略；列表真实刷新。
+  - 冲突：D(id8) 打开确认框后外部先处置，再确认 → 后端 1030606001 → 提示「该差异已被处置」，列表刷新为已确认（截图 `recon-disposition-conflict.png`）。
+  - zhangwei/wangfang（无 dispose 权限）页面无「确认/忽略」按钮、无操作列；因无 `erp:stock:query` 数据请求返回 403，出现既有全局权限 notification（不影响按钮显隐结论）。
+- 截图：`recon-disposition-list.png`、`recon-disposition-done.png`、`recon-disposition-conflict.png`。
+- 冒烟：`recon.spec.ts` 新增「处置操作按权限显隐」；专项 4 passed。
+

@@ -8,7 +8,7 @@ test('库存对账差异：列表、批次筛选与空态', async ({ page }) => 
   const totalText = await total.innerText()
   const totalCount = Number(totalText.match(/\d+/)?.[0] || 0)
   expect(totalCount).toBeGreaterThan(0)
-  await expect(page.locator('.el-table__body')).toContainText('台账值')
+  await expect(page.locator('.el-table__body')).toContainText('数量对账')
 
   // 用当前首行批次做精确筛选，避免测试依赖固定批次/固定记录数
   const firstRow = page.locator('.el-table__body tr').first()
@@ -34,4 +34,29 @@ test('产品库存可进入对账差异页', async ({ page }) => {
   await page.getByRole('button', { name: /对账差异/ }).click()
   await expect(page).toHaveURL(/\/warehouse\/query\/stock-recon/)
   await expect(page.locator('.el-table')).toBeVisible()
+})
+
+test('对账处置操作按权限显隐', async ({ page, browser }) => {
+  await page.goto('/warehouse/query/stock-recon')
+  await expect(page.getByRole('columnheader', { name: '状态' })).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: '处置信息' })).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: '操作' })).toBeVisible()
+
+  const baseURL = process.env.SMOKE_BASE_URL || 'http://localhost:8084'
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    storageState: { cookies: [], origins: [] }
+  })
+  const noPermPage = await context.newPage()
+  await noPermPage.goto(`${baseURL}/login`)
+  await noPermPage.getByPlaceholder('请输入用户名').fill('zhangwei')
+  await noPermPage.getByPlaceholder('请输入密码').fill('123456')
+  await noPermPage.getByRole('button', { name: '登录' }).click()
+  await noPermPage.waitForURL((url) => !url.pathname.includes('/login'))
+  await noPermPage.goto(`${baseURL}/warehouse/query/stock-recon`)
+  await expect(noPermPage.getByRole('columnheader', { name: '状态' })).toBeVisible()
+  await expect(noPermPage.getByRole('button', { name: '确认', exact: true })).toHaveCount(0)
+  await expect(noPermPage.getByRole('button', { name: '忽略', exact: true })).toHaveCount(0)
+  await expect(noPermPage.getByRole('columnheader', { name: '操作' })).toHaveCount(0)
+  await context.close()
 })

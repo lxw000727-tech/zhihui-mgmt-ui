@@ -13,6 +13,10 @@ export interface StockReconDiffVO {
   checkTime: string
   remark?: string
   createTime?: string
+  status?: number
+  handlerId?: number
+  handleTime?: string
+  handleRemark?: string
 }
 
 export interface StockReconPageReqVO {
@@ -27,4 +31,20 @@ export interface StockReconPageReqVO {
 /** 对账差异分页（只读；权限 erp:stock:query） */
 export const getStockReconPage = (params: StockReconPageReqVO) => {
   return request.get({ url: '/erp/stock-recon/page', params })
+}
+
+export interface StockReconDisposeReqVO {
+  id: number
+  status: 1 | 2
+  remark?: string
+}
+
+/** 处置差异（仅待处理可流转；权限 erp:stock-recon:dispose） */
+export const disposeStockRecon = (data: StockReconDisposeReqVO) => {
+  return request.put({
+    url: '/erp/stock-recon/disposition',
+    data,
+    silentError: true,
+    rejectWithCode: true
+  })
 }
