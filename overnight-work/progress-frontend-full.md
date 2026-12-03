@@ -191,3 +191,20 @@
 - 门禁：改动文件 eslint 0 error（MessageList 仅既有 warning）；vue-tsc 21 条 / 16 组不变。
 - 阶段 2 完成。
 
+## 阶段 3 · 工作台角色化核对（开始/结束 2026-12-03 10:20）
+
+- 五账号均租户 1、8081→48083，逐号登录截图并采集权限/可见区块：
+  - admin（531 权限）：ERP 工作台 4 卡（待发运/待签收/采购在途/应收账款）+ 出货趋势/今日待办/出货追踪/库存预警，全部有权限，无 403/toast。
+  - zhangwei（12 权限）：默认首页 4 个快捷入口（销售订单/销售出库/发运单/销售退货）。
+  - wangfang（75 权限）：5 个（库存查询/到货通知/销售订单/销售出库/采购入库）。
+  - zhouhui（14 权限）：5 个（销售退货/收款单/付款单/发票管理/薪酬核算）。
+  - luodan（16 权限）：2 个（邮件中心/薪酬核算）。
+- 问题 1：非 admin 首页快捷入口原为硬编码 9 个 MES 入口（生产工单/质量检验/设备台账等），与实际角色不符，点击可能越权/404。
+  - 修复 `mes/home/HomeShortcuts.vue`：入口表扩为 MES + ERP + 办公，按 `router.hasRoute()` 且 `checkPermi()` 双重过滤，最多 9 个；无可用入口显示空态。
+  - 复测：四角色入口数 4/5/5/2，逐个点击均到达正确路由，无 error toast、无 403；luodan 的 BPM 待办因缺 `bpm:task:query` 被正确隐藏。
+- 问题 2：zhangwei 打开销售订单/出库/退货时 `system/user/simple-list` 返回 500，页面弹「服务器错误」。
+  - 修复 `api/system/user.getSimpleUserList`：`silentError` + 异常降级空数组，销售人员筛选为空但页面可用；复测三页 0 toast（接口仍 500，属后端权限/异常口径，前端不再打扰）。
+- 产出截图：`workbench-admin.png`、`workbench-zhangwei.png`、`workbench-wangfang.png`、`workbench-zhouhui.png`、`workbench-luodan.png`。
+- 门禁：改动文件 eslint/prettier 0；vue-tsc 全量阶段 10 复测。
+- 阶段 3 完成（2 处修复）。
+

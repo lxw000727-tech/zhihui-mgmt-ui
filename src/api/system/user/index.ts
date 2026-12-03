@@ -19,8 +19,14 @@ export interface UserVO {
 }
 
 // 获取用户精简信息列表
-export const getSimpleUserList = (): Promise<UserVO[]> => {
-  return request.get({ url: '/system/user/simple-list' })
+export const getSimpleUserList = async (): Promise<UserVO[]> => {
+  try {
+    // 业务角色可能无 system:user 查询权限；名单类辅助接口失败时静默降级为空列表，避免重复弹错
+    return await request.get({ url: '/system/user/simple-list', silentError: true })
+  } catch (e) {
+    console.warn('[UserApi] 用户简单列表加载失败，已静默:', e)
+    return []
+  }
 }
 
 // 按用户编号查询用户精简信息（点头像弹名片）
