@@ -128,7 +128,7 @@
                 <el-icon class="ai-search-snippet__icon">
                   <Icon :icon="msg.type === 'user' ? 'ep:user' : 'ep:chat-dot-round'" :size="11" />
                 </el-icon>
-                <span class="ai-search-snippet__text" v-html="highlightKeyword(buildSnippet(msg.content))" />
+                <span class="ai-search-snippet__text" v-html="highlightKeyword(buildSnippet(msg.content))"></span>
               </div>
             </div>
           </div>

@@ -59,3 +59,16 @@
 - 抑制：0；新增 any：0。
 - 提交：`2856af5`。
 
+## 阶段 2 · eslint 清零（2026-12-03 10:58）
+
+- 修复剩余 6 error / 2 warning：
+  - AiFloatBall 3 个 `div` 自闭合 → 显式闭合；
+  - ConversationList 1 个 `span` 自闭合 → 显式闭合；
+  - ConversationOutline 2 个 `span` 自闭合 → 显式闭合（随阶段 1 文件提交）；
+  - MessageList `@onConfirmed` → `@on-confirmed`（随阶段 1 文件提交）；
+  - `src/types/auto-imports.d.ts` 为 unplugin 自动生成文件（含 `/* eslint-disable */` 头），与既有 `auto-components.d.ts` 同口径纳入 eslint `ignores`，不参与源码 lint；不是源码规则关闭，也不是整目录排除。
+- 复测：`pnpm lint:eslint:check` **0 error / 0 warning**；`pnpm ts:check` 仍 **0 error**。
+- 冒烟：`pnpm test:smoke` **27 passed / 0 failed（1.3m）**。
+- 抑制登记：0；配置忽略：仅 1 个自动生成 d.ts。
+- 提交：本阶段提交（见 git log）。
+

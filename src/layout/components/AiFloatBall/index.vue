@@ -44,15 +44,15 @@
       <div
         class="ai-float-panel__resize ai-float-panel__resize--left"
         @pointerdown.stop="onResizeStart($event, 'left')"
-      />
+      ></div>
       <div
         class="ai-float-panel__resize ai-float-panel__resize--bottom"
         @pointerdown.stop="onResizeStart($event, 'bottom')"
-      />
+      ></div>
       <div
         class="ai-float-panel__resize ai-float-panel__resize--corner"
         @pointerdown.stop="onResizeStart($event, 'corner')"
-      />
+      ></div>
 
       <div class="ai-float-panel__body">
         <AiChat v-if="visible" />

@@ -17,6 +17,8 @@ export default tseslint.config(
       'test/unit/coverage/',
       'node_modules/',
       'src/main.ts',
+      // 自动生成类型文件（unplugin 生成，含 eslint-disable 头，不参与源码 lint）
+      'src/types/auto-imports.d.ts',
       'src/types/auto-components.d.ts',
       'src/components/Tinyflow/ui/**'
     ]
