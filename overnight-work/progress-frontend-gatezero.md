@@ -49,3 +49,13 @@
 | 8 | `src/views/ai/chat/index/components/message/MessageList.vue:34` | vue/v-on-event-hyphenation | 组件事件驼峰 | 改 `@on-confirmed` |
 
 - 抑制登记清单：初始为空；any 新增：0；`@ts-ignore`/`eslint-disable` 新增：0。
+
+## 阶段 1 · vue-tsc 清零（第 1 轮结束 2026-12-03 10:56）
+
+- 逐项修复阶段 0 清单 1–21：store 用户类型补 `username`；知识库 VO 补 `status`/`embeddingModel` 并 guard 可选 id；考勤/薪资 tag 类型 `as const`；邮件 tree-select 去 `props.value`、索引 `Number()`；删未用变量/导入/函数；UserForm 空数组显式 `number[]`。
+- 复测：`pnpm ts:check` **0 error / 0 组**。
+- eslint：6 error → **4 error / 1 warning**（剩余为阶段 2 的自闭合标签与生成文件头，未在本阶段提前处理）。
+- 冒烟：`pnpm test:smoke` **27 passed / 0 failed（1.5m）**。
+- 抑制：0；新增 any：0。
+- 提交：`2856af5`。
+
