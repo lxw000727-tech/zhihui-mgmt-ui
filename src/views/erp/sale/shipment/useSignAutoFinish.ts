@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import type { ShipmentSignItemRowVO } from './types'
 
 /** 单行是否签满：已签 + 本次签收 + 已拒 + 本次拒收 = 发运数量 */
-export const isSignRowFilled = (row: ShipmentSignItemRowVO) =>
+const isSignRowFilled = (row: ShipmentSignItemRowVO) =>
   Math.abs(
     Number(row.signedCount ?? 0) +
       Number(row.nowSigned ?? 0) +
@@ -12,7 +12,7 @@ export const isSignRowFilled = (row: ShipmentSignItemRowVO) =>
   ) <= 1e-6
 
 /** 全部签满：有明细且每一行都签满 */
-export const isSignItemsAllFilled = (items: ShipmentSignItemRowVO[]) =>
+const isSignItemsAllFilled = (items: ShipmentSignItemRowVO[]) =>
   items.length > 0 && items.every(isSignRowFilled)
 
 /**

@@ -232,12 +232,6 @@ export const MesProWorkRecordTypeEnum = {
   CLOCK_OUT: 2 // 下工
 }
 
-/** MES 生产报工类型枚举 */
-export const MesProFeedbackTypeEnum = {
-  SELF: 1, // 自行报工
-  UNIFIED: 2 // 统一报工
-}
-
 /** MES 到货通知单状态枚举 */
 export const MesWmArrivalNoticeStatusEnum = {
   PREPARE: MesOrderStatusConstants.DRAFT,
@@ -288,14 +282,6 @@ export const MesWmStockTakingTaskStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED
 }
 
-/** MES 盘点任务行状态枚举 */
-export const MesWmStockTakingTaskLineStatusEnum = {
-  UNCOUNTED: 0,
-  NORMAL: 1,
-  GAIN: 2,
-  LOSS: 3
-}
-
 /** MES 盘点方案参数类型枚举 */
 export const MesWmStockTakingParamTypeEnum = {
   WAREHOUSE: 102,
@@ -304,15 +290,6 @@ export const MesWmStockTakingParamTypeEnum = {
   ITEM: 600,
   BATCH: 107,
   QUALITY_STATUS: 900
-}
-
-/** MES 外协入库单状态枚举 */
-export const MesWmOutsourceRecptStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  APPROVED: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
 }
 
 /** MES 生产领料出库单状态枚举 */
@@ -361,13 +338,6 @@ export const MesWmReturnIssueStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED
 }
 
-/** MES 生产入库单状态枚举 */
-export const MesWmProductProduceStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED
-}
-
 /** MES 产品入库单状态枚举 */
 export const MesWmProductReceiptStatusEnum = {
   PREPARE: MesOrderStatusConstants.DRAFT,
@@ -395,12 +365,6 @@ export const MesWmSalesNoticeStatusEnum = {
   APPROVED: MesOrderStatusConstants.APPROVED, // 待出库（审核通过）
   FINISHED: MesOrderStatusConstants.FINISHED // 已完成（出库闭环）
 }
-
-/** MES 仓库常量 */
-export const MesWmWarehouseConstants = {
-  /** 虚拟线边仓编码关键字（对应后端 MesWmWarehouseDO.WIP_VIRTUAL_WAREHOUSE） */
-  WIP_VIRTUAL: 'WIP_VIRTUAL'
-} as const
 
 /** MES 装箱单状态枚举 */
 export const MesWmPackageStatusEnum = {
@@ -431,12 +395,6 @@ export const MesAutoCodePartTypeEnum = {
   DATE: 2, // 当前日期
   FIX: 3, // 固定字符
   SERIAL: 4 // 流水号
-}
-
-/** MES 编码规则补齐方式枚举 */
-export const MesAutoCodePaddedMethodEnum = {
-  LEFT: 1, // 左补齐
-  RIGHT: 2 // 右补齐
 }
 
 /** MES 自动编码规则 Code 枚举 */

@@ -72,3 +72,15 @@
 - 抑制登记：0；配置忽略：仅 1 个自动生成 d.ts。
 - 提交：本阶段提交（见 git log）。
 
+## 阶段 3 · 死代码与未用导出清扫（2026-12-03 11:11）
+
+- 范围：仅 `src/views/erp`、`src/views/mes`、`src/views/oa`、`src/components` 自研目录；全仓文本搜索确认零引用。
+- 删除：
+  1. `src/views/erp/home/components/TimeSummaryChart.vue`：全仓 0 引用，组件名仍为上游 `MemberStatisticsCard`，属初始快照遗留。
+  2. `src/views/mes/utils/constants.ts` 6 个零引用导出：`MesProFeedbackTypeEnum`、`MesWmStockTakingTaskLineStatusEnum`、`MesWmOutsourceRecptStatusEnum`、`MesWmProductProduceStatusEnum`、`MesWmWarehouseConstants`、`MesAutoCodePaddedMethodEnum`。
+  3. `src/views/erp/sale/shipment/useSignAutoFinish.ts` 的 `isSignRowFilled`、`isSignItemsAllFilled` 去掉 `export`（仅文件内使用，保留实现）。
+- 保留：`MesBizTypeEnum`/`MesOrderStatusConstants` 虽无外部引用，但被同文件其他枚举依赖，不删；`SaleOutItemVO` 被同文件 `SaleOutDetailVO` 依赖，保留导出。
+- 验证：tsc 0 / eslint 0；冒烟 **27 passed**。
+- 构建：`pnpm build:local` 在 Vite 8.1.4 / Rolldown 下稳定 panic（element-plus `easeInOutCubic` 跨 chunk），非删除引起；阶段 4 升级 Vite 8.4.1 后构建成功（12.9s）。
+- 提交：本阶段提交。
+
