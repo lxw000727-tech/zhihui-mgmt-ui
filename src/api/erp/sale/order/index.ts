@@ -28,6 +28,7 @@ export interface SaleOrderItemVO {
   orderItemId?: number
   productId?: number
   productName?: string
+  productUnitId?: number
   productUnitName?: string
   productBarCode?: string
   productPrice?: number

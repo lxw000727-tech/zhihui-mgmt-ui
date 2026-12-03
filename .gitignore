@@ -19,3 +19,4 @@ test-results
 .tmp-marathon/
 .tmp-gatezero/
 .tmp-smokeplus/
+.tmp-draft/

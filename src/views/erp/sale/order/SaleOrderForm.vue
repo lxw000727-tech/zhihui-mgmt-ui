@@ -1,5 +1,13 @@
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible" width="1080">
+    <el-alert
+      v-if="isDraft"
+      title="AI 草稿已预填；黄色底纹表示该字段已与草稿原值不同，改回原值后标记消失。"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="mb-12px"
+    />
     <el-form
       ref="formRef"
       :model="formData"
@@ -26,7 +34,11 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="客户" prop="customerId">
+          <el-form-item
+            label="客户"
+            prop="customerId"
+            :class="{ 'ai-draft-modified': isDraftFieldModified('customerId') }"
+          >
             <el-select
               v-model="formData.customerId"
               clearable
@@ -62,7 +74,11 @@
           </el-form-item>
         </el-col>
         <el-col :span="16">
-          <el-form-item label="备注" prop="remark">
+          <el-form-item
+            label="备注"
+            prop="remark"
+            :class="{ 'ai-draft-modified': isDraftFieldModified('remark') }"
+          >
             <el-input
               type="textarea"
               v-model="formData.remark"
@@ -81,7 +97,12 @@
       <ContentWrap>
         <el-tabs v-model="subTabsName" class="-mt-15px -mb-10px">
           <el-tab-pane label="订单产品清单" name="item">
-            <SaleOrderItemForm ref="itemFormRef" :items="formData.items" :disabled="disabled" />
+            <SaleOrderItemForm
+              ref="itemFormRef"
+              :items="formData.items"
+              :disabled="disabled"
+              :draft-items="draftOriginal?.items"
+            />
           </el-tab-pane>
         </el-tabs>
       </ContentWrap>
@@ -166,7 +187,7 @@
     </ContentWrap>
     <template #footer>
       <el-button @click="submitForm" type="primary" :disabled="formLoading" v-if="!disabled">
-        确 定
+        {{ isDraft ? '提交正式订单' : '确 定' }}
       </el-button>
       <el-button
         v-if="formType === 'detail' && formData.id"
@@ -181,6 +202,11 @@
 </template>
 <script setup lang="ts">
 import { SaleOrderApi, SaleOrderItemVO, SaleOrderVO } from '@/api/erp/sale/order'
+import {
+  AiSaleOrderDraftContent,
+  AiSaleOrderDraftVO,
+  submitAiSaleOrderDraft
+} from '@/api/ai/saleOrderDraft'
 import SaleOrderItemForm from './components/SaleOrderItemForm.vue'
 import { CustomerApi, CustomerVO } from '@/api/erp/sale/customer'
 import { AccountApi, AccountVO } from '@/api/erp/finance/account'
@@ -220,6 +246,9 @@ const formRules = reactive({
   orderTime: [{ required: true, message: '订单时间不能为空', trigger: 'blur' }]
 })
 const disabled = computed(() => formType.value === 'detail')
+const isDraft = computed(() => formType.value === 'draft')
+const draftInfo = ref<AiSaleOrderDraftVO>()
+const draftOriginal = ref<AiSaleOrderDraftContent>()
 const formRef = ref() // 表单 Ref
 const customerList = ref<CustomerVO[]>([]) // 客户列表
 const accountList = ref<AccountVO[]>([]) // 账户列表
@@ -267,6 +296,8 @@ const open = async (type: string, id?: number) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
+  draftInfo.value = undefined
+  draftOriginal.value = undefined
   resetForm()
   traceList.value = []
   // 修改时，设置数据
@@ -297,7 +328,64 @@ const open = async (type: string, id?: number) => {
     formData.value.accountId = defaultAccount.id
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+/** 打开 AI 草稿：复用新增表单，预填客户/产品行/数量/单价/备注 */
+const openDraft = async (draft: AiSaleOrderDraftVO) => {
+  if (draft.status === 1 && draft.submittedOrderId) {
+    let orderNo = ''
+    try {
+      const order = await SaleOrderApi.getSaleOrder(draft.submittedOrderId)
+      orderNo = order?.no || ''
+    } catch {
+      orderNo = ''
+    }
+    message.warning(`该草稿已生成正式单，单号：${orderNo || `#${draft.submittedOrderId}`}`)
+    await open('detail', draft.submittedOrderId)
+    return
+  }
+  if (draft.status === 2) {
+    message.warning('该草稿正在提交中，请稍后刷新')
+    return
+  }
+  await open('create')
+  formType.value = 'draft'
+  dialogTitle.value = 'AI 起草销售订单'
+  draftInfo.value = draft
+  draftOriginal.value = JSON.parse(JSON.stringify(draft.content || {}))
+  const content = draft.content || {}
+  const items = content.items || []
+  formData.value.customerId = content.customerId
+  formData.value.remark = content.remark
+  formData.value.orderTime = Date.now() as unknown as Date
+  formData.value.items = items.map((item) => {
+    const count = Number(item.count || 0)
+    const price = Number(item.price || 0)
+    const amount = count * price
+    return {
+      productId: item.productId,
+      productName: item.productName,
+      productUnitId: item.productUnitId,
+      productPrice: price,
+      count,
+      totalCount: count,
+      totalProductPrice: amount,
+      taxPercent: 0,
+      taxPrice: 0,
+      totalPrice: amount,
+      remark: ''
+    } as SaleOrderItemVO
+  })
+}
+
+/** 草稿表头字段是否被人工修改 */
+const isDraftFieldModified = (field: 'customerId' | 'remark') => {
+  if (!isDraft.value || !draftOriginal.value) return false
+  if (field === 'customerId') {
+    return Number(formData.value.customerId || 0) !== Number(draftOriginal.value.customerId || 0)
+  }
+  return String(formData.value.remark || '') !== String(draftOriginal.value.remark || '')
+}
+
+defineExpose({ open, openDraft }) // 提供 open / openDraft 方法，用于打开弹窗
 
 /** 提交表单 */
 const emit = defineEmits(['success', 'print']) // success：保存成功；print：打印预览
@@ -311,6 +399,10 @@ const submitForm = async () => {
   // 校验表单
   await formRef.value.validate()
   await itemFormRef.value.validate()
+  if (isDraft.value) {
+    await submitDraftOrder()
+    return
+  }
   // 提交请求
   formLoading.value = true
   try {
@@ -325,6 +417,45 @@ const submitForm = async () => {
     dialogVisible.value = false
     // 发送操作成功的事件
     emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交 AI 草稿：走同轨建单接口，成功后打开正式订单详情 */
+const submitDraftOrder = async () => {
+  if (!draftInfo.value) return
+  formLoading.value = true
+  try {
+    const result = await submitAiSaleOrderDraft({
+      id: draftInfo.value.id,
+      customerId: formData.value.customerId,
+      remark: formData.value.remark,
+      items: formData.value.items.map((item) => ({
+        productId: item.productId,
+        productName: item.productName,
+        productUnitId: item.productUnitId,
+        count: item.count,
+        price: item.productPrice
+      }))
+    })
+    let orderNo = ''
+    try {
+      const order = await SaleOrderApi.getSaleOrder(result.orderId)
+      orderNo = order?.no || ''
+    } catch {
+      orderNo = ''
+    }
+    const displayNo = orderNo || `#${result.orderId}`
+    if (result.duplicated) {
+      message.warning(`该草稿已生成正式单 ${displayNo}，未重复创建`)
+    } else {
+      message.success(`已生成正式单 ${displayNo}`)
+    }
+    emit('success')
+    await open('detail', result.orderId)
+  } catch {
+    // 全局请求层已展示后端校验文案
   } finally {
     formLoading.value = false
   }
@@ -350,3 +481,11 @@ const resetForm = () => {
   formRef.value?.resetFields()
 }
 </script>
+
+<style lang="scss" scoped>
+.ai-draft-modified {
+  padding: 2px 6px;
+  background: var(--el-color-warning-light-9);
+  border-radius: 8px;
+}
+</style>

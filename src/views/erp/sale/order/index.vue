@@ -30,7 +30,13 @@
           <el-option
             v-for="item in productList"
             :key="item.id"
-            :label="item.standard ? item.name + ' · ' + item.standard : (item.barCode ? item.name + ' · ' + item.barCode : item.name)"
+            :label="
+              item.standard
+                ? item.name + ' · ' + item.standard
+                : item.barCode
+                  ? item.name + ' · ' + item.barCode
+                  : item.name
+            "
             :value="item.id"
           />
         </el-select>
@@ -131,6 +137,17 @@
           v-hasPermi="['erp:sale-order:create']"
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
+        </el-button>
+        <el-button
+          type="primary"
+          plain
+          @click="draftCreateRef.open()"
+          v-hasPermi="['erp:sale-order:create']"
+        >
+          <Icon icon="ep:magic-stick" class="mr-5px" /> AI 起草
+        </el-button>
+        <el-button plain @click="draftListRef.open()">
+          <Icon icon="ep:document" class="mr-5px" /> 我的草稿
         </el-button>
         <el-button
           type="success"
@@ -309,6 +326,8 @@
 
   <!-- 表单弹窗：添加/修改 -->
   <SaleOrderForm ref="formRef" @success="getList" @print="handlePrint" />
+  <AiDraftCreateDialog ref="draftCreateRef" @success="handleDraftCreated" />
+  <AiDraftListDialog ref="draftListRef" @open="handleDraftCreated" />
   <!-- 打印预览：独立视图，复用详情接口 -->
   <SaleOrderPrintDialog ref="printRef" />
 </template>
@@ -320,6 +339,9 @@ import download from '@/utils/download'
 import { SaleOrderApi, SaleOrderVO } from '@/api/erp/sale/order'
 import SaleOrderForm from './SaleOrderForm.vue'
 import SaleOrderPrintDialog from './components/SaleOrderPrintDialog.vue'
+import AiDraftCreateDialog from './components/AiDraftCreateDialog.vue'
+import AiDraftListDialog from './components/AiDraftListDialog.vue'
+import { AiSaleOrderDraftVO } from '@/api/ai/saleOrderDraft'
 import { ProductApi, ProductVO } from '@/api/erp/product/product'
 import { UserVO } from '@/api/system/user'
 import * as UserApi from '@/api/system/user'
@@ -388,6 +410,13 @@ const openForm = (type: string, id?: number) => {
   formRef.value.open(type, id)
 }
 
+/** AI 起草 / 我的草稿 */
+const draftCreateRef = ref()
+const draftListRef = ref()
+const handleDraftCreated = (draft: AiSaleOrderDraftVO) => {
+  formRef.value.openDraft(draft)
+}
+
 /** 打印预览（详情底部「打印」触发，复用详情接口） */
 const printRef = ref()
 const handlePrint = (id: number) => {
@@ -424,7 +453,9 @@ const handleUpdateStatus = async (id: number, status: number) => {
 /** 拓普定制：关闭/开启订单（关闭后不可再出库/退货/生成工单） */
 const handleUpdateClosed = async (id: number, closed: boolean) => {
   try {
-    await message.confirm(closed ? '关闭后订单不可再创建出库单、退货单和生成工单。确认关闭？' : '确认重新开启该订单？')
+    await message.confirm(
+      closed ? '关闭后订单不可再创建出库单、退货单和生成工单。确认关闭？' : '确认重新开启该订单？'
+    )
     await SaleOrderApi.updateSaleOrderClosed(id, closed)
     message.success(closed ? '订单已关闭' : '订单已开启')
     await getList()

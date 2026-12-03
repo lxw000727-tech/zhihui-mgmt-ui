@@ -12,7 +12,14 @@
       <el-table-column label="序号" type="index" align="center" width="60" />
       <el-table-column label="产品名称" min-width="180">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productId`" :rules="formRules.productId" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.productId`"
+            :rules="formRules.productId"
+            class="mb-0px!"
+            :class="{
+              'ai-draft-modified': isDraftItemModified($index, 'productId', row.productId)
+            }"
+          >
             <el-select
               v-model="row.productId"
               clearable
@@ -23,7 +30,13 @@
               <el-option
                 v-for="item in productList"
                 :key="item.id"
-                :label="item.standard ? item.name + ' · ' + item.standard : (item.barCode ? item.name + ' · ' + item.barCode : item.name)"
+                :label="
+                  item.standard
+                    ? item.name + ' · ' + item.standard
+                    : item.barCode
+                      ? item.name + ' · ' + item.barCode
+                      : item.name
+                "
                 :value="item.id"
               />
             </el-select>
@@ -53,7 +66,12 @@
       </el-table-column>
       <el-table-column label="数量" prop="count" fixed="right" min-width="140">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.count`" :rules="formRules.count" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.count`"
+            :rules="formRules.count"
+            class="mb-0px!"
+            :class="{ 'ai-draft-modified': isDraftItemModified($index, 'count', row.count) }"
+          >
             <el-input-number
               v-model="row.count"
               controls-position="right"
@@ -66,7 +84,13 @@
       </el-table-column>
       <el-table-column label="产品单价" fixed="right" min-width="120">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.productPrice`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.productPrice`"
+            class="mb-0px!"
+            :class="{
+              'ai-draft-modified': isDraftItemModified($index, 'price', row.productPrice)
+            }"
+          >
             <el-input-number
               v-model="row.productPrice"
               controls-position="right"
@@ -119,7 +143,11 @@
       </el-table-column>
       <el-table-column label="备注" min-width="150">
         <template #default="{ row, $index }">
-          <el-form-item :prop="`${$index}.remark`" class="mb-0px!">
+          <el-form-item
+            :prop="`${$index}.remark`"
+            class="mb-0px!"
+            :class="{ 'ai-draft-modified': isDraftItemModified($index, 'remark', row.remark) }"
+          >
             <el-input v-model="row.remark" placeholder="请输入备注" />
           </el-form-item>
         </template>
@@ -148,7 +176,25 @@ import {
 const props = defineProps<{
   items: any[]
   disabled?: boolean
+  /** AI 草稿原始明细：用于标记人工改动（index 对齐） */
+  draftItems?: any[]
 }>()
+
+/** 当前值是否与 AI 草稿原值不同（新增行视为修改） */
+const isDraftItemModified = (
+  index: number,
+  field: 'productId' | 'count' | 'price' | 'remark',
+  value: any
+) => {
+  if (!props.draftItems) return false
+  const original = props.draftItems[index]
+  if (!original) return true
+  const originalValue = field === 'price' ? original.price : original[field]
+  if (field === 'count' || field === 'price') {
+    return Number(value ?? 0) !== Number(originalValue ?? 0)
+  }
+  return String(value ?? '') !== String(originalValue ?? '')
+}
 const formLoading = ref(false) // 表单的加载中
 const formData = ref<any[]>([])
 const formRules = reactive({
