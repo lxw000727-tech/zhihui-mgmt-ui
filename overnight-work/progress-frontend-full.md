@@ -240,3 +240,21 @@
 - 结论：契约缺失，按任务口径**跳过本阶段**，不凭猜接口、不新建占位页；阶段 9 不补起草链路用例。
 - 状态：未完成（缺后端最终报告与请求/响应契约；补齐后才可验收）。
 
+## 阶段 7 · 对账差异管理页（2026-12-03 10:34）
+
+- 契约核对：`final-report-recon.md` + `ErpStockReconController`/`ErpStockReconDiffPageReqVO` 确认：
+  - `GET /erp/stock-recon/page`，权限 `erp:stock:query`；筛选仅 `batchNo`、`checkType`、`productId`、`warehouseId`（无日期维度，按契约不造日期筛选）。
+  - `POST /erp/stock-recon/run` 为手动巡检；**确认/忽略处置接口不存在**。
+- 实现只读页 `src/views/erp/stock/recon/index.vue` + `src/api/erp/stock/recon.ts`：
+  - 列表字段：批次/核对类型/产品/仓库/台账值/计算值/差额/巡检时间/备注；类型标签、差额红字。
+  - 筛选：批次、类型、产品、仓库；分页与现有列表同口径；顶部明示「只读、处置待后端联动」。
+  - 入口：产品库存工具栏「对账差异」+ 静态路由 `/warehouse/query/stock-recon`（隐藏路由，不新增菜单数据）。
+- 实测（48083，admin）：
+  - 列表 1 条，与 DB `erp_stock_recon_diff` 唯一差异记录一致：batch `20261203012637781`、STOCK_COUNT、product 7217（涤纶短纤 1.5D×38mm）、warehouse 8010（原料仓）、台账 5283、计算 5282、差额 1、时间 2026-12-03 01:26:38。
+  - 筛选：批次精确 1 条；类型「预占对账」0 条且空态「暂无数据」；产品 7217 → 1 条；仓库 8010 → 1 条；重置恢复 1 条。
+  - 库存页「对账差异」点击进入页面；无 4xx/5xx、无 toast。
+  - 截图：`recon-diff-list.png`、`recon-diff-empty.png`。
+- 说明：仅 1 条差异记录，无法抽 3 条；差异记录来自后端原验证批次，未新增/伪造数据；处置按钮未做（接口未就绪）。
+- 门禁：vue-tsc 21/16 不变；改动文件 eslint 0。
+- 阶段 7 完成（只读版；处置待联动）。
+

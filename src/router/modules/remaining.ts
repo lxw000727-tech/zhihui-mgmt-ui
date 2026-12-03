@@ -72,6 +72,26 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    // 拓普定制：库存对账差异（只读，入口在产品库存页）
+    path: '/warehouse/query',
+    component: Layout,
+    name: 'WarehouseReconRoot',
+    meta: { hidden: true },
+    children: [
+      {
+        path: 'stock-recon',
+        component: () => import('@/views/erp/stock/recon/index.vue'),
+        name: 'ErpStockRecon',
+        meta: {
+          title: '库存对账差异',
+          hidden: true,
+          canTo: true,
+          activeMenu: '/warehouse/query/stock'
+        }
+      }
+    ]
+  },
+  {
     // 拓普定制：邮件中心（左侧导航，首页之下）
     path: '/mail-center',
     component: Layout,
@@ -286,8 +306,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
       noTagsView: true
     }
   },
-  
-{
+
+  {
     path: '/sso',
     component: () => import('@/views/Login/Login.vue'),
     name: 'SSOLogin',
@@ -347,15 +367,6 @@ const remainingRouter: AppRouteRecordRaw[] = [
       breadcrumb: false
     }
   },
-  
-
-
-
-
-
-
-
-
 
   {
     path: '/bpm',
@@ -571,8 +582,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
       }
     ]
   },
-  
-{
+
+  {
     path: '/mes',
     component: Layout,
     name: 'MesWmRouter',
@@ -620,8 +631,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         }
       }
     ]
-  },
-  
+  }
 ]
 
 export default remainingRouter

@@ -61,6 +61,9 @@
         >
           <Icon icon="ep:download" class="mr-5px" /> 导出
         </el-button>
+        <el-button v-hasPermi="['erp:stock:query']" plain @click="goStockRecon">
+          <Icon icon="ep:warning" class="mr-5px" /> 对账差异
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -148,6 +151,8 @@ import ErpStockLabelDialog from '@/views/erp/components/print/ErpStockLabelDialo
 /** ERP 产品库存列表 */
 defineOptions({ name: 'ErpStock' })
 
+const router = useRouter()
+
 const message = useMessage() // 消息弹窗
 const loading = ref(true) // 列表的加载中
 const list = ref<StockVO[]>([]) // 列表的数据
@@ -232,6 +237,11 @@ onMounted(async () => {
   productList.value = await ProductApi.getProductSimpleList()
   warehouseList.value = await WarehouseApi.getWarehouseSimpleList()
 })
+
+/** 跳转库存对账差异（只读） */
+const goStockRecon = () => {
+  router.push({ name: 'ErpStockRecon' })
+}
 
 const labelRef = ref()
 /** 库存行 → 100×60mm 标签 */
