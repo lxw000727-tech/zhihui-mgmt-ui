@@ -15,7 +15,8 @@ const pages = [
   { name: '收款单', path: '/finance/receipt', selector: '.el-table' },
   { name: '用户管理', path: '/system/account/user', selector: '.el-table' },
   { name: '小普智询', path: '/ai/chat', selector: 'body:has-text("小普智询")' },
-  { name: '待办任务', path: '/office/bpm/task/todo', selector: '.el-table' }
+  { name: '待办任务', path: '/office/bpm/task/todo', selector: '.el-table' },
+  { name: '库存对账差异', path: '/warehouse/query/stock-recon', selector: '.el-table' }
 ]
 
 for (const item of pages) {
