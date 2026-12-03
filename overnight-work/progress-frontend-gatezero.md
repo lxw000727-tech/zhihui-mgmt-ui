@@ -84,3 +84,26 @@
 - 构建：`pnpm build:local` 在 Vite 8.1.4 / Rolldown 下稳定 panic（element-plus `easeInOutCubic` 跨 chunk），非删除引起；阶段 4 升级 Vite 8.4.1 后构建成功（12.9s）。
 - 提交：本阶段提交。
 
+## 阶段 4 · 依赖盘点与小版本升级（2026-12-03 11:20）
+
+- `pnpm outdated`：约 50 个直接依赖可升，含多个大版本（pinia 4、vue-router 5→5.6 属 minor、vite 8.4、wangeditor 6、markdown-it 15、@vueuse 15、@types/node 26 等）。
+- `pnpm audit --prod --registry https://registry.npmjs.org`：126 条（1 critical / 54 high / 56 moderate / 15 low），绝大多数为 form-create/markmap 的传递依赖；镜像源 `npmmirror` 无 audit endpoint，已切换官方源。
+- 已升级并逐个验证（build:local + test:smoke）：
+  1. `vite` 8.1.4 → 8.4.1（minor）：修复 Vite 8.1.4/Rolldown 在 element-plus `easeInOutCubic` 的 `compute_cross_chunk_links` panic；build 成功 12.9s。
+  2. `vue-i18n` 11.4.0 → 11.4.25（minor）：修复低危 escapeParameter 公告；build + 27 smoke 通过。
+  3. `dayjs` 1.11.20 → 1.11.23（patch）：build + 27 smoke 通过。
+  4. `axios` 1.16.0 → 1.22.0（minor）：build + 27 smoke 通过。
+  5. `echarts` 6.0.0 → 6.1.0（minor）：build + 27 smoke 通过。
+- 暂不升级（登记，不执行）：
+  - `element-plus` 2.13.7 → 2.14.9（minor，UI 核心，影响面大，需专项回归）；
+  - `vue` 3.5.34 → 3.5.46（patch，随 element-plus 专项一起做）；
+  - `vue-router` 5.0.6 → 5.6.1（minor，路由核心，需专项回归）；
+  - `@form-create/designer` 3.4.0 → 3.6.0 / `@form-create/element-ui` 3.2.38 → 3.3.6（minor，BPM 表单设计器，需专项回归）；
+  - 大版本：`pinia` 3→4、`@wangeditor-next/*` 5→6、`markdown-it` 14→15、`fast-xml-parser` 4→5、`@vueuse/core` 14→15、`@types/node` 25→26、`lint-staged` 16→17、`@zxcvbn-ts/core` 3→4、`dhtmlx-gantt` 9→10、`camunda-bpmn-moddle` 7→8、`vue-dompurify-html` 等；只登记待主审。
+- 漏洞重点（未修）：
+  - critical `cross-spawn <7.1.0`：传递路径 `@form-create/designer > js-beautify > glob > foreground-child`，无直接补丁路径；
+  - high `wangeditor`（无 patched 版本，form-create 组件传递）、`glob <10.5.0`、`undici <6.24.0`（markmap/cheerio 传递）；
+  - low `fast-xml-parser <=5.11.2`（需升 5 major）、`dompurify <=3.4.16`（vue-dompurify-html 传递）。
+- 复测：tsc 0 / eslint 0；build 成功；smoke 27 passed。
+- 提交：本阶段提交（package.json + lock + 进度）。
+
