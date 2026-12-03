@@ -33,3 +33,49 @@
 - 门禁：tsc 0 / eslint 0；`pnpm test:smoke` 仍一键运行（`SMOKE_BASE_URL` 可切实例）。
 - 状态：完成，提交见 git log。
 
+## 阶段 3 · 依赖安全治理
+
+- 基线（开工重跑，官方源）：`pnpm audit --prod --registry https://registry.npmjs.org` = **96 条（1 critical / 41 high / 41 moderate / 13 low）**；门禁清零批登记为 126 条，差异来自上一批已升 vue-i18n/dayjs/axios/echarts 等。项目默认 npmmirror 无 audit endpoint，已切官方源。
+- 分诊原则：优先处理可直接补丁/次版本修复、且不改变核心运行链的传递依赖；每个 override/升级单独 `pnpm install` → `pnpm build:local` → 全量 `test:smoke`（142 用例）通过后才保留。
+- 已处理（逐个验证通过）：
+  - `cross-spawn` → 7.1.0（critical，form-create > js-beautify > glob > foreground-child 链；构建期 CLI，浏览器不可达）
+  - `glob` 10.5.0（high；js-beautify 链）
+  - `undici` 6.29.1（high/moderate；markmap > cheerio 链）
+  - `@xmldom/xmldom` 0.8.15（high；video.js/mpd-parser 链）
+  - `dompurify` 3.4.17（moderate/low；vue-dompurify-html 链，XSS 防护运行时可达）
+  - `brace-expansion` 2.1.7（high；minimatch/glob 链）
+  - `nanoid` 3.3.18 / 5.1.16（high；postcss/wangeditor 链）
+  - `linkify-it` 5.0.2（high；markdown-it 链）
+  - `picomatch` 4.0.4（high；pinia-plugin-persistedstate/@nuxt/kit 链）
+  - `defu` 6.1.5（high；同上）
+  - `js-cookie` 3.0.7（high；js-beautify 链）
+  - `postcss` 8.5.23（high；Vue compiler-sfc 链）
+  - `source-map-js` 1.2.2（high；Vue compiler-core 链）
+  - `yaml` 2.8.3（moderate；markmap-lib 链）
+  - `qs` 6.16.1（direct，moderate×4）
+  - `fast-xml-parser` 4.5.7（direct，moderate；运行时 import 已注释）
+  - `markdown-it` 14.3.3（direct minor）
+  - `vue` 3.5.46（patch；修复 @vue/server-renderer/source-map-js 链）
+- 处理前后：
+
+| 级别 | 处理前 | 处理后 |
+| --- | --- | --- |
+| critical | 1 | **0** |
+| high | 41 | **1** |
+| moderate | 41 | **5** |
+| low | 13 | **2** |
+| 合计 | **96** | **8** |
+
+- 剩余 8 条（不硬来）：
+
+| 包 | 级别 | 修复要求 | 未处理原因 | 运行时可达性/残余风险 |
+| --- | --- | --- | --- | --- |
+| wangeditor 4.7.15 | high | 无 patched 版本（`<0.0.0`） | 上游无修复；form-create/wangeditor 组件链 | 富文本编辑器组件可达；无补丁，需替换编辑器或等上游 |
+| katex 0.16.33 | low | ≥0.18.2 | 0.16→0.18 跨小版本，markmap 渲染链有 breaking 风险 | AI 思维导图渲染可达；低危 |
+| minimatch 9.0.9 | moderate×2 | ≥11.0.8 | 需跨大版本，js-beautify 构建链 | 构建/设计器格式化链，页面非直接输入 |
+| glob 10.5.0 | moderate | ≥13.0.7 | 需跨大版本，js-beautify 构建链 | 同上 |
+| i18next 23.16.8 | moderate | ≥26.3.4 | 需大版本，wangeditor-next 内部链 | 富文本编辑器国际化可达 |
+| fast-xml-parser 4.5.7 | low+moderate | ≥5.12.1 | 需 5 major；4.x 已到 4.5.7 最高补丁 | 直接依赖但 `ProcessDesigner.vue` 的 import 已注释，当前代码不调用 |
+- 备注：每个 override 均单独验证；其中任一次完整冒烟 142 passed，最终一次为 fast-xml-parser 后 142 passed（7.0m）。
+- 提交：本阶段提交（package.json + pnpm-lock + 进度）。
+
