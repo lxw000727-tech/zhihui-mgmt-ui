@@ -19,7 +19,8 @@ test('AI 草稿预填页渲染且改动标记可回退', async ({ page, request 
   const token = (await login.json())?.data?.accessToken
   expect(token).toBeTruthy()
 
-  const content = `给比亚迪汽车工业有限公司下10个涤纶短纤 1.5D×38mm，单价100元，备注冒烟${Date.now()}`
+  const remark = `冒烟${Date.now()}`
+  const content = `给比亚迪汽车工业有限公司下10个涤纶短纤 1.5D×38mm，单价100元，备注${remark}`
   const created = await request.post(`${API_BASE}/ai/sale-order/draft/create`, {
     headers: { 'tenant-id': '1', Authorization: `Bearer ${token}` },
     data: { content }
@@ -29,8 +30,11 @@ test('AI 草稿预填页渲染且改动标记可回退', async ({ page, request 
 
   await page.goto('/sales/business/order')
   await page.getByRole('button', { name: /我的草稿/ }).click()
-  await page.getByPlaceholder('输入草稿编号').fill(String(draft.id))
-  await page.getByRole('button', { name: '按编号打开' }).click()
+  const listDialog = page.locator('.el-dialog').filter({ hasText: '我的草稿' }).last()
+  const draftRow = listDialog.locator('.el-table__body tr').filter({ hasText: remark })
+  await expect(draftRow).toBeVisible({ timeout: 10_000 })
+  await expect(draftRow).toContainText('草稿')
+  await draftRow.getByRole('button', { name: '继续编辑' }).click()
 
   const form = page.locator('.el-dialog').filter({ hasText: 'AI 草稿已预填' }).last()
   await expect(form).toBeVisible({ timeout: 15_000 })

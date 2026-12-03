@@ -42,3 +42,27 @@
 - 截图：`recon-disposition-list.png`、`recon-disposition-done.png`、`recon-disposition-conflict.png`。
 - 冒烟：`recon.spec.ts` 新增「处置操作按权限显隐」；专项 4 passed。
 
+## 阶段 3 · 草稿列表升级（服务端分页）
+
+- 探活变化：开工时旧 jar 下 `/ai/sale-order/draft/page` 返回 501；后端随后更新到 HEAD `ff817fe7` / jar 02:36，新增契约补全批（`final-report-draftcontract.md`）：
+  - `GET /ai/sale-order/draft/page`（普通用户仅本人，super_admin 全部；status/createTime/userId 过滤；id/createTime/sourceSummary/customerName/totalAmount/itemCount/status/submittedOrderId/submittedOrderNo）；
+  - submit 响应新增 `orderNo`；
+  - `ErpSaleOrderRespVO.aiDraft` + `erp_sale_order.ai_draft`。
+  因此本阶段由“待跳过”转为**完成**。
+- 前端升级：
+  - 删除 `draftCache.ts` 本机索引；`AiDraftListDialog` 改为服务端分页（状态/创建时间筛选、分页、正式单号、金额/行数、状态标签）。
+  - 列表点开时按 id 取详情后进入既有预填流程；已提交行「查看订单」→ 详情。
+  - `submit` 成功直接使用响应 `orderNo`，删除多余订单查询。
+  - `SaleOrderVO.aiDraft`；销售订单列表订单号旁显示「AI 起草」标签，详情显示来源提示。
+- 实测（zhangwei，8084/48086）：
+  - 我的草稿 total=3，仅 zhangwei 本人；行含创建时间/摘要/客户/金额/状态/正式单号 XSDD20261204000001/02/03，无 admin 草稿。
+  - 销售订单 15112 列表显示「AI 起草」；详情提示「该订单来源：AI 起草后人工提交」。
+  - `submit` 新响应 orderNo 已直接用于提示（代码路径）。
+  - 截图：`draft-list-server.png`、`order-ai-detail.png`。
+- 冒烟：`ai-draft.spec` 改为从服务端列表进入预填；全量 **147 passed / 0 failed** 连续两轮（7.2m / 6.8m）。
+
+## 收尾门禁
+
+- vue-tsc 0；eslint 0/0；`pnpm build:local` 成功 24.15s。
+- 临时 48086/8084 已停止；48082/80 未操作；租户 100 未写。
+

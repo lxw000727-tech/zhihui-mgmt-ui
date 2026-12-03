@@ -8,6 +8,14 @@
       show-icon
       class="mb-12px"
     />
+    <el-alert
+      v-if="formType === 'detail' && formData.aiDraft"
+      title="该订单来源：AI 起草后人工提交"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="mb-12px"
+    />
     <el-form
       ref="formRef"
       :model="formData"
@@ -439,14 +447,7 @@ const submitDraftOrder = async () => {
         price: item.productPrice
       }))
     })
-    let orderNo = ''
-    try {
-      const order = await SaleOrderApi.getSaleOrder(result.orderId)
-      orderNo = order?.no || ''
-    } catch {
-      orderNo = ''
-    }
-    const displayNo = orderNo || `#${result.orderId}`
+    const displayNo = result.orderNo || `#${result.orderId}`
     if (result.duplicated) {
       message.warning(`该草稿已生成正式单 ${displayNo}，未重复创建`)
     } else {

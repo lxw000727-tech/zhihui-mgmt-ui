@@ -25,7 +25,6 @@
 
 <script setup lang="ts">
 import { createAiSaleOrderDraft, AiSaleOrderDraftVO } from '@/api/ai/saleOrderDraft'
-import { rememberDraft } from '../draftCache'
 
 defineOptions({ name: 'AiDraftCreateDialog' })
 
@@ -49,7 +48,6 @@ const handleCreate = async () => {
   loading.value = true
   try {
     const draft = await createAiSaleOrderDraft(content.value.trim())
-    rememberDraft(draft.id)
     dialogVisible.value = false
     emit('success', draft)
   } catch {

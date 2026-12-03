@@ -15,6 +15,7 @@ export interface SaleOrderVO {
   totalPrice: number // 合计金额，单位：元
   depositPrice?: number // 订金金额，单位：元
   status?: number // 状态
+  aiDraft?: boolean // 是否 AI 起草来源
   remark?: string // 备注
   fileUrl: string // 附件地址
   outCount?: number // 销售出库数量

@@ -36,7 +36,28 @@ export interface AiSaleOrderDraftSubmitReqVO {
 export interface AiSaleOrderDraftSubmitResult {
   draftId: number
   orderId: number
+  orderNo?: string
   duplicated: boolean
+}
+
+export interface AiSaleOrderDraftPageReqVO {
+  pageNo: number
+  pageSize: number
+  status?: number
+  createTime?: string[]
+}
+
+export interface AiSaleOrderDraftPageVO {
+  id: number
+  createTime: string
+  sourceSummary: string
+  customerId?: number
+  customerName?: string
+  totalAmount?: number
+  itemCount?: number
+  status: number
+  submittedOrderId?: number | null
+  submittedOrderNo?: string | null
 }
 
 /** 起草（登录即可，草稿归属当前用户） */
@@ -44,6 +65,14 @@ export const createAiSaleOrderDraft = (content: string, conversationId?: number)
   return request.post<AiSaleOrderDraftVO>({
     url: '/ai/sale-order/draft/create',
     data: { content, conversationId }
+  })
+}
+
+/** 我的草稿分页（普通用户仅本人，super_admin 全部） */
+export const getAiSaleOrderDraftPage = (params: AiSaleOrderDraftPageReqVO) => {
+  return request.get<{ list: AiSaleOrderDraftPageVO[]; total: number }>({
+    url: '/ai/sale-order/draft/page',
+    params
   })
 }
 
