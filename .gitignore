@@ -11,3 +11,9 @@ output/
 .playwright-cli/
 .env.local
 .env.*.local
+
+# Playwright
+tests/.auth
+playwright-report
+test-results
+.tmp-marathon/

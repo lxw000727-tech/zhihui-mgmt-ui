@@ -208,3 +208,17 @@
 - 门禁：改动文件 eslint/prettier 0；vue-tsc 全量阶段 10 复测。
 - 阶段 3 完成（2 处修复）。
 
+## 阶段 4 · Playwright 冒烟自动化（开始/结束 2026-12-03 10:24）
+
+- 引入 `@playwright/test@1.65.2` devDependency（浏览器用系统 Chrome：config `channel: 'chrome'`，不额外下载 Chromium）。
+- 新增 `playwright.config.ts`、`tests/smoke/`、`pnpm test:smoke`（= `playwright test --project=chromium`）。
+- 实例：`SMOKE_BASE_URL` 默认 `http://localhost:8081`（vite dev，接口指向临时 48083；48082 的 `/system/auth/login` 当前 500）。如需切 80：`SMOKE_BASE_URL=http://localhost pnpm test:smoke`。
+- 用例集（23 条 smoke + 1 条 admin setup）：
+  - 五账号登录与菜单：admin/zhangwei/wangfang/zhouhui/luodan；每号断言 2–3 个存在菜单 + 3 个不存在菜单（清单见 `tests/smoke/login-menu.spec.ts`）。
+  - 15 个关键页面：工作台/销售订单/发运单/采购订单/采购入库/销售出库/产品库存/生产工单/生产排产/来料检验/发票管理/收款单/用户管理/小普智询/待办任务；断言无 error toast、无 console error、主区域渲染。
+  - 侧栏：1500/2000/2800 宽度 264/294/354（±3）；搜索「发票」仅剩财务管理→发票管理链。
+  - 打印：销售订单与采购订单详情→打印预览打开且有标题/合计。
+- 运行结果：连续两遍 **24 passed / 0 failed**，每遍约 1.2 分钟（1.2m、1.2m）。
+- 说明：页面用例使用 setup 保存的 admin storageState；登录菜单用例每次新建空 storageState 真登录。
+- 阶段 4 完成。
+
