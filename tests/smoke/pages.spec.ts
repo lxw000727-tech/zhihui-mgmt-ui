@@ -23,7 +23,13 @@ for (const item of pages) {
   test(`关键页面：${item.name}`, async ({ page }) => {
     const consoleErrors: string[] = []
     page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text())
+      // 第三方图标 CDN 断连会报 Failed to load resource，不属于应用错误；仅统计本机/应用 console error
+      const location = msg.location().url || ''
+      const external =
+        location &&
+        !location.startsWith('http://localhost') &&
+        !location.startsWith('http://127.0.0.1')
+      if (msg.type() === 'error' && !external) consoleErrors.push(msg.text().slice(0, 300))
     })
 
     await page.goto(item.path)
