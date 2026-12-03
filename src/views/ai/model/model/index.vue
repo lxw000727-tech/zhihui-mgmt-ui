@@ -48,6 +48,9 @@
         >
           <Icon icon="ep:plus" class="mr-5px" /> 新增
         </el-button>
+        <el-button type="warning" plain @click="goAudit" v-hasPermi="['ai:audit:query']">
+          <Icon icon="ep:data-line" class="mr-5px" /> AI 可观测
+        </el-button>
       </el-form-item>
     </el-form>
   </ContentWrap>
@@ -123,6 +126,9 @@ import { ApiKeyApi, ApiKeyVO } from '@/api/ai/model/apiKey'
 
 /** API 模型列表 */
 defineOptions({ name: 'AiModel' })
+
+const router = useRouter()
+const goAudit = () => router.push({ name: 'AiAuditDaily' })
 
 const message = useMessage() // 消息弹窗
 const { t } = useI18n() // 国际化

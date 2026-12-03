@@ -226,6 +226,12 @@ service.interceptors.response.use(
       } else if (!isSilentErrorRequest(config)) {
         ElNotification.error({ title: msg })
       }
+      // 需要按业务码分支处理的请求，保留 code/msg 拒绝，避免丢失错误码
+      if ((config as { rejectWithCode?: boolean } | undefined)?.rejectWithCode) {
+        const businessError = new Error(msg) as Error & { code?: number }
+        businessError.code = code
+        return Promise.reject(businessError)
+      }
       return Promise.reject('error')
     } else {
       return data

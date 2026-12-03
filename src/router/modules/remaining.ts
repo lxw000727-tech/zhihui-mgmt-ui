@@ -72,6 +72,26 @@ const remainingRouter: AppRouteRecordRaw[] = [
     ]
   },
   {
+    // 拓普定制：AI 可观测（只读，入口在 AI 模型配置页）
+    path: '/ai-audit',
+    component: Layout,
+    name: 'AiAuditRoot',
+    meta: { hidden: true },
+    children: [
+      {
+        path: 'daily',
+        component: () => import('@/views/ai/audit/daily/index.vue'),
+        name: 'AiAuditDaily',
+        meta: {
+          title: 'AI 可观测',
+          hidden: true,
+          canTo: true,
+          activeMenu: '/ai/console/model'
+        }
+      }
+    ]
+  },
+  {
     // 拓普定制：库存对账差异（只读，入口在产品库存页）
     path: '/warehouse/query',
     component: Layout,
