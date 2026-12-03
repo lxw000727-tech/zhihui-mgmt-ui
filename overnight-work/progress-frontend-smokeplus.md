@@ -79,3 +79,11 @@
 - 备注：每个 override 均单独验证；其中任一次完整冒烟 142 passed，最终一次为 fast-xml-parser 后 142 passed（7.0m）。
 - 提交：本阶段提交（package.json + pnpm-lock + 进度）。
 
+## 阶段 4 · 收尾
+
+- 门禁：`pnpm ts:check` 0 error；`pnpm lint:eslint:check` 0 error / 0 warning。
+- 冒烟（115 页扩围后）：`pnpm test:smoke` **142 passed / 0 failed（6.6m）**；期间修复对账用例固定批次/固定条数的数据耦合（改为动态取首行批次，断言不弱化）。
+- 构建：`pnpm build:prod` 依赖治理后复跑成功，`dist-prod/`，19.23s；`pnpm build:local` 亦成功。
+- 总报告：`overnight-work/final-report-frontend-smokeplus.md`。
+- 阶段 4 完成。
+
