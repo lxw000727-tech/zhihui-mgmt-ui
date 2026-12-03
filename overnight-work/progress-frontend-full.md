@@ -272,3 +272,10 @@
 - 运行：补强后连续两遍 **27 passed / 0 failed**（1 setup + 26 smoke），1.3m / 1.4m。
 - 阶段 9 完成。
 
+## 阶段 10 · 收尾回归（2026-12-03 10:41）
+
+- 门禁复测：vue-tsc 21 error / 16 组；eslint 5 文件 / 6 error / 2 warning；均与开工一致，改动文件 0 新增。
+- 冒烟收尾：`pnpm test:smoke` **27 passed / 0 failed，1.3m**（1 setup + 26 smoke），本阶段为最终第 3 次全绿。
+- 总报告：`overnight-work/final-report-frontend-full.md`，含每阶段结论、修复清单、截图索引、跳过与未完成清单、遗留项、提交清单。
+- 阶段 10 完成。
+
