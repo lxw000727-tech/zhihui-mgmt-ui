@@ -5,9 +5,9 @@ test('侧栏三档宽度与发票搜索链', async ({ page }) => {
   await expect(page.locator('.ap-sidebar')).toBeVisible()
 
   for (const [width, expected] of [
-    [1500, 264],
-    [2000, 294],
-    [2800, 354]
+    [1366, 248],
+    [1600, 272],
+    [1920, 288]
   ] as const) {
     await page.setViewportSize({ width, height: 900 })
     await page.waitForTimeout(300)
@@ -17,7 +17,7 @@ test('侧栏三档宽度与发票搜索链', async ({ page }) => {
     expect(Math.abs(actual - expected), `sidebar width @${width}`).toBeLessThanOrEqual(3)
   }
 
-  await page.setViewportSize({ width: 2000, height: 900 })
+  await page.setViewportSize({ width: 1600, height: 900 })
   await page.getByPlaceholder('搜索菜单').fill('发票')
   await page.waitForTimeout(600)
   const text = await page.locator('.ap-sidebar').innerText()

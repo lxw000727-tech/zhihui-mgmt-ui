@@ -109,7 +109,7 @@ export const useAppStore = defineStore('app', {
 
       breadcrumb: true, // 面包屑
       breadcrumbIcon: true, // 面包屑图标
-      collapse: false, // 折叠菜单
+      collapse: wsCache.get('collapse') === true, // 折叠菜单（持久化保持）
       uniqueOpened: true, // 是否只保持一个子菜单的展开
       hamburger: true, // 折叠图标
       screenfull: true, // 全屏图标
@@ -130,7 +130,7 @@ export const useAppStore = defineStore('app', {
       layout: normalizeLayout(wsCache.get(CACHE_KEY.LAYOUT)), // layout布局
       isDark: false, // 03 §C7 全站锁浅色：忽略历史缓存，永不激活暗色
       currentSize: wsCache.get('default') || 'default', // 组件尺寸
-      theme: resolveInitialTheme(),
+      theme: resolveInitialTheme()
     }
   },
   getters: {
@@ -259,6 +259,7 @@ export const useAppStore = defineStore('app', {
     },
     setCollapse(collapse: boolean) {
       this.collapse = collapse
+      wsCache.set('collapse', collapse)
     },
     setUniqueOpened(uniqueOpened: boolean) {
       this.uniqueOpened = uniqueOpened

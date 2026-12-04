@@ -1,7 +1,7 @@
 :root {
   --login-bg-color: #293146;
 
-  --left-menu-max-width: clamp(264px, calc(144px + 7.5vw), 360px);
+  --left-menu-max-width: clamp(248px, 17vw, 288px);
 
   --left-menu-min-width: 64px;
 
@@ -16,11 +16,15 @@
 
   --left-menu-text-active-color: var(--el-color-primary);
 
-  --left-menu-collapse-bg-active-color: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
+  --left-menu-collapse-bg-active-color: color-mix(
+    in srgb,
+    var(--el-color-primary) 10%,
+    transparent
+  );
   /* left menu end */
 
   /* logo start */
-  --logo-height: 50px;
+  --logo-height: 52px;
 
   --logo-title-text-color: #1d1d1f;
   /* logo end */

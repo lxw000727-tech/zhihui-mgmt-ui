@@ -32,8 +32,9 @@
   --ap-radius-control: 10px;
   --ap-radius-pill: 999px;
 
-  --ap-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
-    'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  --ap-font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue',
+    'Microsoft YaHei', sans-serif;
   --ap-title-size: 28px;
   --ap-body-size: 14px;
   --ap-body-line-height: 1.65;
@@ -102,13 +103,17 @@
 .el-card {
   border-color: var(--ap-border);
   border-radius: var(--ap-radius-card);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -22px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 12px 30px -22px rgba(0, 0, 0, 0.18);
   transition:
     box-shadow 0.28s ease,
     transform 0.28s ease;
 
   &.is-hover-shadow:hover {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 40px -22px rgba(0, 0, 0, 0.22);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.05),
+      0 20px 40px -22px rgba(0, 0, 0, 0.22);
     transform: translateY(-2px);
   }
 
@@ -229,7 +234,9 @@
 }
 
 /* 仅无类型按钮使用中性白底；彩色实心按钮保持语义色（修复 danger 白字白底） */
-.el-button--default:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger):not(.el-button--info) {
+.el-button--default:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(
+    .el-button--danger
+  ):not(.el-button--info) {
   border-color: rgba(0, 0, 0, 0.08);
   background: #fff;
 
@@ -428,12 +435,12 @@ section[class*='app-content-padding'] > *:first-child {
 .ap-sidebar {
   /* F++ 响应式尺寸：随窗口 CSS 宽度连续变化，浏览器缩放同样生效 */
   --nav-l1-font: clamp(15px, calc(11px + 0.21vw), 17.5px);
-  --nav-l1-height: clamp(36px, calc(24px + 0.75vw), 46px);
+  --nav-l1-height: clamp(38px, calc(26px + 0.875vw), 44px);
   --nav-l2-font: clamp(13.5px, calc(10.5px + 0.16vw), 15.5px);
-  --nav-l2-height: clamp(32px, calc(23px + 0.55vw), 38px);
+  --nav-l2-height: clamp(34px, calc(26px + 0.625vw), 40px);
   --nav-l2-indent: clamp(36px, calc(20px + 0.85vw), 48px);
   --nav-l3-font: clamp(13px, calc(10px + 0.16vw), 15px);
-  --nav-l3-height: clamp(31px, calc(22px + 0.5vw), 36px);
+  --nav-l3-height: clamp(32px, calc(26px + 0.4375vw), 37px);
   --nav-l3-indent: calc(var(--nav-l2-indent) + 14px);
   --nav-guide-left: var(--nav-l2-indent);
   --nav-icon-size: clamp(17px, calc(13px + 0.18vw), 19px);
