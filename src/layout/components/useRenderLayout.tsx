@@ -47,14 +47,14 @@ export const useRenderLayout = () => {
       <>
         <div
           class={[
-            'absolute top-0 left-0 h-full layout-border__right ap-sidebar',
-            { '!fixed z-3000': mobile.value }
+            'absolute top-[var(--app-shell-gap)] left-[var(--app-shell-gap)] h-[calc(100%-2*var(--app-shell-gap))] ap-sidebar',
+            { '!fixed z-[1990]': mobile.value }
           ]}
         >
           {logo.value ? (
             <Logo
               class={[
-                'bg-[var(--left-menu-bg-color)] relative',
+                'relative',
                 {
                   '!pl-0': mobile.value && collapse.value,
                   'w-[var(--left-menu-min-width)]': appStore.getCollapse,
@@ -69,11 +69,11 @@ export const useRenderLayout = () => {
         <div
           class={[
             `${prefixCls}-content`,
-            'absolute top-0 h-[100%]',
+            'absolute top-[var(--app-shell-gap)] h-[calc(100%-2*var(--app-shell-gap))]',
             {
-              'w-[calc(100%-var(--left-menu-min-width))] left-[var(--left-menu-min-width)]':
+              'w-[calc(100%-var(--left-menu-min-width)-2*var(--app-shell-gap))] left-[calc(var(--left-menu-min-width)+2*var(--app-shell-gap))]':
                 collapse.value && !mobile.value && !mobile.value,
-              'w-[calc(100%-var(--left-menu-max-width))] left-[var(--left-menu-max-width)]':
+              'w-[calc(100%-var(--left-menu-max-width)-2*var(--app-shell-gap))] left-[calc(var(--left-menu-max-width)+2*var(--app-shell-gap))]':
                 !collapse.value && !mobile.value && !mobile.value,
               'fixed !w-full !left-0': mobile.value
             }
@@ -93,10 +93,10 @@ export const useRenderLayout = () => {
             <div
               class={[
                 {
-                  'fixed top-0 left-0 z-10': fixedHeader.value,
-                  'w-[calc(100%-var(--left-menu-min-width))] !left-[var(--left-menu-min-width)]':
+                  'fixed top-[var(--app-shell-gap)] z-10 v-layout__header': fixedHeader.value,
+                  'w-[calc(100%-var(--left-menu-min-width)-2*var(--app-shell-gap))] !left-[calc(var(--left-menu-min-width)+2*var(--app-shell-gap))]':
                     collapse.value && fixedHeader.value && !mobile.value,
-                  'w-[calc(100%-var(--left-menu-max-width))] !left-[var(--left-menu-max-width)]':
+                  'w-[calc(100%-var(--left-menu-max-width)-2*var(--app-shell-gap))] !left-[calc(var(--left-menu-max-width)+2*var(--app-shell-gap))]':
                     !collapse.value && fixedHeader.value && !mobile.value,
                   '!w-full !left-0': mobile.value
                 }
@@ -112,9 +112,7 @@ export const useRenderLayout = () => {
                 ]}
               ></ToolHeader>
 
-              {tagsView.value ? (
-                <TagsView class="layout-border__top layout-border__bottom"></TagsView>
-              ) : undefined}
+              {tagsView.value ? <TagsView></TagsView> : undefined}
             </div>
 
             <AppView></AppView>

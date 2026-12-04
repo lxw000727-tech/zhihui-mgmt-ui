@@ -5,6 +5,13 @@
 
   --left-menu-min-width: 64px;
 
+  /* 悬浮外壳（布局尺寸令牌，不改第⑩项色板/字体） */
+  --app-shell-gap: 10px;
+  --app-shell-bg: #f4f5f7;
+  --app-float-bg: rgba(255, 255, 255, 0.74);
+  --app-float-radius: 16px;
+  --app-float-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+
   /* 03 §C1 侧栏毛玻璃：半透明浅色底，容器挂 backdrop-filter（.ap-sidebar） */
   --left-menu-bg-color: rgba(245, 245, 247, 0.8);
 

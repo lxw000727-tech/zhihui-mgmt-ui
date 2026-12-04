@@ -81,6 +81,6 @@ export default defineComponent({
 $prefix-cls: #{$namespace}-layout;
 
 .#{$prefix-cls} {
-  background-color: var(--app-content-bg-color);
+  background-color: var(--app-shell-bg);
 }
 </style>

@@ -617,15 +617,16 @@ onMounted(loadData)
   height: 100%;
   padding: 22px 24px;
   background: var(--ap-bg-card);
-  border: 1px solid var(--ap-border);
+  border: 0;
   border-radius: var(--ap-radius-card);
+  box-shadow: var(--ap-shadow-card);
   cursor: pointer;
   transition:
-    border-color 0.2s ease,
+    box-shadow 0.2s ease,
     transform 0.2s ease;
 
   &:hover {
-    border-color: var(--el-border-color-hover);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
     transform: translateY(-1px);
   }
 
@@ -682,8 +683,9 @@ onMounted(loadData)
   height: 100%;
   padding: 20px 24px 16px;
   background: var(--ap-bg-card);
-  border: 1px solid var(--ap-border);
+  border: 0;
   border-radius: var(--ap-radius-card);
+  box-shadow: var(--ap-shadow-card);
 
   &--fill {
     display: flex;

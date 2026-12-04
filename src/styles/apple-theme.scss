@@ -28,7 +28,7 @@
   --ap-border: #e5e5ea;
   --ap-border-soft: #ececf0;
 
-  --ap-radius-card: 12px;
+  --ap-radius-card: 16px;
   --ap-radius-control: 10px;
   --ap-radius-pill: 999px;
 
@@ -74,6 +74,7 @@
   --el-border-radius-base: var(--ap-radius-control);
   --el-border-radius-small: 8px;
   --el-box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 26px -18px rgba(0, 0, 0, 0.2);
+  --ap-shadow-card: 0 4px 24px rgba(0, 0, 0, 0.06);
 
   --el-font-family: var(--ap-font-family);
 
@@ -101,11 +102,9 @@
 
 /* ================= 卡片 ================= */
 .el-card {
-  border-color: var(--ap-border);
+  border-color: rgba(0, 0, 0, 0.035);
   border-radius: var(--ap-radius-card);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.03),
-    0 12px 30px -22px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--ap-shadow-card);
   transition:
     box-shadow 0.28s ease,
     transform 0.28s ease;
@@ -447,14 +446,35 @@ section[class*='app-content-padding'] > *:first-child {
   --nav-search-font: clamp(13px, calc(9px + 0.2vw), 15px);
   --nav-logo-font: clamp(15px, calc(11px + 0.22vw), 18px);
   box-sizing: border-box;
-  overflow-x: hidden;
-  background-color: rgba(248, 248, 250, 0.9);
-  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  background-color: var(--app-float-bg);
+  border-radius: var(--app-float-radius);
+  box-shadow: var(--app-float-shadow);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 
   [class*='left-menu-bg-color'] {
     background-color: transparent;
+  }
+}
+
+/* 顶栏 + TagsView 同一悬浮面板 */
+.v-layout__header {
+  overflow: hidden;
+  background-color: var(--app-float-bg);
+  border-radius: var(--app-float-radius);
+  box-shadow: var(--app-float-shadow);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+
+  .v-tool-header,
+  .v-tab-menu {
+    background-color: transparent !important;
+  }
+
+  .v-tab-menu {
+    border-top: none !important;
+    border-bottom: none !important;
   }
 }
 
@@ -477,7 +497,7 @@ section[class*='app-content-padding'] > *:first-child {
   .el-menu-item,
   .el-sub-menu__title {
     margin: 2px 8px;
-    border-radius: var(--ap-radius-control);
+    border-radius: 10px !important;
   }
 
   .el-menu-item.is-active {
@@ -486,8 +506,13 @@ section[class*='app-content-padding'] > *:first-child {
     font-weight: 600;
   }
 
+  .el-menu-item:hover,
+  .el-sub-menu__title:hover {
+    background-color: color-mix(in srgb, var(--el-color-primary) 6%, transparent);
+  }
+
   .el-sub-menu.is-active > .el-sub-menu__title {
-    background-color: transparent !important;
+    background-color: color-mix(in srgb, var(--el-color-primary) 8%, transparent) !important;
     color: var(--ap-color-primary);
     font-weight: 600;
   }
@@ -651,4 +676,30 @@ section[class*='app-content-padding'] > *:first-child {
 
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* 移动端：抽屉贴边全高，不强制悬浮 */
+@media (max-width: 767px) {
+  .ap-sidebar {
+    top: 0 !important;
+    left: 0 !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .v-layout__header {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .v-layout-content {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
 }
