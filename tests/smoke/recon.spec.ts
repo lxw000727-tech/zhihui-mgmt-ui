@@ -1,3 +1,4 @@
+import { smokePassword } from './credentials'
 import { expect, test } from '@playwright/test'
 
 test('库存对账差异：列表、批次筛选与空态', async ({ page }) => {
@@ -50,7 +51,7 @@ test('对账处置操作按权限显隐', async ({ page, browser }) => {
   const noPermPage = await context.newPage()
   await noPermPage.goto(`${baseURL}/login`)
   await noPermPage.getByPlaceholder('请输入用户名').fill('zhangwei')
-  await noPermPage.getByPlaceholder('请输入密码').fill('123456')
+  await noPermPage.getByPlaceholder('请输入密码').fill(smokePassword)
   await noPermPage.getByRole('button', { name: '登录' }).click()
   await noPermPage.waitForURL((url) => !url.pathname.includes('/login'))
   await noPermPage.goto(`${baseURL}/warehouse/query/stock-recon`)

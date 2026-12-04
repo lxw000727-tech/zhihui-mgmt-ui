@@ -127,7 +127,7 @@ const loginData = reactive({
   },
   loginForm: {
     uuid: '',
-    tenantName: '拓普特种织物',
+    tenantName: '',
     mobileNumber: '',
     code: ''
   }

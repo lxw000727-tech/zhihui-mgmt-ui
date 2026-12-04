@@ -1,3 +1,4 @@
+import { smokePassword } from './credentials'
 import { expect, test } from '@playwright/test'
 
 test('AI 可观测页可达且关键区域渲染', async ({ page }) => {
@@ -22,7 +23,7 @@ test('非超管直达 AI 可观测为友好 403 空态', async ({ browser }) => 
   const page = await context.newPage()
   await page.goto(`${baseURL}/login`)
   await page.getByPlaceholder('请输入用户名').fill('zhangwei')
-  await page.getByPlaceholder('请输入密码').fill('123456')
+  await page.getByPlaceholder('请输入密码').fill(smokePassword)
   await page.getByRole('button', { name: '登录' }).click()
   await page.waitForURL((url) => !url.pathname.includes('/login'))
   await page.goto(`${baseURL}/ai-audit/daily`)

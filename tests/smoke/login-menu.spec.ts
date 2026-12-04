@@ -1,3 +1,4 @@
+import { smokePassword } from './credentials'
 import { expect, test } from '@playwright/test'
 
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -34,7 +35,7 @@ for (const account of accounts) {
   test(`${account.user} 登录成功且菜单符合权限`, async ({ page }) => {
     await page.goto('/login')
     await page.getByPlaceholder('请输入用户名').fill(account.user)
-    await page.getByPlaceholder('请输入密码').fill('123456')
+    await page.getByPlaceholder('请输入密码').fill(smokePassword)
     await page.getByRole('button', { name: '登录' }).click()
     await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 })
 

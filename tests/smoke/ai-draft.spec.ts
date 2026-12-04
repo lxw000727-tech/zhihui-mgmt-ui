@@ -1,3 +1,4 @@
+import { smokePassword } from './credentials'
 import { expect, test } from '@playwright/test'
 
 const API_BASE = process.env.SMOKE_API_URL || 'http://localhost:48085/admin-api'
@@ -14,7 +15,7 @@ test('AI 起草入口可达', async ({ page }) => {
 test('AI 草稿预填页渲染且改动标记可回退', async ({ page, request }) => {
   const login = await request.post(`${API_BASE}/system/auth/login`, {
     headers: { 'tenant-id': '1' },
-    data: { username: 'admin', password: '123456' }
+    data: { username: 'admin', password: smokePassword }
   })
   const token = (await login.json())?.data?.accessToken
   expect(token).toBeTruthy()

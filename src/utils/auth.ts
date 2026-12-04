@@ -53,7 +53,18 @@ export type LoginFormType = {
 export const getLoginForm = () => {
   const loginForm: LoginFormType = wsCache.get(CACHE_KEY.LoginForm)
   if (loginForm) {
-    loginForm.password = decrypt(loginForm.password) as string
+    try {
+      const password = decrypt(loginForm.password)
+      if (!password) {
+        // RSA 密钥轮换后旧密文无法解开：清除，避免登录页反复使用坏密码
+        wsCache.delete(CACHE_KEY.LoginForm)
+        return undefined
+      }
+      loginForm.password = password
+    } catch {
+      wsCache.delete(CACHE_KEY.LoginForm)
+      return undefined
+    }
   }
   return loginForm
 }
