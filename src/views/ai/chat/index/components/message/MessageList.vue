@@ -40,6 +40,16 @@
                 v-if="item.webSearchPages"
                 :web-search-pages="item.webSearchPages"
               />
+              <!-- ISSUE-109：知识库检索部分失败时必须显式提示，禁止静默当完整结果展示 -->
+              <el-alert
+                v-if="item.knowledgeIncomplete"
+                class="mt-8px"
+                type="warning"
+                :closable="false"
+                show-icon
+                title="知识库检索结果不完整"
+                description="部分知识库本次未能召回（基础设施临时不可用），以下回答可能缺少这部分依据。建议稍后重新提问。"
+              />
             </div>
             <div class="flex flex-row mt-8px">
               <el-tooltip content="复制回答内容" placement="bottom" :show-after="200">

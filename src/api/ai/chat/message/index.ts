@@ -5,6 +5,8 @@ import { config } from '@/config/axios/config'
 
 // 聊天VO
 export interface ChatMessageVO {
+  /** ISSUE-109：知识库检索不完整（部分引擎临时不可用），前端必须显式提示 */
+  knowledgeIncomplete?: boolean
   id: number // 编号
   conversationId: number // 对话编号
   type: string // 消息类型

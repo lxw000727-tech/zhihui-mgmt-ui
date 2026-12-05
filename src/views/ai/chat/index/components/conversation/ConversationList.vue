@@ -148,7 +148,6 @@ import { Bottom, Top } from '@element-plus/icons-vue'
 import roleAvatarDefaultImg from '@/assets/ai/gpt.svg'
 
 /** 默认聊天角色：小普（绑定知识库，仅按知识库内容作答） */
-const AI_DEFAULT_ROLE_ID = 1
 
 const message = useMessage() // 消息弹窗
 
@@ -375,15 +374,29 @@ const createConversation = async () => {
   if (props.activeId && props.activeMessageCount === 0) {
     return
   }
-  // 1. 新建对话（默认绑定「小普」角色，以启用知识库检索与业务答复约束）
+  // 1. 新建对话：默认角色由后端解析（L211：前端不再写死 roleId）
   let conversationId: number
+  let defaultRole: { roleId?: number; roleName?: string } | null = null
+  try {
+    defaultRole = await ChatConversationApi.getDefaultChatRole()
+  } catch (e: any) {
+    // 解析失败 ≠ 未配置：如实透传后端原因，不再套「未完成初始化」的假象文案
+    message.warning(`无法获取默认聊天角色：${e?.msg || e?.message || '未知原因'}`)
+    return
+  }
+  if (!defaultRole?.roleId) {
+    message.warning(
+      '当前租户没有可用的聊天角色。请管理员在「AI 控制台 / 聊天角色」中启用一个公开角色（并绑定模型）后再试。'
+    )
+    return
+  }
   try {
     conversationId = await ChatConversationApi.createChatConversationMy({
-      roleId: AI_DEFAULT_ROLE_ID
+      roleId: defaultRole.roleId
     } as unknown as ChatConversationVO)
-  } catch {
-    // 无聊天角色/模型时不弹后端原文，给出明确空状态提示
-    message.warning('小普智询尚未完成初始化（未配置聊天角色/模型），请先在「AI 控制台」接入模型后再试。')
+  } catch (e: any) {
+    // L211：后端真实错误码/消息透传，不吞成"未初始化"
+    message.warning(`创建会话失败：${e?.msg || e?.message || '未知原因'}`)
     return
   }
   // 2. 获取对话内容

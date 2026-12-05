@@ -62,5 +62,10 @@ export const ChatConversationApi = {
   // 管理员删除消息
   deleteChatConversationByAdmin: async (id: number) => {
     return await request.delete({ url: `/ai/chat/conversation/delete-by-admin?id=${id}` })
+  },
+
+  // L211：默认聊天角色由后端解析（禁止前端写死 roleId）
+  getDefaultChatRole: async () => {
+    return await request.get({ url: '/ai/chat/conversation/default-role' })
   }
 }

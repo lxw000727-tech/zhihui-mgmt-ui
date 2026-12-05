@@ -503,6 +503,14 @@ const doSendMessageStream = async (userMessage: ChatMessageVO) => {
             lastMessage.reasoningContent + data.receive.reasoningContent
         }
 
+        // ISSUE-109：后端明确告知「知识库检索不完整」时，挂到当前回答上（模板里有专属提示条）
+        if (data.incomplete) {
+          const lastMessage = activeMessageList.value[activeMessageList.value.length - 1]
+          if (lastMessage) {
+            ;(lastMessage as any).knowledgeIncomplete = true
+          }
+        }
+
         // 处理正常内容
         if (data.receive.content !== '') {
           receiveMessageFullText.value = receiveMessageFullText.value + data.receive.content
