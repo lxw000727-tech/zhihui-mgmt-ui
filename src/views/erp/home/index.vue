@@ -11,7 +11,7 @@
       <div>
         <h1 class="ap-page-title">工作台</h1>
         <p class="ap-page-sub">
-          {{ greeting }}，{{ username }} · {{ today }} · 嘉兴拓普特种织物
+          {{ greeting }}，{{ username }} · {{ today }} · 智慧管理平台
         </p>
       </div>
       <div class="wb__header-side">

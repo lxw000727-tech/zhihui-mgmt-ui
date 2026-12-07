@@ -1,4 +1,4 @@
-<!-- 拓普定制 · B4：销售退款单「红冲标记」设置弹窗（PUT /erp/sale-refund/update-invoice-red-flag） -->
+<!-- 平台定制 · B4：销售退款单「红冲标记」设置弹窗（PUT /erp/sale-refund/update-invoice-red-flag） -->
 <template>
   <Dialog title="设置红冲标记" v-model="dialogVisible" width="480px">
     <el-form label-width="90px">

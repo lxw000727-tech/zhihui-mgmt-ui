@@ -1,4 +1,4 @@
-<!-- 拓普定制 · B4：销售退款单详情弹窗 -->
+<!-- 平台定制 · B4：销售退款单详情弹窗 -->
 <template>
   <Dialog title="退款单详情" v-model="dialogVisible" width="720px">
     <el-descriptions :column="2" border v-loading="loading">

@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 拓普定制：ERP 售后退款单 VO
+// 平台定制：ERP 售后退款单 VO
 export interface SaleRefundVO {
   id: number // 编号
   no: string // 退款单号
@@ -21,7 +21,7 @@ export interface SaleRefundVO {
   createTime: Date // 创建时间
 }
 
-// 拓普定制：ERP 售后退款单状态
+// 平台定制：ERP 售后退款单状态
 export const SaleRefundStatusEnum = {
   WAIT: 0, // 待退款
   SUCCESS: 1, // 成功
@@ -29,14 +29,14 @@ export const SaleRefundStatusEnum = {
   CANCEL: 3 // 取消
 } as const
 
-// 拓普定制：ERP 售后退款单红冲标记
+// 平台定制：ERP 售后退款单红冲标记
 export const SaleRefundInvoiceRedFlagEnum = {
   NONE: 0, // 无需红冲
   PENDING: 1, // 待红冲
   DONE: 2 // 已红冲
 } as const
 
-// 拓普定制：ERP 售后退款单「创建」请求体（与后端 SaleRefundCreateReqVO 同口径）
+// 平台定制：ERP 售后退款单「创建」请求体（与后端 SaleRefundCreateReqVO 同口径）
 // 注意：后端不存在 retry_count / refund_user_id / file_url 字段，前端表单不得出现
 export interface SaleRefundCreateReqVO {
   returnId: number // 销售退货单编号（仅限已审核退货单）
@@ -45,7 +45,7 @@ export interface SaleRefundCreateReqVO {
   remark?: string // 备注
 }
 
-// 拓普定制：退货单「确认退款完成」预览 VO（与后端 SaleReturnRefundFinishPreviewRespVO 同口径）
+// 平台定制：退货单「确认退款完成」预览 VO（与后端 SaleReturnRefundFinishPreviewRespVO 同口径）
 export interface SaleReturnRefundFinishPreviewVO {
   returnId: number // 销售退货单编号
   refundedPrice: number // 累计已退金额，单位：元
@@ -55,7 +55,7 @@ export interface SaleReturnRefundFinishPreviewVO {
   blockReason?: string // 不允许确认时的原因（canConfirm=false 时有值）
 }
 
-// 拓普定制：ERP 售后退款单 API
+// 平台定制：ERP 售后退款单 API
 export const SaleRefundApi = {
   // 查询售后退款单分页
   getSaleRefundPage: async (params: any) => {

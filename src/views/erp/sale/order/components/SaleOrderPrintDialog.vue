@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 销售订单打印预览
+<!-- 平台定制 · 销售订单打印预览
   独立打印视图：只读复用销售订单详情接口，不修改详情页既有展示与逻辑。
   入口：销售订单详情底部「打印」；支持 A4 纵向，明细多时自然分页。
 -->
@@ -10,7 +10,7 @@
           <tr class="sale-print-title-row">
             <th colspan="5">
               <div class="sale-print-head">
-                <div class="sale-print-company">平湖拓普特种织物有限公司</div>
+                <div class="sale-print-company">智慧管理平台</div>
                 <div class="sale-print-title">销售订单</div>
               </div>
               <div class="sale-print-meta">

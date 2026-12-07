@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-/** 拓普定制：邮件中心 API */
+/** 平台定制：邮件中心 API */
 export const MailApi = {
   // 发送邮件/公告
   sendMail: (data: any) => {

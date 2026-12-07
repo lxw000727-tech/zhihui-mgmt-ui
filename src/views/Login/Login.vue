@@ -3,9 +3,9 @@
     <div class="login-shell__content">
       <div class="login-card">
         <div class="login-card__brand">
-          <img alt="拓普" class="login-card__logo" src="@/assets/imgs/logo-topu.svg" />
-          <h1 class="login-card__title">平湖拓普特种织物 ERP 管理系统</h1>
-          <p class="login-card__subtitle">拓普特种织物 · 生产制造执行系统</p>
+          <img alt="智慧管理平台" class="login-card__logo" src="@/assets/imgs/logo-platform.svg" />
+          <h1 class="login-card__title">智慧管理平台</h1>
+          <p class="login-card__subtitle">生产制造执行系统</p>
         </div>
 
         <div class="login-card__divider"></div>
@@ -16,7 +16,7 @@
       </div>
 
       <footer class="login-footer">
-        Copyright © {{ year }} 平湖拓普特种织物有限公司 · 保留所有权利
+        Copyright © {{ year }} 智慧管理平台 · 保留所有权利
       </footer>
     </div>
   </div>

@@ -92,7 +92,7 @@
         prop="availableCount"
         :formatter="erpCountTableColumnFormatter"
       />
-      <!-- 拓普定制：采购在途（点击查看订单号/供应商/未到数量明细） -->
+      <!-- 平台定制：采购在途（点击查看订单号/供应商/未到数量明细） -->
       <el-table-column align="center" width="120">
         <template #header>
           <span>采购在途</span>
@@ -124,7 +124,7 @@
     />
   </ContentWrap>
 
-  <!-- 拓普定制：采购在途明细抽屉 -->
+  <!-- 平台定制：采购在途明细抽屉 -->
   <el-drawer v-model="transitDetailOpen" :title="transitDetailTitle" size="60%">
     <el-table v-loading="transitDetailLoading" :data="transitDetailList" :stripe="true">
       <el-table-column label="采购订单号" align="center" prop="orderNo" />
@@ -168,7 +168,7 @@ const exportLoading = ref(false) // 导出的加载中
 const productList = ref<ProductVO[]>([]) // 产品列表
 const warehouseList = ref<WarehouseVO[]>([]) // 仓库列表
 
-/** 拓普定制：采购在途明细抽屉 */
+/** 平台定制：采购在途明细抽屉 */
 const transitDetailOpen = ref(false)
 const transitDetailLoading = ref(false)
 const transitDetailTitle = ref('')

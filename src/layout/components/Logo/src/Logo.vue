@@ -74,7 +74,7 @@ watch(
     >
       <img
         class="h-[calc(var(--logo-height)-10px)] w-[calc(var(--logo-height)-10px)]"
-        src="@/assets/imgs/logo-topu.svg"
+        src="@/assets/imgs/logo-platform.svg"
       />
       <div
         v-if="show"

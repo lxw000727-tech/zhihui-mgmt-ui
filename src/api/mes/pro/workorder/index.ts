@@ -81,7 +81,7 @@ export const ProWorkOrderApi = {
   }
 }
 
-// 拓普定制：根据 ERP 销售订单生成生产工单（订单须已审核）
+// 平台定制：根据 ERP 销售订单生成生产工单（订单须已审核）
 export interface WorkOrderErpBridgeResultVO {
   createdCount: number
   skippedCount: number

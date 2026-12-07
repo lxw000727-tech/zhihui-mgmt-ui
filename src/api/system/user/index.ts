@@ -105,7 +105,7 @@ export const updateUserStatus = (id: number, status: number) => {
   return request.put({ url: '/system/user/update-status', data: data })
 }
 
-// 拓普定制：解锁登录锁定的账号（仅总经理/IT 主管）
+// 平台定制：解锁登录锁定的账号（仅总经理/IT 主管）
 export const unlockAccount = (username: string) => {
   return request.put({ url: '/system/auth/unlock-login?username=' + encodeURIComponent(username) })
 }

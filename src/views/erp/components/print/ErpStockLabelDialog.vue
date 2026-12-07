@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 库存标签打印（100mm × 60mm，一页一签） -->
+<!-- 平台定制 · 库存标签打印（100mm × 60mm，一页一签） -->
 <template>
   <Dialog v-model="dialogVisible" title="库存标签预览" width="520px" append-to-body>
     <div class="erp-label-sheet">

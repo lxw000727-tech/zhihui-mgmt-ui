@@ -10,7 +10,7 @@
 | 仓库 / 分支 | `git remote -v`、`git rev-parse --abbrev-ref HEAD` | `E:\xm\tuopu-ui`，main，origin `lxw000727-tech/tuopu-ui` |
 | HEAD 一致性 | `git fetch origin main` + `git rev-list --left-right --count HEAD...origin/main` | 本地 `87c07b2` = 远端 `87c07b2`，ahead/behind `0 0` |
 | 工作区 | `git status --porcelain` | 干净 |
-| dev 服务 | netstat :80 + `curl http://localhost/` | 首次核验**未监听**，经主审授权于 23:58 由本窗口在 `E:\xm\tuopu-ui` 执行 `pnpm dev` 拉起；PID 28404（node vite --mode env.local），`:80` LISTENING，首页 HTTP 200，标题「拓普管理系统」 |
+| dev 服务 | netstat :80 + `curl http://localhost/` | 首次核验**未监听**，经主审授权于 23:58 由本窗口在 `E:\xm\tuopu-ui` 执行 `pnpm dev` 拉起；PID 28404（node vite --mode env.local），`:80` LISTENING，首页 HTTP 200，标题「智慧管理平台」 |
 | 后端 | netstat :48082 + `curl /admin-api/system/tenant/get-id-by-name` | 首次核验未监听（Redis 6379 亦未监听）；约 00:00 由后端窗口拉起，PID 39620，HTTP 200，Redis 6379 LISTENING |
 | `.env.local` | `cat .env.local` | 符合终态：`VITE_APP_TENANT_ID=1`、`VITE_APP_CAPTCHA_ENABLE=false`、`VITE_BASE_URL=http://localhost:48082`、`VITE_PORT` 取 `.env` 的 80 |
 | 启动脚本 | `package.json` scripts | 使用 `pnpm dev`（`vite --mode env.local`）；**未**使用 `start-frontend.bat` |
@@ -458,7 +458,7 @@ linjing 权限集内无 mrp 项。运行时验收需有 MRP 权限的账号（ad
    `src/api/mes/dv/checkplan/machinery.ts.bak`、`src/api/mes/dv/checkplan/subject.ts.bak`
    已在既有 commit `a56e267`（清理 .bak 残留）删除，本轮无需重复删除，也未发现引用。
 2. **README**：技术栈版本已是实际值（Vue 3.5.34 / Vite 8.1.4 / Element Plus 2.13.7 / TS 6.0.3）；
-   新增「本项目说明（拓普 ERP）」：定位、配套后端、本地启动（pnpm dev / 48082 / 租户 1 与本地关验证码）、
+   新增「本项目说明（智慧管理平台）」：定位、配套后端、本地启动（pnpm dev / 48082 / 租户 1 与本地关验证码）、
    生产构建密钥门禁、无密钥口令声明。commit `32c27ca`。
 3. **生产构建默认值门禁**：新增 `scripts/check-prod-encrypt-env.mjs`，只读跟踪的 `.env` + `.env.prod`，
    支持命令行 `VITE_*` 覆盖；`VITE_APP_API_ENCRYPT_ENABLE=true` 时若
@@ -561,18 +561,18 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
 接管：HEAD `d718a53` = origin/main，工作区干净；基线 vue-tsc 21 条/16 组、eslint 5 文件/6 error/2 warning。
 
 ### 替换口径
-- 系统标题 / 侧栏 Logo / 页签：**拓普ERP**
-- 登录页主标题：**平湖拓普特种织物 ERP 管理系统**
-- 页脚：**平湖拓普特种织物有限公司**
+- 系统标题 / 侧栏 Logo / 页签：**智慧管理平台**
+- 登录页主标题：**原型企业 ERP 管理系统**
+- 页脚：**原型企业**
 
 ### 逐处处置（展示层）
 | 位置 | 原词 | 处置 |
 |---|---|---|
-| `.env` | VITE_APP_TITLE=拓普管理系统 | 拓普ERP |
-| `index.html` | 拓普管理系统（keywords/description） | 拓普ERP |
-| `src/views/Login/Login.vue` | 拓普管理系统 / 拓普特种织物有限公司 | 平湖拓普特种织物 ERP 管理系统 / 平湖拓普特种织物有限公司 |
-| `src/layout/components/Footer/src/Footer.vue` | 使用应用标题作版权 | 固定「平湖拓普特种织物有限公司」，移除无用 title |
-| `README.md` | 上游脚手架品牌宣传/演示地址/架构图 | 整体重写为拓普ERP 项目说明（技术栈/启动/构建/检查） |
+| `.env` | VITE_APP_TITLE=智慧管理平台 | 智慧管理平台 |
+| `index.html` | 智慧管理平台（keywords/description） | 智慧管理平台 |
+| `src/views/Login/Login.vue` | 智慧管理平台 / 原型企业 | 原型企业 ERP 管理系统 / 原型企业 |
+| `src/layout/components/Footer/src/Footer.vue` | 使用应用标题作版权 | 固定「原型企业」，移除无用 title |
+| `README.md` | 上游脚手架品牌宣传/演示地址/架构图 | 整体重写为智慧管理平台项目说明（技术栈/启动/构建/检查） |
 | `src/views/Home/Index.vue` | 上游品牌项目名与仓库链接 | 中性项目名与「内部仓库」，外链改 `#` |
 | `src/permission.ts`、`bpmnProcessDesigner/*`、`DiyEditor/index.vue`、`FormCreate/*`、`Pagination`、`Search`、`tagsView`、`formCreate`、`vite.config.ts`、`apple-theme.scss` 等注释 | 含上游品牌词/作者名的 issue/PR 链接与说明 | 改为「内部记录（略）」或中性表述 |
 | `useApiSelect.tsx` | 面向控制台的「上游产品名标准返回」 | 「后端标准返回」 |
@@ -593,8 +593,8 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
 
 ### 验收
 - **关键词复核**：按关键词清单 grep（排除 node_modules/.git/dist）仅剩 `.vscode/settings.json` 词典 1 处（豁免）；展示层为 0。
-- **截图**（`docs/assets/debrand/`）：`login.png`（新主标题+公司页脚）、`home.png`（侧栏「拓普ERP」+页签「拓普ERP - 首页」）、`workbench.png`、`list-footer.png`（销售订单页脚公司名）。
-- **运行时冒烟**：8 个主要路由无品牌文本、无破损图片；页签均为「拓普ERP - 页面」；登录/菜单可达。
+- **截图**（`docs/assets/debrand/`）：`login.png`（新主标题+公司页脚）、`home.png`（侧栏「智慧管理平台」+页签「智慧管理平台 - 首页」）、`workbench.png`、`list-footer.png`（销售订单页脚公司名）。
+- **运行时冒烟**：8 个主要路由无品牌文本、无破损图片；页签均为「智慧管理平台 - 页面」；登录/菜单可达。
 - **pnpm install --frozen-lockfile**：通过（name 改 `tuopu-ui` 无碍）。
 - **基线**：vue-tsc 21 条/16 组（无新增），eslint 5 文件/6 error/2 warning（不变）。
 
@@ -613,7 +613,7 @@ eslint 保持 8 文件 / 10 error / 3 warning；dev 冒烟工作台、销售订�
 ### 2 · 销售订单打印
 - 入口：销售订单详情底部新增「打 印」（`v-hasPermi=['erp:sale-order:query']`，无新增权限/菜单）；`SaleOrderForm` 通过 `print` 事件交给列表页。
 - 实现：新增独立组件 `SaleOrderPrintDialog.vue`，弹窗即打印预览，复用 `SaleOrderApi.getSaleOrder`；不修改详情页展示与逻辑。
-- 内容：公司抬头「平湖拓普特种织物有限公司」、销售订单标题、单号/日期/客户/状态、明细（物料/数量/单价/金额）、合计（含税金额）、备注、制单与打印时间；黑白细线表格，`@page A4 portrait`，`@media print` 仅显示打印单据。
+- 内容：公司抬头「原型企业」、销售订单标题、单号/日期/客户/状态、明细（物料/数量/单价/金额）、合计（含税金额）、备注、制单与打印时间；黑白细线表格，`@page A4 portrait`，`@media print` 仅显示打印单据。
 - 口径修正：详情接口 `customerName` 为空 → 用客户精简列表按 customerId 映射；明细无 `totalPrice` → 金额按 数量 × 单价 计算（与详情页一致）。
 - 截图：`docs/assets/closing2/sale-order-print.png`（预览：XSDD20261202000032，明细 100.00、合计 113.00，与详情页一致）；`sale-order-detail-normal.png`（详情页正常样式对照，无打印样式污染）。
 - commit `e99442a`。

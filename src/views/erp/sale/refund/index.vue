@@ -1,4 +1,4 @@
-<!-- 拓普定制 · B4：ERP 销售退款单列表页
+<!-- 平台定制 · B4：ERP 销售退款单列表页
   契约：菜单 component = erp/sale/refund/index（C 期由菜单脚本注册；本轮以仅 DEV 的临时静态路由开发）
   权限：erp:sale-refund:create / execute / cancel / update / query（现挂 694 下，C 期改挂新页）
   本轮检索区先用现有页面惯例搭，B2 检索组件正式接入留 D 期

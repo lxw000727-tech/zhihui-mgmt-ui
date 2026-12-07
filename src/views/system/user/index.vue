@@ -423,7 +423,7 @@ const handleRole = (row: UserApi.UserVO) => {
   assignRoleFormRef.value.open(row)
 }
 
-/** 拓普定制：解锁登录锁定的账号（密码连续错误 3 次被锁） */
+/** 平台定制：解锁登录锁定的账号（密码连续错误 3 次被锁） */
 const handleUnlock = async (row: UserApi.UserVO) => {
   await message.confirm('确认解锁账号「' + row.username + '」的登录锁定吗？')
   await UserApi.unlockAccount(row.username)

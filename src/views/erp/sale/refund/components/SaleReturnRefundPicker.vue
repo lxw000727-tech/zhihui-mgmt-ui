@@ -1,4 +1,4 @@
-<!-- 拓普定制 · B4：选择「已审核」退货单（单选，供退款建单使用）
+<!-- 平台定制 · B4：选择「已审核」退货单（单选，供退款建单使用）
   与 return/components/SaleReturnRefundEnableList（收款场景、按客户多选）不同：此处为单选，
   查询固定 status=20（已审核）+ refundEnable=true（可退款）。
 -->

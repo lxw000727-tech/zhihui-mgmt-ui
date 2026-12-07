@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 拓普定制 · ERP 财务发票 VO（与后端 ErpFinanceInvoiceRespVO 同口径）
+// 平台定制 · ERP 财务发票 VO（与后端 ErpFinanceInvoiceRespVO 同口径）
 export interface FinanceInvoiceVO {
   id: number // 编号
   invoiceType: number // 发票类型：1 销项 2 进项
@@ -27,7 +27,7 @@ export interface FinanceInvoiceVO {
   createTime?: string // 创建时间
 }
 
-// 拓普定制 · 登记蓝字发票入参（与后端 ErpFinanceInvoiceSaveReqVO 同口径）
+// 平台定制 · 登记蓝字发票入参（与后端 ErpFinanceInvoiceSaveReqVO 同口径）
 export interface FinanceInvoiceSaveReqVO {
   invoiceType: number // 1 销项 / 2 进项（须与 bizType 匹配）
   invoiceNo: string
@@ -44,7 +44,7 @@ export interface FinanceInvoiceSaveReqVO {
   remark?: string
 }
 
-// 拓普定制 · 登记红字发票入参（与后端 ErpFinanceInvoiceRedReqVO 同口径，金额传正数）
+// 平台定制 · 登记红字发票入参（与后端 ErpFinanceInvoiceRedReqVO 同口径，金额传正数）
 export interface FinanceInvoiceRedReqVO {
   invoiceNo: string
   invoiceCode?: string
@@ -58,7 +58,7 @@ export interface FinanceInvoiceRedReqVO {
   remark?: string
 }
 
-// 拓普定制 · 发票类型
+// 平台定制 · 发票类型
 export const FINANCE_INVOICE_TYPE = {
   OUTPUT: 1, // 销项
   INPUT: 2 // 进项
@@ -69,7 +69,7 @@ export const FINANCE_INVOICE_TYPE_LABELS: Record<number, string> = {
   [FINANCE_INVOICE_TYPE.INPUT]: '进项'
 }
 
-// 拓普定制 · 发票业务类型
+// 平台定制 · 发票业务类型
 export const FINANCE_INVOICE_BIZ_TYPE = {
   SALE_OUT: 1, // 销售出库
   PURCHASE_IN: 2 // 采购入库
@@ -90,7 +90,7 @@ export const formatInvoiceDate = (value: any): string => {
   return value ? String(value).slice(0, 10) : '-'
 }
 
-// 拓普定制 · 发票状态
+// 平台定制 · 发票状态
 export const FINANCE_INVOICE_STATUS = {
   NORMAL: 0,
   VOIDED: 1
@@ -101,7 +101,7 @@ export const FINANCE_INVOICE_STATUS_LABELS: Record<number, string> = {
   [FINANCE_INVOICE_STATUS.VOIDED]: '已作废'
 }
 
-// 拓普定制 · ERP 财务发票 API
+// 平台定制 · ERP 财务发票 API
 export const FinanceInvoiceApi = {
   /** 查询发票分页 */
   getInvoicePage: async (params: any) => {

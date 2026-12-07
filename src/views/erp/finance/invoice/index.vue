@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 第⑤项 开票管理：发票列表页
+<!-- 平台定制 · 第⑤项 开票管理：发票列表页
   契约：GET /erp/finance-invoice/page（invoiceType / bizType / invoiceNo / isRed / status / issueDate 区间 / counterpartyId）
   counterpartyId：销项=客户编号，进项=供应商编号（对应后端 party_id）
 -->

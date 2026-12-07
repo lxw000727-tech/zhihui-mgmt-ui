@@ -166,7 +166,7 @@
       </el-row>
     </el-form>
 
-    <!-- 拓普定制 · B4 收口：退款进度区（详情模式显示；原详情无该区，此处为最小实现） -->
+    <!-- 平台定制 · B4 收口：退款进度区（详情模式显示；原详情无该区，此处为最小实现） -->
     <ContentWrap v-if="formType === 'detail' && formData.id" class="mt-16px">
       <div class="flex items-center justify-between mb-10px">
         <span class="text-16px font-600">退款进度</span>
@@ -224,7 +224,7 @@
   <!-- 可退货的订单列表 -->
   <SaleOrderReturnEnableList ref="saleOrderReturnEnableListRef" @success="handleSaleOrderChange" />
 
-  <!-- 拓普定制 · B4 收口：确认退款完成（preview → confirm） -->
+  <!-- 平台定制 · B4 收口：确认退款完成（preview → confirm） -->
   <RefundFinishConfirmDialog ref="refundFinishConfirmRef" @success="handleRefundFinishSuccess" />
 </template>
 <script setup lang="ts">
@@ -284,7 +284,7 @@ const userList = ref<UserApi.UserVO[]>([]) // 用户列表
 const subTabsName = ref('item')
 const itemFormRef = ref()
 
-/** 拓普定制 · F1：退款三数只认后端 refund-finish-preview（应退=capAmount、已退=refundedPrice、未退=remainingAmount）
+/** 平台定制 · F1：退款三数只认后端 refund-finish-preview（应退=capAmount、已退=refundedPrice、未退=remainingAmount）
  *  退货单表头 totalPrice 是历史值，禁止再当「应退」展示；取数失败即 fail-closed。 */
 const refundPreview = ref<SaleReturnRefundFinishPreviewVO | null>(null)
 const refundPreviewLoading = ref(false)

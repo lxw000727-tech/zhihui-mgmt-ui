@@ -1,7 +1,7 @@
 import request from '@/config/axios'
 
 /**
- * 拓普定制 · 第④项 MRP（物料需求运算）API
+ * 平台定制 · 第④项 MRP（物料需求运算）API
  * 契约来源：后端 OpenAPI /v3/api-docs/erp（ErpMrpController）
  * 建议转正式单：请购 → 采购订单草稿（convert-purchase）、工单 → 生产工单（convert-work-order），
  * 两接口同属 erp:mrp:convert 权限。

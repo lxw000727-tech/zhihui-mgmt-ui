@@ -1,4 +1,4 @@
-<!-- 拓普定制 · C2 原始订单：版本快照与差异
+<!-- 平台定制 · C2 原始订单：版本快照与差异
   数据：GET /erp/raw-order/version-list、/erp/raw-order/version-diff（类型/原值/新值/来源）。
 -->
 <template>

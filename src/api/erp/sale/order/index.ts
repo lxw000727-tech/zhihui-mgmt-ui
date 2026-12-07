@@ -79,7 +79,7 @@ export const SaleOrderApi = {
     })
   },
 
-  // 拓普定制：关闭/开启销售订单（关闭为终态，禁止新流转）
+  // 平台定制：关闭/开启销售订单（关闭为终态，禁止新流转）
   updateSaleOrderClosed: async (id: number, closed: boolean) => {
     return await request.put({
       url: `/erp/sale-order/update-closed?id=` + id + `&closed=` + closed

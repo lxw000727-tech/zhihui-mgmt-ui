@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 第④项 MRP：建议转正式单
+<!-- 平台定制 · 第④项 MRP：建议转正式单
   请购建议 → 采购订单草稿（POST /erp/mrp/suggestion/convert-purchase，需指定供应商）
   工单建议 → 生产工单（POST /erp/mrp/suggestion/convert-work-order，需指定来源销售订单，
               该订单必须在该建议的需求来源中，后端会校验）

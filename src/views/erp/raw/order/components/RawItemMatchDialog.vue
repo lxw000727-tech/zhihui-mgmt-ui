@@ -1,4 +1,4 @@
-<!-- 拓普定制 · C2 原始订单：客户料号 → 内部物料对照选择
+<!-- 平台定制 · C2 原始订单：客户料号 → 内部物料对照选择
   数据：/erp/raw-order/match-suggestions（归一化建议，须人工确认）+ /erp/customer-item-map/page（已登记对照）。
 -->
 <template>

@@ -36,7 +36,7 @@
 修复后关键行（原文）：
 
 ```
-427  /** 拓普定制：解锁登录锁定的账号（密码连续错误 3 次被锁） */
+427  /** 平台定制：解锁登录锁定的账号（密码连续错误 3 次被锁） */
 428  const handleUnlock = async (row: UserApi.UserVO) => {
 429    await message.confirm('确认解锁账号「' + row.username + '」的登录锁定吗？')
 430    await UserApi.unlockAccount(row.username)
@@ -197,7 +197,7 @@ dev：`pnpm dev`（`vite --mode env.local`，端口 80），`curl http://localho
 
 | 页面 | 渲染 | 控制台 | 页面错误 |
 |---|---|---|---|
-| `/login` | ✓ 品牌头「拓普管理系统」、账号/密码输入、「记住我」、登录按钮、页脚版权；3 个 input、12 处 `el-input`、滑块组件节点存在；无 Vite 错误遮罩（截图 `smoke/login.png`，1440×900） | 4 条：`[vite] connecting/connected`、欢迎日志（`Logger.ts:56`）、**1 条 `[Vue Router warn]` next() 回调已弃用**（存量，`permission.ts` 守卫写法） | 0 |
+| `/login` | ✓ 品牌头「智慧管理平台」、账号/密码输入、「记住我」、登录按钮、页脚版权；3 个 input、12 处 `el-input`、滑块组件节点存在；无 Vite 错误遮罩（截图 `smoke/login.png`，1440×900） | 4 条：`[vite] connecting/connected`、欢迎日志（`Logger.ts:56`）、**1 条 `[Vue Router warn]` next() 回调已弃用**（存量，`permission.ts` 守卫写法） | 0 |
 | `/`（未登录） | 守卫重定向至登录页（DOM 含登录按钮） | 同上 + 第 2 条 Router warn（守卫两次经过） | 0 |
 | `/index`（未登录，旧 HOME 值） | 守卫重定向至登录页 | 同上 | 0 |
 | 首页（登录后） | **未验**——守卫要求登录，夜间任务不登录；留待 C6/C8 真实登录时验 | — | — |

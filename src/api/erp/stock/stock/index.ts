@@ -8,7 +8,7 @@ export interface StockVO {
   productId: number
   // 仓库编号
   warehouseId: number
-  // 拓普定制：采购在途数量（Σ 已审核采购订单行 count-in_count，负数截断 0）
+  // 平台定制：采购在途数量（Σ 已审核采购订单行 count-in_count，负数截断 0）
   transitCount: number
   // 库存数量
   count: number
@@ -38,7 +38,7 @@ export const StockApi = {
     return await request.get({ url: `/erp/stock/get-count`, params: { productId } })
   },
 
-  // 拓普定制：获得采购在途明细（订单号/供应商/未到数量）
+  // 平台定制：获得采购在途明细（订单号/供应商/未到数量）
   getPurchaseTransitDetail: async (productId: number) => {
     return await request.get({ url: `/erp/stock/transit-detail`, params: { productId } })
   },

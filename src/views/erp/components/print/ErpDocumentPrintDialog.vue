@@ -1,4 +1,4 @@
-<!-- 拓普定制 · ERP 通用单据打印预览
+<!-- 平台定制 · ERP 通用单据打印预览
   采购订单 / 其它出库单 / 其它入库单 / 销售发运单共用；
   打印口径与销售订单 L148 一致：thead 跨页重复、tfoot 只在末页、tr 不跨页截断、A4 12mm。
 -->
@@ -10,7 +10,7 @@
           <tr class="erp-print-title-row">
             <th :colspan="columnCount">
               <div class="erp-print-head">
-                <div class="erp-print-company">平湖拓普特种织物有限公司</div>
+                <div class="erp-print-company">智慧管理平台</div>
                 <div class="erp-print-title">{{ payload?.title || '业务单据' }}</div>
               </div>
               <div class="erp-print-meta">

@@ -282,7 +282,7 @@
           >
             反审批
           </el-button>
-          <!-- 拓普定制：已审核订单可下推生成 MES 生产工单 -->
+          <!-- 平台定制：已审核订单可下推生成 MES 生产工单 -->
           <el-button
             link
             type="success"
@@ -292,7 +292,7 @@
           >
             生成工单
           </el-button>
-          <!-- 拓普定制：关闭/开启订单终态 -->
+          <!-- 平台定制：关闭/开启订单终态 -->
           <el-button
             link
             type="warning"
@@ -457,7 +457,7 @@ const handleUpdateStatus = async (id: number, status: number) => {
   } catch {}
 }
 
-/** 拓普定制：关闭/开启订单（关闭后不可再出库/退货/生成工单） */
+/** 平台定制：关闭/开启订单（关闭后不可再出库/退货/生成工单） */
 const handleUpdateClosed = async (id: number, closed: boolean) => {
   try {
     await message.confirm(
@@ -469,7 +469,7 @@ const handleUpdateClosed = async (id: number, closed: boolean) => {
   } catch {}
 }
 
-/** 拓普定制：按订单行下推生成 MES 生产工单（订单须已审核） */
+/** 平台定制：按订单行下推生成 MES 生产工单（订单须已审核） */
 const handleCreateWorkOrders = async (id: number) => {
   try {
     await message.confirm(
@@ -482,7 +482,7 @@ const handleCreateWorkOrders = async (id: number) => {
           (result.skippedCount > 0 ? `，${result.skippedCount} 行已有工单自动跳过` : '') +
           '，请前往 MES「生产工单」查看排产'
       )
-      // 拓普定制：无产品 BOM 的产品，生成工单的 BOM 为空，提示去补录
+      // 平台定制：无产品 BOM 的产品，生成工单的 BOM 为空，提示去补录
       if (result.noBomProducts?.length > 0) {
         message.warning(
           `以下产品未配置产品 BOM，对应工单 BOM 为空：${result.noBomProducts.join('、')}，` +

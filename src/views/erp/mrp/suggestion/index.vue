@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 第④项 MRP 建议列表页
+<!-- 平台定制 · 第④项 MRP 建议列表页
   支持按「运算批次 / 状态 / 物料编码 / 建议类型」筛选，建议量可直接编辑保存，可作废。
   契约：GET /erp/mrp/suggestion/page（runId / suggestionType / status / itemCode）
        PUT /erp/mrp/suggestion/update-count、/erp/mrp/suggestion/void?id=

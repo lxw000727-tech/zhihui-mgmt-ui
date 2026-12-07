@@ -1,4 +1,4 @@
-<!-- 拓普定制 · B4 收口：退货单「确认退款完成」弹窗
+<!-- 平台定制 · B4 收口：退货单「确认退款完成」弹窗
   流程：打开即调 GET /erp/sale-return/refund-finish-preview?id=
         → 明示 累计已退 / 应退上限 / 差额 + 「确认后剩余金额视为不再退付」
         → canConfirm=false 时展示 blockReason 且确认按钮禁用

@@ -14,7 +14,7 @@
   - `.env`：AES 两个公开占位；`VITE_APP_TENANT_ID=100`（演示租户）；默认登录三项空。
   - `.env.local`：AES 旧项目值 + 默认登录密码 prefill（未跟踪）。
   - `.env.prod`：`VITE_BASE_URL=http://localhost:48080`、商城 localhost、GoView 127.0.0.1；未覆盖 tenant，生产会落到 base 的 demo tenant 100。
-  - `src/views/Login/SocialLogin.vue`、`LoginForm.vue`、`RegisterForm.vue` 从 env 读取默认登录值；`MobileForm.vue` 硬编码租户名 `拓普特种织物`。
+  - `src/views/Login/SocialLogin.vue`、`LoginForm.vue`、`RegisterForm.vue` 从 env 读取默认登录值；`MobileForm.vue` 硬编码租户名 `原型企业`。
   - `src/utils/jsencrypt.ts` 为上游示例 RSA 密钥对（公钥 `MFww...`，私钥 `MIIBVA...`，512 位）。
 - 冒烟登录方式：`tests/smoke/auth.setup.ts`、`login-menu.spec.ts`、`ai-audit.spec.ts`、`ai-draft.spec.ts`、`recon.spec.ts` 显式 fill/API login，不依赖登录页预填；本批仍将这些测试口令移到未跟踪文件，避免默认凭据字面量进入跟踪文件。
 - el-card 等视觉令牌不在本批范围。

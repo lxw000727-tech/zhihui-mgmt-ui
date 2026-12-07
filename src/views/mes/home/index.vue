@@ -10,7 +10,7 @@
           <div class="hero__title">
             {{ greeting }}，<span class="hero__name">{{ username }}</span>
           </div>
-          <div class="hero__sub">{{ today }} · 嘉兴拓普特种织物 · 汽车内饰织物事业部</div>
+          <div class="hero__sub">{{ today }} · 智慧管理平台</div>
         </div>
       </div>
       <div v-if="canMesHome" class="hero__side">

@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// 拓普定制 · 第⑥项 C2 原始订单层 API
+// 平台定制 · 第⑥项 C2 原始订单层 API
 // 契约来源：后端 /erp/raw-order/*、/erp/customer-item-map/*（commit 55f2d27c）
 
 /** 原始订单明细行 */

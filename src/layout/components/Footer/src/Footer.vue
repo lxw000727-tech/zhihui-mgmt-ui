@@ -16,6 +16,6 @@ const currentYear = computed(() => new Date().getFullYear())
     :class="prefixCls"
     class="h-[var(--app-footer-height)] bg-[var(--app-content-bg-color)] text-center leading-[var(--app-footer-height)] text-[var(--el-text-color-placeholder)] dark:bg-[var(--el-bg-color)] overflow-hidden"
   >
-    <span class="text-14px">Copyright ©{{ currentYear }} 平湖拓普特种织物有限公司</span>
+    <span class="text-14px">Copyright ©{{ currentYear }} 智慧管理平台</span>
   </div>
 </template>

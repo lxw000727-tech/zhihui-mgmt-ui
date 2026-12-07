@@ -21,7 +21,7 @@ export interface SaleReturnVO {
   customerName?: string // 客户名称（回显）
   accountId?: number // 结算账户编号
   refundPrice?: number // 已退金额，单位：元（历史字段，口径已被下面三字段取代）
-  // ---- 拓普定制 · F1 退款金额三数（列表 VO 与 refund-finish-preview 同源，均可选）----
+  // ---- 平台定制 · F1 退款金额三数（列表 VO 与 refund-finish-preview 同源，均可选）----
   capAmount?: number // 应退金额（应退上限），单位：元
   refundedPrice?: number // 累计已退金额，单位：元
   remainingAmount?: number // 未退金额（应退上限 - 累计已退），单位：元
@@ -63,22 +63,22 @@ export const SaleReturnApi = {
     })
   },
 
-  // 拓普定制：关闭售后（货物环节与退款环节均完成才允许）
+  // 平台定制：关闭售后（货物环节与退款环节均完成才允许）
   closeSaleReturn: async (id: number) => {
     return await request.put({ url: `/erp/sale-return/close?id=` + id })
   },
 
-  // 拓普定制：开启售后
+  // 平台定制：开启售后
   openSaleReturn: async (id: number) => {
     return await request.put({ url: `/erp/sale-return/open?id=` + id })
   },
 
-  // 拓普定制（B4 收口）：「确认退款完成」预览（累计已退 / 应退上限 / 差额 / 可否确认）
+  // 平台定制（B4 收口）：「确认退款完成」预览（累计已退 / 应退上限 / 差额 / 可否确认）
   getRefundFinishPreview: async (id: number): Promise<SaleReturnRefundFinishPreviewVO> => {
     return await request.get({ url: `/erp/sale-return/refund-finish-preview`, params: { id } })
   },
 
-  // 拓普定制（B4 收口）：确认退款完成（剩余金额视为不再退付）
+  // 平台定制（B4 收口）：确认退款完成（剩余金额视为不再退付）
   confirmRefundFinished: async (data: { id: number; remark?: string }) => {
     return await request.put({ url: `/erp/sale-return/confirm-refund-finished`, data })
   },

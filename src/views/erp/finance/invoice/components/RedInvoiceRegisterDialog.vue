@@ -1,4 +1,4 @@
-<!-- 拓普定制 · 第⑤项 开票管理：红字发票登记弹窗
+<!-- 平台定制 · 第⑤项 开票管理：红字发票登记弹窗
   入口：退款单详情 invoiceRedFlag=1（待红冲）。
   契约：POST /erp/finance-invoice/create-red（originalInvoiceId 须为未作废蓝字票；refundId 须退款成功）。
   关联策略：先按退款单 orderNo 找出库单→对应蓝字发票；找不到再按退款单客户兜底。

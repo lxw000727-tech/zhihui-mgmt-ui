@@ -1,4 +1,4 @@
-<!-- 拓普定制 · C2 原始订单：手工录入 / 受控修正
+<!-- 平台定制 · C2 原始订单：手工录入 / 受控修正
   接收 POST /erp/raw-order/receive；修正 PUT /erp/raw-order/revise（生成新版本快照，附件不可变）。
 -->
 <template>
